@@ -106,14 +106,27 @@ static void send_page(const String &body, int refresh_s = 0) {
     page += refresh_s;
     page += ";url=/'>";
   }
+  // colours of the clock: yellow dots on black
   page += "<title>Clock WiFi</title><style>"
-    "*{box-sizing:border-box}html{background:#fff}body{margin:0 auto;max-width:420px;padding:20px;color:#1b1c18;font:16px/1.45 system-ui,sans-serif}"
-    "h1{font-size:21px}.n{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #d5d5ce;overflow-wrap:anywhere}"
-    ".l{max-height:45vh;overflow-y:auto;border:1px solid #85867d;border-radius:6px;padding:0 10px}.l .n:last-child{border:0}"
-    ".n span{margin-left:auto;font-size:13px;color:#5b5c55;text-align:right}.f{display:block;font-weight:600;margin:16px 0 5px}"
-    ".t{width:100%;font:inherit;padding:11px;border:1px solid #85867d;border-radius:6px}.s{display:flex;gap:8px;margin:9px 0 16px;font-size:14px}"
-    "button{width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:6px;background:#1b1c18;color:#f4e04d}"
-    ".e{background:#fbe3de;color:#7d1d0c;padding:11px;border-radius:6px}a{color:inherit}</style>";
+    "*{box-sizing:border-box}html{background:#1b1b19;color-scheme:dark;accent-color:#f2e01e}"
+    "body{margin:0 auto;max-width:420px;padding:20px;color:#f1f1ea;font:16px/1.45 system-ui,sans-serif}"
+    "svg{display:block;width:100%}h1{font-size:21px}"
+    ".n{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #3d3d38;overflow-wrap:anywhere}"
+    ".l{max-height:38vh;overflow-y:auto;border:1px solid #77786e;border-radius:6px;padding:0 10px}.l .n:last-child{border:0}"
+    ".n span{margin-left:auto;font-size:13px;color:#b4b5aa;text-align:right}.f{display:block;font-weight:600;margin:16px 0 5px}"
+    ".t{width:100%;font:inherit;padding:11px;color:inherit;background:#2a2a27;border:1px solid #77786e;border-radius:6px}"
+    ".s{display:flex;gap:8px;margin:9px 0 16px;font-size:14px}"
+    "button{width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:6px;background:#f2e01e;color:#1b1b19}"
+    ".e{background:#4a1d16;color:#ffdcd4;padding:11px;border-radius:6px}a{color:#f2e01e}</style>";
+  // "WIFI" on a 28 x 9 flipdot matrix
+  page += "<svg viewBox='0 0 280 90' aria-hidden=true><pattern id=d width=10 height=10 patternUnits=userSpaceOnUse>"
+    "<circle cx=5 cy=5 r=4.3 fill=#363632 /></pattern><path fill=url(#d) d='M0 0h280v90H0z'/>"
+    "<path stroke=#f2e01e stroke-width=8.6 stroke-linecap=round d='"
+    "M55 15h0M95 15h0M55 25h0M95 25h0M55 35h0M95 35h0M55 45h0M75 45h0M95 45h0M55 55h0M75 55h0M95 55h0M55 "
+    "65h0M65 65h0M85 65h0M95 65h0M55 75h0M95 75h0M115 15h0M125 15h0M135 15h0M125 25h0M125 35h0M125 45h0M1"
+    "25 55h0M125 65h0M115 75h0M125 75h0M135 75h0M155 15h0M165 15h0M175 15h0M185 15h0M195 15h0M155 25h0M15"
+    "5 35h0M155 45h0M165 45h0M175 45h0M185 45h0M155 55h0M155 65h0M155 75h0M215 15h0M225 15h0M235 15h0M225"
+    " 25h0M225 35h0M225 45h0M225 55h0M225 65h0M215 75h0M225 75h0M235 75h0""'/></svg>";
   page += body;
   server.sendHeader("Cache-Control", "no-store");
   server.send(200, "text/html", page);
