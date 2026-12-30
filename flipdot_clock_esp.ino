@@ -248,19 +248,21 @@ void update_screen() {
   slog("Got GPS fix?: ");
   slogln(gps_got_fix == true);
 
-  // The time fills the whole width and its digits should not move around
-  bool is_time = false;
+  // Everything is centered except the time, whose digits should not move
+  // around, and the moon, which has its own position
+  bool center = true;
 
   int light_level = analogRead(PHOTODIODE);
 
   if (light_level > 2000) { // 2.5V is high level. More than 2000 should be ok.
     slog("Light too low to update screen.");
-    strcpy(screen_chars, "(Z");
+    strcpy(screen_chars, " (Z");
+    center = false;
   } else {
     switch (get_content_to_show()) {
     case TIME: {
       write_time_text();
-      is_time = true;
+      center = false;
       break;
     }
     case TEMPERATURE: {
@@ -286,7 +288,7 @@ void update_screen() {
 
       if (got_time_at_all && phase == 2) {
         write_time_text();
-        is_time = true;
+        center = false;
       } else if (show_value) {
         // five digits do not fit and would be cut to a wrong value
         write_reading(co2 > 9999 ? 9999 : co2, "");
@@ -302,7 +304,7 @@ void update_screen() {
 
   int ret = put_string(&screen_cursor, screen_chars);
   check_error(ret, "update_screen()");
-  if (!is_time) center_screen(&screen_cursor);
+  if (center) center_screen(&screen_cursor);
 
   set_mask(&screen_cursor, 1);
   print_screen(&screen_cursor);
