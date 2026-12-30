@@ -1,0 +1,163 @@
+# Część elektryczna zegara flipdot
+
+Dokument powstał na podstawie kodu programu, karty katalogowej FP2800A i dokumentacji ESP32. Schematu płytki nie było, więc to, czego kod nie mówi, jest zebrane w części [Do sprawdzenia na płytce](#do-sprawdzenia-na-płytce).
+
+## Połączenia
+
+![Połączenia modułów z ESP32](img/polaczenia.svg)
+
+| GPIO | Sygnał | Kierunek | Dokąd | Uwagi |
+|---|---|---|---|---|
+| 26 | `~DATA` | wyjście | inwerter flipdota | dane szeregowe, odwrócone |
+| 25 | `~CLK` | wyjście | inwerter flipdota | zegar rejestrów, odwrócony |
+| 15 | `~LOAD` | wyjście | inwerter flipdota | zatrzask rejestrów, odwrócony; pin startowy |
+| 16 | `~EN` | wyjście | inwerter flipdota | włącza prąd cewki, odwrócony |
+| 12 | SDA | dwukierunkowy | SCD30 | I²C, adres 0x61, 50 kHz; pin startowy |
+| 14 | SCL | wyjście | SCD30 | |
+| 5 | SDA | dwukierunkowy | OLED | I²C, adres 0x3C; pin startowy |
+| 4 | SCL | wyjście | OLED | |
+| 13 | RX2 | wejście | TX modułu GPS | 9600 bodów, 8N1 |
+| 0 | TX2 | wyjście | RX modułu GPS | program nic tędy nie wysyła; pin startowy |
+| 36 | przyciski | wejście analogowe | drabinka rezystorów | GPIO36 działa tylko jako wejście |
+| 39 | fotodioda | wejście analogowe | wyjście komparatora | GPIO39 działa tylko jako wejście |
+
+Piny są ustawione w `config.hpp`, a piny GPS w `flipdot_clock_esp.ino`.
+
+## Jak działa flipdot
+
+Każda kropka ma dwie strony, jasną i ciemną, oraz magnes. Pod nią jest cewka. Krótki impuls prądu obraca kropkę, a kierunek prądu decyduje, na którą stronę.
+
+![Kierunek prądu obraca kropkę](img/kierunek_pradu.svg)
+
+### Wybór kropki
+
+Cewki są połączone w matrycę 28 kolumn × 9 wierszy. Jeden układ FP2800A wybiera wiersz, drugi kolumnę. Oba dostają przeciwne stany, więc prąd płynie tylko przez cewkę na przecięciu.
+
+![Adresowanie jednej kropki](img/matryca.svg)
+
+### Droga sygnału
+
+ESP32 wysyła tylko cztery sygnały. Dwa rejestry przesuwne zamieniają je na adresy dla układów FP2800A.
+
+![Droga sygnału od ESP32 do kropki](img/droga_sygnalu.svg)
+
+Program wysyła najpierw bajt kolumny (X), potem bajt wiersza (Y). W zwykłym łańcuchu dwóch rejestrów pierwszy bajt trafia do dalszego z nich, dlatego kolumny są na rysunku przy rejestrze 2.
+
+### Co jest w bajcie
+
+| Bit | 7 | 6 | 5 | 4 | 3 | 2 | 1 | 0 |
+|---|---|---|---|---|---|---|---|---|
+| Znaczenie | nieużywany | D | nieużywany | B1 | B0 | A2 | A1 | A0 |
+
+- **D** to stan wyjścia: 1 = HIGH (oddaje prąd), 0 = LOW (przyjmuje prąd).
+- **B1 B0** to grupa wyjść od 0 do 3 (w karcie katalogowej: *digit*).
+- **A2 A1 A0** to wyjście w grupie: A = 1, B = 2 … G = 7.
+
+Przykład dla kropki x = 0, y = 0:
+
+| | Bajt X (wyjście 1D) | Bajt Y |
+|---|---|---|
+| Zapal | `0x0C` = D 0, adres 12 | `0x59` = D 1, adres 25 (wyjście 3A) |
+| Zgaś | `0x4C` = D 1, adres 12 | `0x1A` = D 0, adres 26 (wyjście 3B) |
+
+### Przebiegi
+
+Stany nagrane z prawdziwego kodu sterownika, uruchomionego na komputerze, przy zapalaniu kropki x = 0, y = 0:
+
+![Przebiegi na pinach dla jednej kropki](img/przebiegi.svg)
+
+1. **Wysłanie 16 bitów**, najstarszy bit pierwszy: 1,6 ms.
+2. **Zatrzaśnięcie** (`~LOAD` w dół na 50 µs): adresy pojawiają się na wejściach FP2800A. Po kolejnych 50 µs są ustalone.
+3. **Impuls** (`~EN` w dół na 1 ms): prąd płynie przez cewkę.
+4. **Przerwa** 1 ms.
+
+Jedna kropka zajmuje ok. 3,7 ms, a cały ekran (252 kropki) ok. 0,93 s. Program pamięta poprzedni obraz i obraca tylko te kropki, które się zmieniły. Po włączeniu zasilania nie zna ich położenia, dlatego test ekranu zapala i gasi wszystkie.
+
+### Tabela wyjść FP2800A
+
+Kolumny:
+
+| x | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| wyjście | 1D | 1F | 1C | 1B | 1A | 1E | 1G | 2D | 2C | 2F | 2B | 2A | 2E | 2G |
+
+| x | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| wyjście | 3G | 3E | 3F | 3D | 3C | 3B | 3A | 0G | 0E | 0F | 0D | 0C | 0B | 0A |
+
+Wiersze mają osobne wyjście do zapalania i do gaszenia:
+
+| y | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 |
+|---|---|---|---|---|---|---|---|---|---|
+| zapal | 3A | 1G | 1F | 1E | 1D | 1C | 1B | 1A | 3E |
+| zgaś | 3B | 2G | 2F | 2E | 2D | 2C | 2B | 2A | 3F |
+
+Osobne linie sugerują, że na matrycy są diody, które rozdzielają oba kierunki prądu i nie wpuszczają go do sąsiednich cewek. Kod tego nie potwierdza.
+
+Jeśli na innym panelu kolumny lub wiersze są pomieszane, trzeba zmienić `x_to_fp_addr()` i `y_to_fp_addr()` w `flipdot_interface.cpp`.
+
+## Zasilanie
+
+Wartości dla FP2800A z [karty katalogowej](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf):
+
+| Parametr | Wartość |
+|---|---|
+| Logika VCC | 4,5–5,5 V |
+| Cewki VS | typowo 26 V, maks. 27,5 V (graniczne 30 V) |
+| Prąd VS | typowo 350 mA, maks. 370 mA (graniczne 500 mA) |
+| Stan HIGH na wejściu | od 2 V |
+| Wypełnienie impulsów | maks. 50% w 25 °C, 25% w 80 °C |
+
+- Napięcie cewek zależy od panelu. Przed podłączeniem sprawdź jego tabliczkę lub dokumentację.
+- Prąd płynie przez jedną kropkę naraz, więc zasilacz cewek nie musi być duży.
+- Program daje wypełnienie ok. 27% (1 ms z 3,7 ms). To bezpieczne w temperaturze pokojowej, ale nieco za dużo przy 80 °C.
+- Masy ESP32, logiki 5 V i zasilania cewek muszą być połączone.
+
+## Pozostałe moduły
+
+### Przyciski
+
+Cztery przyciski dają różne napięcia na jednym pinie. Program porównuje surowy odczyt przetwornika (0–4095):
+
+| Odczyt | Przycisk | Wartość zapisana w kodzie przez autora |
+|---|---|---|
+| 0–349 | godzina | 0 |
+| 350–1999 | temperatura | 1800 |
+| 2000–2699 | wilgotność | 2259 |
+| 2700–3199 | CO2 (5 s: ustawianie WiFi) | 2910 |
+| od 3200 | nic nie wciśnięte | – |
+
+Bez wciśniętego przycisku napięcie musi być bliskie 3,3 V. Napięcia w nazwach zmiennych (`volt_1_1` itd.) nie zgadzają się już z progami; liczą się wartości liczbowe.
+
+### Fotodioda
+
+Komparator daje ok. 2,5 V, gdy jest ciemno, i ok. 0 V, gdy jest jasno. Powyżej odczytu 2000 zegar pokazuje księżyc i „zzz” i przestaje obracać kropki.
+
+### GPS
+
+Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kropce (`hhmmss.sss`). Moduł, który wysyła `$GNZDA`, ma ZDA wyłączone albo podaje dwie cyfry, nie ustawi godziny.
+
+## Zalecenia
+
+| Ryzyko | Co zrobić |
+|---|---|
+| **Cewka pod stałym prądem.** Podczas startu i wgrywania programu GPIO16 nie jest jeszcze wyjściem. Jeśli wejście inwertera ściągnie się wtedy do LOW, `EN` się włączy i cewka może się przegrzać. | Rezystor ok. 10 kΩ z `~EN` do 3,3 V. Karta FP2800A zaleca też układ RC ograniczający czas impulsu. |
+| **ESP32 nie startuje.** Stan HIGH na GPIO12 przy starcie przełącza zasilanie pamięci na 1,8 V, a linia SDA zwykle jest podciągnięta do góry. | Jeśli problem wystąpi, przenieść SDA czujnika na inny pin, np. GPIO27, i zmienić `SCD30_SDA`. |
+| **GPS blokuje start.** Stan LOW na GPIO0 przy starcie włącza tryb wgrywania. | Nie podłączać przewodu GPIO0 → RX modułu GPS. Program go nie używa. |
+| **Za niskie sygnały dla logiki 5 V.** ESP32 daje 3,3 V. | Inwerter z wejściami TTL, np. z rodziny HCT, zasilany z 5 V. |
+| **Za wysokie napięcie na pinach.** ESP32 nie toleruje 5 V. | Sygnały z GPS, SCD30, przycisków i komparatora najwyżej 3,3 V. |
+
+## Do sprawdzenia na płytce
+
+- Typ inwertera i rejestrów przesuwnych. Kod ich nie podaje.
+- Napięcie i prąd cewek panelu.
+- Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
+- Wartości rezystorów przycisków.
+- Czy `~EN` ma rezystor podciągający i czy jest układ RC.
+- Czy płytka ma diody przy matrycy.
+
+## Źródła
+
+- Kod: `config.hpp`, `flipdot_interface.cpp`, `flipdot_clock_esp.ino`, `gps_interface.cpp`, `scd30_interface.cpp`, `oled_display.cpp`
+- [Karta katalogowa FP2800A](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf)
+- [Espressif: Boot Mode Selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html)

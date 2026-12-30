@@ -11,6 +11,8 @@ Dependencies (libraries):
 ## Pinout
 The pinout for the peripherals is defined in the `config.hpp` file.
 
+Wiring, power supply and an illustrated explanation of how the flipdot is driven: [docs/elektryka.md](docs/elektryka.md) (in Polish).
+
 ## Feature details
 ### Time Source
 #### GPS

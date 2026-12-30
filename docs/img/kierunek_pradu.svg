@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" font-family="Helvetica,Arial,sans-serif" role="img"><title>Kierunek prądu obraca kropkę</title><defs>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b1c18"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f5fae"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3341f"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b6c64"/></marker>
+</defs><rect width="1000" height="400" fill="#fff"/>
+<text x="20" y="30" font-size="19" fill="#1b1c18" text-anchor="start" font-weight="700">Zapal kropkę (stan 1)</text>
+<rect x="20" y="110" width="130" height="80" fill="#fbe3de" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="85.0" y="146.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">Wiersz</text>
+<text x="85.0" y="164.0" font-size="13" fill="#6b6c64" text-anchor="middle">D = 1, HIGH</text>
+<rect x="340" y="110" width="130" height="80" fill="#e0eaf6" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="405.0" y="146.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">Kolumna</text>
+<text x="405.0" y="164.0" font-size="13" fill="#6b6c64" text-anchor="middle">D = 0, LOW</text>
+<polyline points="150,150 195,150" fill="none" stroke="#b3341f" stroke-width="3"/>
+<polyline points="295,150 340,150" fill="none" stroke="#b3341f" stroke-width="3"/>
+<path d="M195 150 q12.5 -38 25 0 q12.5 -38 25 0 q12.5 -38 25 0 q12.5 -38 25 0" fill="none" stroke="#b3341f" stroke-width="3"/>
+<text x="245" y="120" font-size="13" fill="#6b6c64" text-anchor="middle">cewka</text>
+<polyline points="165,180 325,180" fill="none" stroke="#b3341f" stroke-width="2.5" marker-end="url(#r)"/>
+<text x="245" y="200" font-size="13" fill="#b3341f" text-anchor="middle">prąd, 1 ms</text>
+<circle cx="245" cy="275" r="42" fill="#f2d51b" stroke="#1b1c18" stroke-width="2"/>
+<text x="245" y="345" font-size="14" fill="#1b1c18" text-anchor="middle">widać jasną stronę</text>
+<text x="520" y="30" font-size="19" fill="#1b1c18" text-anchor="start" font-weight="700">Zgaś kropkę (stan 0)</text>
+<rect x="520" y="110" width="130" height="80" fill="#e0eaf6" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="585.0" y="146.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">Wiersz</text>
+<text x="585.0" y="164.0" font-size="13" fill="#6b6c64" text-anchor="middle">D = 0, LOW</text>
+<rect x="840" y="110" width="130" height="80" fill="#fbe3de" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="905.0" y="146.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">Kolumna</text>
+<text x="905.0" y="164.0" font-size="13" fill="#6b6c64" text-anchor="middle">D = 1, HIGH</text>
+<polyline points="650,150 695,150" fill="none" stroke="#1f5fae" stroke-width="3"/>
+<polyline points="795,150 840,150" fill="none" stroke="#1f5fae" stroke-width="3"/>
+<path d="M695 150 q12.5 -38 25 0 q12.5 -38 25 0 q12.5 -38 25 0 q12.5 -38 25 0" fill="none" stroke="#1f5fae" stroke-width="3"/>
+<text x="745" y="120" font-size="13" fill="#6b6c64" text-anchor="middle">cewka</text>
+<polyline points="825,180 665,180" fill="none" stroke="#1f5fae" stroke-width="2.5" marker-end="url(#b)"/>
+<text x="745" y="200" font-size="13" fill="#1f5fae" text-anchor="middle">prąd, 1 ms</text>
+<circle cx="745" cy="275" r="42" fill="#1b1c18" stroke="#1b1c18" stroke-width="2"/>
+<text x="745" y="345" font-size="14" fill="#1b1c18" text-anchor="middle">widać ciemną stronę</text>
+<polyline points="498,20 498,350" fill="none" stroke="#ccc" stroke-width="1"/>
+<text x="500" y="385" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">Po impulsie magnes trzyma kropkę. Obraz zostaje także bez zasilania.</text>
+</svg>
