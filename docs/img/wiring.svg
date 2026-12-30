@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 560" width="1000" height="560" font-family="Helvetica,Arial,sans-serif" role="img"><title>Modules connected to the ESP32</title><defs>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b1c18"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f5fae"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3341f"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b6c64"/></marker>
+</defs><rect width="1000" height="560" fill="#fff"/>
+<rect x="400" y="30" width="200" height="500" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="500" y="152" font-size="22" fill="#1b1c18" text-anchor="middle" font-weight="700">ESP32</text>
+<text x="500" y="172" font-size="13" fill="#6b6c64" text-anchor="middle">WEMOS LOLIN32</text>
+<text x="500" y="188" font-size="13" fill="#6b6c64" text-anchor="middle">with OLED display</text>
+<rect x="40" y="40" width="200" height="100" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="140.0" y="77.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">GPS</text>
+<text x="140.0" y="95.0" font-size="13" fill="#6b6c64" text-anchor="middle">UART 9600 8N1</text>
+<text x="140.0" y="113.0" font-size="13" fill="#6b6c64" text-anchor="middle">$GPZDA sentences</text>
+<polyline points="240,70 400,70" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="320" y="63" font-size="13" fill="#1b1c18" text-anchor="middle">TX → RX2</text>
+<text x="408" y="75" font-size="13" fill="#1f5fae" text-anchor="start" font-weight="700">GPIO13</text>
+<polyline points="240,112 400,112" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-start="url(#k)"/>
+<text x="320" y="105" font-size="13" fill="#1b1c18" text-anchor="middle">RX ← TX2</text>
+<text x="408" y="117" font-size="13" fill="#1f5fae" text-anchor="start" font-weight="700">GPIO0</text>
+<rect x="40" y="170" width="200" height="100" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="140.0" y="207.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">SCD30</text>
+<text x="140.0" y="225.0" font-size="13" fill="#6b6c64" text-anchor="middle">CO2, temperature, RH</text>
+<text x="140.0" y="243.0" font-size="13" fill="#6b6c64" text-anchor="middle">I²C 0x61, 50 kHz</text>
+<polyline points="240,200 400,200" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
+<text x="320" y="193" font-size="13" fill="#1b1c18" text-anchor="middle">SDA</text>
+<text x="408" y="205" font-size="13" fill="#1f5fae" text-anchor="start" font-weight="700">GPIO12</text>
+<polyline points="240,242 400,242" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-start="url(#k)"/>
+<text x="320" y="235" font-size="13" fill="#1b1c18" text-anchor="middle">SCL</text>
+<text x="408" y="247" font-size="13" fill="#1f5fae" text-anchor="start" font-weight="700">GPIO14</text>
+<rect x="40" y="300" width="200" height="90" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="140.0" y="332.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">Buttons (4)</text>
+<text x="140.0" y="350.0" font-size="13" fill="#6b6c64" text-anchor="middle">resistor ladder</text>
+<text x="140.0" y="368.0" font-size="13" fill="#6b6c64" text-anchor="middle">one voltage</text>
+<polyline points="240,345 400,345" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="320" y="338" font-size="13" fill="#1b1c18" text-anchor="middle">analog</text>
+<text x="408" y="350" font-size="13" fill="#1f5fae" text-anchor="start" font-weight="700">GPIO36</text>
+<rect x="40" y="420" width="200" height="90" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="140.0" y="452.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">Photodiode</text>
+<text x="140.0" y="470.0" font-size="13" fill="#6b6c64" text-anchor="middle">via comparator</text>
+<text x="140.0" y="488.0" font-size="13" fill="#6b6c64" text-anchor="middle">approx. 2.5 V = dark</text>
+<polyline points="240,465 400,465" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="320" y="458" font-size="13" fill="#1b1c18" text-anchor="middle">analog</text>
+<text x="408" y="470" font-size="13" fill="#1f5fae" text-anchor="start" font-weight="700">GPIO39</text>
+<rect x="760" y="40" width="200" height="100" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="860.0" y="77.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">OLED 128×64</text>
+<text x="860.0" y="95.0" font-size="13" fill="#6b6c64" text-anchor="middle">SSD1306, on board</text>
+<text x="860.0" y="113.0" font-size="13" fill="#6b6c64" text-anchor="middle">I²C 0x3C</text>
+<polyline points="600,70 760,70" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)" marker-start="url(#k)"/>
+<text x="680" y="63" font-size="13" fill="#1b1c18" text-anchor="middle">SDA</text>
+<text x="592" y="75" font-size="13" fill="#1f5fae" text-anchor="end" font-weight="700">GPIO5</text>
+<polyline points="600,112 760,112" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="680" y="105" font-size="13" fill="#1b1c18" text-anchor="middle">SCL</text>
+<text x="592" y="117" font-size="13" fill="#1f5fae" text-anchor="end" font-weight="700">GPIO4</text>
+<rect x="760" y="200" width="200" height="240" fill="#fbf3bd" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="860.0" y="289.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">Flipdot driver</text>
+<text x="860.0" y="307.0" font-size="13" fill="#6b6c64" text-anchor="middle">inverter</text>
+<text x="860.0" y="325.0" font-size="13" fill="#6b6c64" text-anchor="middle">2 shift registers</text>
+<text x="860.0" y="343.0" font-size="13" fill="#6b6c64" text-anchor="middle">2 × FP2800A</text>
+<text x="860.0" y="361.0" font-size="13" fill="#6b6c64" text-anchor="middle">28 × 9 matrix</text>
+<polyline points="600,240 760,240" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="680" y="233" font-size="13" fill="#1b1c18" text-anchor="middle">~DATA</text>
+<text x="592" y="245" font-size="13" fill="#1f5fae" text-anchor="end" font-weight="700">GPIO26</text>
+<polyline points="600,295 760,295" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="680" y="288" font-size="13" fill="#1b1c18" text-anchor="middle">~CLK</text>
+<text x="592" y="300" font-size="13" fill="#1f5fae" text-anchor="end" font-weight="700">GPIO25</text>
+<polyline points="600,350 760,350" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="680" y="343" font-size="13" fill="#1b1c18" text-anchor="middle">~LOAD</text>
+<text x="592" y="355" font-size="13" fill="#1f5fae" text-anchor="end" font-weight="700">GPIO15</text>
+<polyline points="600,405 760,405" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
+<text x="680" y="398" font-size="13" fill="#1b1c18" text-anchor="middle">~EN</text>
+<text x="592" y="410" font-size="13" fill="#1f5fae" text-anchor="end" font-weight="700">GPIO16</text>
+<text x="760" y="470" font-size="13" fill="#6b6c64" text-anchor="start">~ = inverted signal:</text>
+<text x="760" y="488" font-size="13" fill="#6b6c64" text-anchor="start">idle HIGH, active LOW</text>
+</svg>
