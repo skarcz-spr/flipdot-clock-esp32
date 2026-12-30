@@ -38,6 +38,7 @@ uint8_t x_to_fp_addr(uint8_t x) {
     case 2: return fp2800_addr_to_number(1, 'C');
     case 1: return fp2800_addr_to_number(1, 'F');
     case 0: return fp2800_addr_to_number(1, 'D');
+    default: return 0;
   }
 }
 
@@ -52,6 +53,7 @@ uint8_t y_to_fp_addr(uint8_t y, bool state) {
     case 2: return fp2800_addr_to_number(state ? 1 : 2, 'F');
     case 1: return fp2800_addr_to_number(state ? 1 : 2, 'G');
     case 0: return fp2800_addr_to_number(3, state ? 'A' : 'B');
+    default: return 0;
   }
 }
 void flipdot_init() {

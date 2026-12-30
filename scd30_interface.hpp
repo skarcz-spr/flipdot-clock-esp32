@@ -16,3 +16,7 @@ void print_scd30_error(int16_t scd30_err, const char* tag);
 bool try_init_scd30_sensor(TwoWire &wire);
 
 bool poll_scd30_data(float &out_co2, float &out_temp, float &out_humid);
+
+#ifndef NO_ERROR
+#define NO_ERROR 0
+#endif
