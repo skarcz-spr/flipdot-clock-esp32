@@ -1,8 +1,18 @@
 #include "oled_display.hpp"
 #include "config.hpp"
 
+// The text is in a different place every time the display turns on, so that
+// the same pixels are not used all the time: 5 to 10 pixels from the left edge
+// and 3 to 8 from the top. Closer to the corner it is hard to read, and further
+// away the longest lines would not fit.
+static const int POSITIONS = 36;
+static int position = 0;
+
 bool try_init_oled(TwoWire &wire) {
   Serial.println("[OLED] init...");
+
+  // nothing is remembered without power, so start anywhere
+  position = esp_random() % POSITIONS;
 
   if (!wire.begin(OLED_SDA, OLED_SCL)) return false;
 
@@ -23,20 +33,17 @@ bool try_init_oled(TwoWire &wire) {
 }
 
 void oled_set_power(bool on) {
+  if (on) position = (position + 1) % POSITIONS;
   oled.ssd1306_command(on ? SSD1306_DISPLAYON : SSD1306_DISPLAYOFF);
 }
 
 static int line_x;
 static int line_y;
 
-// Start a new screen. The text moves every 30 seconds, so that the same
-// pixels are not used all the time: 5 to 10 pixels from the left edge and
-// 3 to 8 from the top. Closer to the corner it is hard to read, and further
-// away the longest lines would not fit.
+// Start a new screen
 static void begin_screen() {
-  unsigned long step = millis() / 30000;
-  line_x = 5 + step % 6;
-  line_y = 3 + (step / 6 + step * 3) % 6;
+  line_x = 5 + position % 6;
+  line_y = 3 + (position / 6 + position * 3) % 6;
   oled.clearDisplay();
 }
 
