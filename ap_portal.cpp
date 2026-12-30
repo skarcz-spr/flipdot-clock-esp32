@@ -195,6 +195,15 @@ static void on_disconnect() {
   server.send(200, "text/plain", "OK");
 }
 
+// The page has shown that the clock is connected
+static void on_seen() {
+  if (refuse_setup()) return;
+  unsigned long open_ms = millis() - started_ms;
+  // only sooner, never later
+  if (wifi_trial_state() == TRIAL_OK && open_ms + AP_CLOSE_DELAY_MS < duration_ms) duration_ms = open_ms + AP_CLOSE_DELAY_MS;
+  server.send(200, "text/plain", "OK");
+}
+
 // Everything the setup page shows
 static void on_settings() {
   if (refuse_setup()) return;
@@ -347,6 +356,7 @@ static void open_network(bool for_data) {
     server.on("/", on_root);
     server.on("/connect", HTTP_POST, on_connect);
     server.on("/settings", on_settings);
+    server.on("/seen", HTTP_POST, on_seen);
     server.on("/scan", HTTP_POST, on_scan);
     server.on("/time", HTTP_POST, on_time);
     server.on("/co2", HTTP_POST, on_co2);
@@ -374,7 +384,7 @@ void ap_portal_start_data() {
 void ap_portal_finish() {
   if (!ap_portal_is_active()) return;
   started_ms = millis();
-  duration_ms = AP_CLOSE_DELAY_MS;
+  duration_ms = AP_CLOSE_MAX_MS;
   Serial.println("[AP] The " AP_SSID " network will close in a moment.");
 }
 

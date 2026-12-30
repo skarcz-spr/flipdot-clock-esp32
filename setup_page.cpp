@@ -30,7 +30,7 @@ clearTimeout(timer);if(!d||d.trial!=TR.OK)timer=setTimeout(get,d&&(d.trial==TR.R
 function trouble(t){$("er").hidden=!t;$("er").textContent=t}
 function show(){const t=d.trial;Q.hidden=t==TR.RUN;
 if(t==TR.RUN)return view("Connecting to "+d.ssid+"...",["This can take up to 20 seconds.","If your phone disconnects, connect it to "+AP+" again and open http://192.168.4.1"]);
-if(t==TR.OK)return view("Connected",["The clock now uses "+d.ssid+". Settings are saved.","This network closes by itself in a moment. You can also disconnect now."],1);
+if(t==TR.OK){post("/seen",{}).then(r=>{if(r.ok)setTimeout(()=>Q.hidden=!0,4500)}).catch(()=>{});return view("Connected",["The clock now uses "+d.ssid+". Settings are saved.","The clock closes this network by itself. Your phone goes back to its usual WiFi."],1)}
 $("m").hidden=0;$("o").hidden=1;$("t0").textContent=d.wifi||"Not set";$("t2").textContent=d.time||"--:--";
 $("c1").hidden=d.co2<0;if(d.co2<0&&cur==1)cur=0;go(cur);
 $("cn").textContent="Above this value the clock shows CO2 and not only the time. CO2 is now "+d.co2+" ppm.";if(lim!==d.limit){lim=d.limit;levels()}if(!busy)power()

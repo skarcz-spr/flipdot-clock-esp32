@@ -31,8 +31,10 @@
 #define DATA_DAY_END 20
 // How long the network stays open
 #define AP_DURATION_MS 300000
-// How long it stays open after a successful setup
-#define AP_CLOSE_DELAY_MS 30000
+// How long it stays open after a successful setup, once the phone has shown it
+#define AP_CLOSE_DELAY_MS 5000
+// The same if the phone does not answer: it may have to connect again
+#define AP_CLOSE_MAX_MS 30000
 // How often to repeat the instructions on serial
 #define AP_INFO_INTERVAL_MS 30000
 // Open it if there is no WiFi connection this long after power-up
