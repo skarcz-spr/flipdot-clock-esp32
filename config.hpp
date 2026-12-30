@@ -17,6 +17,11 @@
 #define AP_SSID "Clock-Setup"
 #define AP_PASSWORD "clock1234"
 #define AP_IP "192.168.4.1"
+// The same for the page with the saved readings
+#define DATA_AP_SSID "Clock-Data"
+#define DATA_AP_PASSWORD "clock1234"
+// It closes when the page was not used for this long
+#define DATA_AP_IDLE_MS 300000
 // How long the network stays open
 #define AP_DURATION_MS 300000
 // How long it stays open after a successful setup
@@ -25,7 +30,7 @@
 #define AP_INFO_INTERVAL_MS 30000
 // Open it if there is no WiFi connection this long after power-up
 #define AP_AUTO_START_MS 60000
-// Hold the CO2 button this long to open it
+// Hold the CO2 button this long to open it, or the RH% button for the readings
 #define AP_BUTTON_HOLD_MS 5000
 
 // How long the matrix shows the check mark after a successful setup

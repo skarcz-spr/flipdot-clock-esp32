@@ -112,7 +112,7 @@ bool wifi_manager_update() {
 
   // Nobody could connect after power-up: offer the setup from a phone
   static bool auto_start_done = false;
-  if (!auto_start_done && config_state == NONE) {
+  if (!auto_start_done && config_state == NONE && !ap_portal_data_is_active()) {
     if (connected) {
       auto_start_done = true;
     } else if (!wifi_is_configured() || millis() >= AP_AUTO_START_MS) {
@@ -150,7 +150,7 @@ bool wifi_manager_update() {
       return false;
     }
   } else if (!connected && wifi_is_configured() &&
-             !ap_portal_is_scanning() && !ap_portal_has_clients() &&
+             !ap_portal_is_scanning() && !ap_portal_is_in_use() &&
              millis() - attempt_start_ms >= WIFI_RETRY_INTERVAL_MS) {
     slogln("[WiFi] Not connected, retrying.");
     start_connecting(saved_ssid, saved_password);

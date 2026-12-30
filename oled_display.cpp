@@ -72,13 +72,13 @@ void update_oled(bool got_time_at_all, bool gps_got_fix, TimeSource time_source,
   oled.display();
 }
 
-void update_oled_setup() {
+void update_oled_setup(bool for_data) {
   begin_screen();
-  print_line(1, "WIFI SETUP");
+  print_line(1, for_data ? "SAVED READINGS" : "WIFI SETUP");
   print_line(1, "Network:");
-  print_line(1, " " AP_SSID);
+  print_line(1, for_data ? " " DATA_AP_SSID : " " AP_SSID);
   print_line(1, "Password:");
-  print_line(1, " " AP_PASSWORD);
+  print_line(1, for_data ? " " DATA_AP_PASSWORD : " " AP_PASSWORD);
   print_line(1, "Then open:");
   print_line(1, " " AP_IP);
   oled.display();

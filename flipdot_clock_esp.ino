@@ -24,6 +24,7 @@
 #include "wifi_manager.hpp"
 #include "ap_portal.hpp"
 #include "co2_alert.hpp"
+#include "data_log.hpp"
 
 const char *ntpServer = NTP_SERVER;
 
@@ -52,11 +53,12 @@ enum DisplayedContent {
 };
 DisplayedContent displayed_content = TIME;
 
-// Messages about the WiFi setup, shown instead of everything else
+// Messages about the networks opened by the clock, shown instead of everything else
 enum SetupMessage {
   MESSAGE_NONE,
   MESSAGE_WIFI,
   MESSAGE_OK,
+  MESSAGE_DATA,
 };
 SetupMessage setup_message = MESSAGE_NONE;
 
@@ -132,6 +134,8 @@ void setup() {
   // init wifi, connects in the background
   wifi_manager_init();
   co2_alert_init();
+  data_log_init();
+  ap_portal_on_download(show_download);
 
   // init gps
   GPS_UART.begin(GPS_BAUD_RATE, SERIAL_8N1, RXD2, TXD2);
@@ -156,36 +160,54 @@ void setup() {
   Serial.println("[Startup animation] end");
 }
 
-// Holding the CO2 button opens the network for WiFi setup from a phone
-void poll_setup_button() {
+// Finds out that a button is being held. The levels are the same as in get_pressed_button().
+struct HoldDetector {
+  const int level_min;
+  const int level_max;
   // a broken button that looks pressed all the time must not trigger this
-  static bool armed = false;
-  static bool held = false;
-  static unsigned long held_since_ms = 0;
-  static unsigned long last_seen_ms = 0;
+  bool armed = false;
+  bool held = false;
+  unsigned long held_since_ms = 0;
+  unsigned long last_seen_ms = 0;
 
-  // same range as CO2 in get_pressed_button()
-  int level = analogRead(DISPLAY_CONTROL_PIN);
-  bool pressed = 2700 <= level && level < 3200;
-  unsigned long now = millis();
-
-  if (!pressed) {
-    // ignore single noisy readings
-    if (!held || now - last_seen_ms > 300) {
-      held = false;
-      armed = true;
+  // Returns true once per press
+  bool poll(int level) {
+    unsigned long now = millis();
+    if (level < level_min || level >= level_max) {
+      // ignore single noisy readings
+      if (!held || now - last_seen_ms > 300) {
+        held = false;
+        armed = true;
+      }
+      return false;
     }
-    return;
-  }
 
-  last_seen_ms = now;
-  if (!held) {
-    held = true;
-    held_since_ms = now;
-  } else if (armed && now - held_since_ms >= AP_BUTTON_HOLD_MS) {
-    armed = false; // once per press
+    last_seen_ms = now;
+    if (!held) {
+      held = true;
+      held_since_ms = now;
+    } else if (armed && now - held_since_ms >= AP_BUTTON_HOLD_MS) {
+      armed = false;
+      return true;
+    }
+    return false;
+  }
+};
+
+// Holding the CO2 button opens the network for WiFi setup from a phone,
+// holding the RH% button opens the one with the saved readings
+void poll_setup_button() {
+  static HoldDetector co2_button = {2700, 3200};
+  static HoldDetector humidity_button = {2000, 2700};
+
+  int level = analogRead(DISPLAY_CONTROL_PIN);
+  if (co2_button.poll(level)) {
     ap_portal_start();
     if (ap_portal_is_active()) setup_message = MESSAGE_WIFI;
+  }
+  if (humidity_button.poll(level) && (scd30_data_valid || data_log_count() > 0)) {
+    ap_portal_start_data();
+    if (ap_portal_data_is_active()) setup_message = MESSAGE_DATA;
   }
 }
 
@@ -204,7 +226,7 @@ bool oled_shows_setup() {
 
 bool oled_wanted() {
   if (oled_awake && millis() - oled_awake_since_ms >= OLED_ON_MS) oled_awake = false;
-  return oled_awake || oled_shows_setup();
+  return oled_awake || oled_shows_setup() || ap_portal_data_is_active();
 }
 
 // "WIFI" while the user is setting up the WiFi, with a check mark when it works.
@@ -254,6 +276,12 @@ void poll_setup_message() {
   if (setup_message == MESSAGE_WIFI && !ap_portal_is_active() && state != TRIAL_RUNNING)
     setup_message = MESSAGE_NONE;
 
+  if (setup_message == MESSAGE_DATA && !ap_portal_data_is_active()) {
+    setup_message = MESSAGE_NONE;
+    // holding the RH% button has also selected the RH% screen
+    displayed_content = TIME;
+  }
+
   had_clients = has_clients;
   button_was_pressed = button_pressed;
   last_state = state;
@@ -298,6 +326,7 @@ void print_help() {
   slogln(">>> Type `config` to configure WiFi");
   slogln("    Then type in: wifi SSID, enter, wifi Password, enter");
   slogln(">>> Or hold the CO2 button for 5 seconds to configure WiFi from a phone");
+  slogln(">>> Hold the RH% button for 5 seconds to see the saved readings on a phone");
 }
 
 void write_time_text() {
@@ -326,6 +355,39 @@ void write_co2_reading() {
   write_reading(co2 > 9999 ? 9999 : co2, "");
 }
 
+const int CHART_POINTS = 16;
+
+// Shown while the network with the saved readings is open
+void draw_chart(int n_points) {
+  static const uint8_t line[CHART_POINTS] = {6, 5, 4, 4, 5, 6, 5, 4, 3, 2, 2, 3, 2, 1, 0, 0};
+  const int left = 5;
+  const int right = 22;
+
+  clear_screen(&screen_cursor);
+  set_mask(&screen_cursor, 1);
+  for (int y = 0; y < SCREEN_H; y += 1) screen_cursor.scr[y * SCREEN_W + left] = 1;
+  for (int x = left; x <= right; x += 1) screen_cursor.scr[(SCREEN_H - 1) * SCREEN_W + x] = 1;
+  for (int i = 0; i < n_points; i += 1) screen_cursor.scr[line[i] * SCREEN_W + left + 2 + i] = 1;
+}
+
+// The line of the chart is drawn again while the file is being downloaded
+void show_download(int percent) {
+  static int shown = 0;
+  if (setup_message != MESSAGE_DATA) return;
+
+  if (percent == 0) {
+    shown = 0;
+    draw_chart(0);
+    flipdot_write_screen(&screen_cursor, false);
+  }
+  while (shown < percent * CHART_POINTS / 100) {
+    shown += 1;
+    draw_chart(shown);
+    flipdot_write_screen(&screen_cursor, false);
+    delay(60);
+  }
+}
+
 void update_screen() {
   if (!wifi_is_configured()) { slogln("WiFi not configured. Type `config`."); }
 
@@ -352,6 +414,10 @@ void update_screen() {
   } else if (setup_message == MESSAGE_OK) {
     strcpy(screen_chars, "WIFIv"); // v is the check mark
     center = false;
+  } else if (setup_message == MESSAGE_DATA) {
+    draw_chart(CHART_POINTS);
+    print_screen(&screen_cursor);
+    return;
   } else if (light_level > 2000) { // 2.5V is high level. More than 2000 should be ok.
     slog("Light too low to update screen.");
     strcpy(screen_chars, " (Z");
@@ -494,6 +560,8 @@ void loop() {
   scd30_data_valid = got_reading && millis() - last_reading_ms < SCD30_TIMEOUT_MS;
 
   co2_alert_update(scd30_data_valid, co2);
+  if (new_reading) data_log_add_reading(co2, temperature, humidity);
+  data_log_update();
 
   if (new_reading) {
     slogln(co2);
@@ -509,7 +577,8 @@ void loop() {
     oled_set_power(oled_on);
     oled_is_on = oled_on;
   }
-  if (oled_on && oled_shows_setup()) update_oled_setup();
+  if (oled_on && ap_portal_data_is_active()) update_oled_setup(true);
+  else if (oled_on && oled_shows_setup()) update_oled_setup(false);
   else if (oled_on) update_oled(got_time_at_all, gps_got_fix, time_source, WiFi.localIP(), scd30_data_valid ? co2 : NAN);
   print_help();
 

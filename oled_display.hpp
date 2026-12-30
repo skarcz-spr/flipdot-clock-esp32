@@ -19,4 +19,4 @@ void update_oled(bool got_time_at_all, bool gps_got_fix, TimeSource time_source,
 void oled_set_power(bool on);
 
 // Instructions for the WiFi setup from a phone
-void update_oled_setup();
+void update_oled_setup(bool for_data);

@@ -8,6 +8,7 @@
 
 #include "co2_alert.hpp"
 #include "config.hpp"
+#include "data_page.hpp"
 #include "time_data.hpp"
 #include "util.h"
 #include "wifi_manager.hpp"
@@ -16,6 +17,8 @@ static WebServer server(80);
 static DNSServer dns;
 
 static bool active = false;
+static bool data_mode = false; // the page with the readings, not the setup
+static void (*download_callback)(int percent) = nullptr;
 static bool scanning = false;
 static unsigned long started_ms = 0;
 static unsigned long duration_ms = 0;
@@ -32,9 +35,12 @@ static const int MAX_NETWORKS = 40;
 static FoundNetwork networks[MAX_NETWORKS];
 static int n_networks = 0;
 
-bool ap_portal_is_active() { return active; }
+bool ap_portal_is_active() { return active && !data_mode; }
+bool ap_portal_data_is_active() { return active && data_mode; }
 bool ap_portal_is_scanning() { return scanning; }
-bool ap_portal_has_clients() { return active && WiFi.softAPgetStationNum() > 0; }
+bool ap_portal_is_in_use() { return active && WiFi.softAPgetStationNum() > 0; }
+bool ap_portal_has_clients() { return !data_mode && ap_portal_is_in_use(); }
+void ap_portal_on_download(void (*callback)(int percent)) { download_callback = callback; }
 
 bool ap_portal_take_settings_saved() {
   bool result = settings_saved;
@@ -44,6 +50,15 @@ bool ap_portal_take_settings_saved() {
 
 static void print_info() {
   last_info_ms = millis();
+  if (data_mode) {
+    Serial.println("==============================================");
+    Serial.println(" SAVED READINGS");
+    Serial.println(" 1. Connect to the network: " DATA_AP_SSID);
+    Serial.println("    Password:               " DATA_AP_PASSWORD);
+    Serial.println(" 2. Open in the browser:    http://" AP_IP);
+    Serial.println("==============================================");
+    return;
+  }
   Serial.println("==============================================");
   Serial.println(" WIFI SETUP FROM A PHONE");
   Serial.println(" 1. Connect to the network: " AP_SSID);
@@ -253,8 +268,49 @@ static bool refuse_outsider() {
   return true;
 }
 
+static void go_to_root() {
+  server.sendHeader("Location", "http://" AP_IP "/");
+  server.send(302, "text/plain", "");
+}
+
+// Settings can be changed only in the setup network
+static bool refuse_setup() {
+  if (refuse_outsider()) return true;
+  if (!data_mode) return false;
+  go_to_root();
+  return true;
+}
+
+// Requests to the page with the readings also keep its network open
+static bool refuse_data() {
+  if (refuse_outsider()) return true;
+  if (data_mode) {
+    started_ms = millis();
+    return false;
+  }
+  go_to_root();
+  return true;
+}
+
+static void on_data() {
+  if (!refuse_data()) data_page_send_json(server);
+}
+
+static void on_csv() {
+  if (refuse_data()) return;
+  data_page_send_csv(server, [](int percent) {
+    if (download_callback) download_callback(percent);
+  });
+  started_ms = millis();
+}
+
 static void on_root() {
   if (refuse_outsider()) return;
+  if (data_mode) {
+    // does not count as use: phones open it by themselves to check for internet
+    data_page_send(server);
+    return;
+  }
   switch (wifi_trial_state()) {
     case TRIAL_RUNNING: send_connecting(); break;
     case TRIAL_OK: {
@@ -271,7 +327,7 @@ static void on_root() {
 }
 
 static void on_connect() {
-  if (refuse_outsider()) return;
+  if (refuse_setup()) return;
   if (wifi_trial_state() == TRIAL_RUNNING) {
     send_connecting();
     return;
@@ -293,6 +349,11 @@ static void on_connect() {
 
 static void on_time() {
   if (refuse_outsider()) return;
+  // the page with the readings sends the time by itself, but may not correct it
+  if (data_mode && got_time_at_all) {
+    go_to_root();
+    return;
+  }
   // milliseconds since 1970, UTC; the clock applies its own time zone
   unsigned long long ms = strtoull(server.arg("ms").c_str(), nullptr, 10);
   if (ms < 1735689600000ULL || ms >= 4102444800000ULL) { // 2025 to 2099
@@ -307,7 +368,7 @@ static void on_time() {
     tv.tv_usec = (ms % 1000) * 1000;
     settimeofday(&tv, NULL);
     got_time_at_all = true;
-    settings_saved = true;
+    if (!data_mode) settings_saved = true;
     Serial.println("[AP] Time set from the phone.");
   }
 
@@ -318,7 +379,7 @@ static void on_time() {
 }
 
 static void on_co2() {
-  if (refuse_outsider()) return;
+  if (refuse_setup()) return;
   // toInt() gives 0 for a missing value, which would mean "off"
   String ppm = server.arg("ppm");
   if (ppm.isEmpty() || !co2_alert_set_threshold(ppm.toInt())) {
@@ -340,13 +401,8 @@ static void on_co2() {
   send_page(body);
 }
 
-static void go_to_root() {
-  server.sendHeader("Location", "http://" AP_IP "/");
-  server.send(302, "text/plain", "");
-}
-
 static void on_scan() {
-  if (refuse_outsider()) return;
+  if (refuse_setup()) return;
   if (!scanning && wifi_trial_state() != TRIAL_RUNNING) start_scan();
   go_to_root();
 }
@@ -357,11 +413,14 @@ static void on_other() {
   go_to_root();
 }
 
-void ap_portal_start() {
+static void stop();
+
+static void open_network(bool for_data) {
+  if (active && data_mode != for_data) stop();
   started_ms = millis();
-  duration_ms = AP_DURATION_MS;
-  wifi_trial_reset();
+  duration_ms = for_data ? DATA_AP_IDLE_MS : AP_DURATION_MS;
   if (active) return;
+  data_mode = for_data;
 
   IPAddress ip;
   ip.fromString(AP_IP);
@@ -369,8 +428,10 @@ void ap_portal_start() {
   // Constant reconnecting changes channels and would throw phones out
   WiFi.setAutoReconnect(false);
   WiFi.softAPConfig(ip, ip, IPAddress(255, 255, 255, 0));
-  if (!WiFi.softAP(AP_SSID, AP_PASSWORD)) {
-    Serial.println("[AP] Could not start the setup network.");
+  bool started = for_data ? WiFi.softAP(DATA_AP_SSID, DATA_AP_PASSWORD, 1, 0, 1) // one phone
+                          : WiFi.softAP(AP_SSID, AP_PASSWORD);
+  if (!started) {
+    Serial.println("[AP] Could not start the network.");
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
     return;
@@ -386,15 +447,28 @@ void ap_portal_start() {
     server.on("/scan", on_scan);
     server.on("/time", HTTP_POST, on_time);
     server.on("/co2", HTTP_POST, on_co2);
+    server.on("/data", on_data);
+    server.on("/clock.csv", on_csv);
     server.onNotFound(on_other);
   }
   server.begin();
-  start_scan();
+  if (!for_data) start_scan();
   print_info();
 }
 
+void ap_portal_start() {
+  wifi_trial_reset();
+  open_network(false);
+}
+
+void ap_portal_start_data() {
+  // do not interrupt somebody setting up the WiFi
+  if (wifi_trial_state() == TRIAL_RUNNING) return;
+  open_network(true);
+}
+
 void ap_portal_finish() {
-  if (!active) return;
+  if (!ap_portal_is_active()) return;
   started_ms = millis();
   duration_ms = AP_CLOSE_DELAY_MS;
   Serial.println("[AP] The " AP_SSID " network will close in a moment.");
@@ -407,7 +481,7 @@ static void stop() {
   dns.stop();
   WiFi.softAPdisconnect(true);
   WiFi.setAutoReconnect(true);
-  Serial.println("[AP] The " AP_SSID " network is closed.");
+  Serial.println("[AP] The network of the clock is closed.");
 }
 
 void ap_portal_update() {
@@ -419,5 +493,5 @@ void ap_portal_update() {
 
   if (show_log() && millis() - last_info_ms >= AP_INFO_INTERVAL_MS) print_info();
 
-  if (millis() - started_ms >= duration_ms && wifi_trial_state() != TRIAL_RUNNING) stop();
+  if (millis() - started_ms >= duration_ms && (data_mode || wifi_trial_state() != TRIAL_RUNNING)) stop();
 }
