@@ -12,7 +12,7 @@ Flip-Clock Matrix rev02, autorzy z nadruku: Tomasz Machnik, Staszek Karcz, Jan M
 
 ![Zegar ALPHA bez czujnika SCD30](img/clock_alpha.jpg)
 
-*ALPHA: bez czujnika SCD30, dlatego OLED na zdjęciu pokazuje `CO2: -100`, wartość początkową starszej wersji programu. Obecna wersja pokazuje `--`.*
+*ALPHA: bez czujnika SCD30, dlatego OLED na zdjęciu pokazuje `CO2: -100`, wartość początkową starszej wersji programu. Obecna wersja pokazuje `--` na OLED i `---` na matrycy.*
 
 Elementy od lewej:
 

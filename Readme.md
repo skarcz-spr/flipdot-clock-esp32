@@ -29,7 +29,7 @@ The time sources are used in the following priority:
 2. GPS
 3. Localtime
 #### No time available
-If there is no time 15 seconds after power-up, the clock shows temperature, humidity and CO2 in turns. WiFi and GPS are still tried in the background, and the time appears as soon as it is known. Without the SCD30 sensor `--` is shown instead of the values.
+If there is no time 15 seconds after power-up, the clock shows temperature, humidity and CO2 in turns. WiFi and GPS are still tried in the background, and the time appears as soon as it is known. Without the SCD30 sensor `---` is shown instead of the values.
 #### Time zone
 The time zone is defined in `config.hpp`. The clock ignores the NTP time zone.
 

@@ -229,12 +229,12 @@ void write_time_text() {
   screen_chars[5] = 0;
 }
 
-// Sensor value, or "--" if there is no sensor
+// Sensor value, or "---" if there is no sensor
 void write_reading(const char *padding, float value, const char *unit) {
   if (scd30_data_valid)
     snprintf(screen_chars, sizeof(screen_chars), "%s%d%s", padding, (int)value, unit);
   else
-    snprintf(screen_chars, sizeof(screen_chars), "%s--%s", padding, unit);
+    snprintf(screen_chars, sizeof(screen_chars), "%s---", padding);
 }
 
 void update_screen() {
