@@ -96,3 +96,7 @@ The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates lo
 
 ### OLED Display
 Basic status information is displayed on the ESP32 dev board's built-in oled display. If no display is present, this feature will be ignored. Pins can be configured through `config.hpp`
+
+## Credits
+- Original firmware: [devBoi76/esp_flipdot_clock](https://github.com/devBoi76/esp_flipdot_clock). This project is based on it and keeps its full commit history.
+- Flip-Clock Matrix board (rev02, 2025): Tomasz Machnik, Staszek Karcz, Jan Mrzyglod.
