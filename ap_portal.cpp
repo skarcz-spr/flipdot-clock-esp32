@@ -107,8 +107,9 @@ static void send_page(const String &body, int refresh_s = 0) {
     page += ";url=/'>";
   }
   page += "<title>Clock WiFi</title><style>"
-    "*{box-sizing:border-box}body{margin:0 auto;max-width:420px;padding:20px;color:#1b1c18;font:16px/1.45 system-ui,sans-serif}"
+    "*{box-sizing:border-box}html{background:#fff}body{margin:0 auto;max-width:420px;padding:20px;color:#1b1c18;font:16px/1.45 system-ui,sans-serif}"
     "h1{font-size:21px}.n{display:flex;gap:10px;align-items:center;padding:10px 2px;border-bottom:1px solid #d5d5ce;overflow-wrap:anywhere}"
+    ".l{max-height:45vh;overflow-y:auto;border:1px solid #85867d;border-radius:6px;padding:0 10px}.l .n:last-child{border:0}"
     ".n span{margin-left:auto;font-size:13px;color:#5b5c55;text-align:right}.f{display:block;font-weight:600;margin:16px 0 5px}"
     ".t{width:100%;font:inherit;padding:11px;border:1px solid #85867d;border-radius:6px}.s{display:flex;gap:8px;margin:9px 0 16px;font-size:14px}"
     "button{width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:6px;background:#1b1c18;color:#f4e04d}"
@@ -133,11 +134,13 @@ static void send_form(const char *error, const String &ssid) {
     body += error;
     body += " Settings were not changed.</p>";
   }
-  body += "<form method=post action=/connect>";
   if (n_networks == 0) body += "<p>No networks found.</p>";
+  // the name field (w) is visible only when "Other network" (q) is selected
+  body += "<form method=post action=/connect autocomplete=off onchange='w.hidden=!q.checked'><div class=l>";
   for (int i = 0; i < n_networks; i += 1) {
     String name = escape(networks[i].ssid);
-    bool select = !tried.isEmpty() && name == tried;
+    // the strongest one, unless the user has already chosen
+    bool select = tried.isEmpty() ? i == 0 : name == tried;
     checked |= select;
     body += "<label class=n><input type=radio name=ssid value=\"";
     body += name;
@@ -147,15 +150,18 @@ static void send_form(const char *error, const String &ssid) {
     if (networks[i].open) body += ", no password";
     body += "</span></label>";
   }
-  body += "<label class=n><input type=radio name=ssid value=\"\"";
+  body += "<label class=n><input type=radio id=q name=ssid value=\"\"";
   if (!checked) body += " checked";
-  body += ">Other network</label>"
-    "<label class=f for=o>Other network name</label><input class=t id=o name=other maxlength=32 autocapitalize=none value=\"";
+  body += ">Other network</label></div><div id=w";
+  if (checked) body += " hidden";
+  body += "><label class=f for=o>Other network name</label><input class=t id=o name=other maxlength=32 autocapitalize=none value=\"";
   if (!checked) body += tried;
-  body += "\" oninput=\"document.querySelector('[name=ssid][value=&quot;&quot;]').checked=1\">"
+  body += "\"></div>"
     "<label class=f for=p>Password</label><input class=t id=p name=password type=password maxlength=64>"
     "<label class=s><input type=checkbox onchange=\"p.type=this.checked?'text':'password'\">Show password</label>"
-    "<button>Connect</button></form><p><a href=/scan>Scan again</a></p>";
+    "<button>Connect</button></form>"
+    "<script>document.querySelector('.l :checked').scrollIntoView({block:'nearest'})</script>"
+    "<p><a href=/scan>Scan again</a></p>";
   send_page(body);
 }
 
