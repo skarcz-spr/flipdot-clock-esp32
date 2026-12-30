@@ -295,6 +295,7 @@ struct CsvWriter {
   char buffer[2048];
   size_t length;
   size_t n_done, n_all;
+  uint32_t since; // minute
   // Converting the time is slow, so it is done once for every 15 minutes
   uint32_t quarter;
   char quarter_text[16]; // "2026-12-30 21:"
@@ -312,6 +313,7 @@ static bool send_buffer(CsvWriter &csv) {
 
 static bool add_csv_line(const LogEntry &entry, void *context) {
   CsvWriter &csv = *(CsvWriter *)context;
+  if (entry.minute < csv.since) return true;
   if (entry.minute / 15 != csv.quarter) {
     csv.quarter = entry.minute / 15;
     time_t seconds = (time_t)csv.quarter * 15 * 60;
@@ -336,7 +338,10 @@ void data_page_send_csv(WebServer &server, void (*on_progress)(int percent)) {
   csv = {};
   csv.server = &server;
   csv.on_progress = on_progress;
-  csv.n_all = data_log_count();
+  uint32_t now = time(nullptr) / 60;
+  const uint32_t limit = DATA_LOG_DAYS * 24 * 60;
+  if (time_is_known(now)) csv.since = now - limit;
+  csv.n_all = std::min<size_t>(data_log_count(), limit);
   on_progress(0);
 
   server.sendHeader("Cache-Control", "no-store");
@@ -344,7 +349,7 @@ void data_page_send_csv(WebServer &server, void (*on_progress)(int percent)) {
   server.setContentLength(CONTENT_LENGTH_UNKNOWN);
   server.send(200, "text/csv", "");
   csv.length = snprintf(csv.buffer, sizeof(csv.buffer), "time,co2_ppm,temperature_c,humidity_percent\r\n");
-  data_log_for_each(add_csv_line, &csv);
+  data_log_for_each(add_csv_line, &csv, csv.since);
   if (csv.length > 0) send_buffer(csv);
   server.sendContent("");
   on_progress(100);

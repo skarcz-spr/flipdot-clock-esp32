@@ -8,19 +8,21 @@ input[type=radio],input[type=checkbox]{accent-color:#f2e01e;width:18px;height:18
 .x{width:100%;font:inherit;color:inherit;background:#242421;border:1.5px solid #8b8c81;border-radius:14px;padding:11px 13px}.x:focus{outline:2px solid #f1f1ea;outline-offset:1px}.x.er{border-color:#ff8a73}
 #pv{width:112px;padding:6px 10px;border-radius:10px;text-align:right;font-variant-numeric:tabular-nums;margin-right:4px;background:#1b1b19}section .nt{font-size:13px;margin:9px 0 0}section .nt.er{color:#ffb4a4}
 section .e{background:#4a1d16;color:#ffdcd4;padding:10px 13px;border-radius:14px;margin:4px 0 10px;overflow-wrap:anywhere}.w{display:flex;align-items:center;gap:9px;font-size:14px;margin-top:11px}.u{color:#f2e01e;font-size:14px;margin-top:9px;align-self:flex-start;text-decoration:underline;padding:6px 0}
-.y{flex:1;min-height:12px}.d{width:100%;margin:0}.d:disabled{background:#33332c;color:#b4b5aa;opacity:1}.g{font-size:66px;line-height:1;margin:12px 0 18px}@media(max-width:345px){.i{padding:2px 10px}#pv{width:88px}}</style><title>Clock setup</title>
+.y{flex:1;min-height:12px}.d{width:100%;margin:0}.d:disabled{background:#33332c;color:#b4b5aa;opacity:1}.g{font-size:66px;line-height:1;margin:12px 0 18px}.v{display:flex;align-items:center;justify-content:space-between;margin:-6px 0 2px}.v h2{margin:0}.v label{display:flex;align-items:center;gap:10px;min-height:40px;font-size:14px;cursor:pointer}
+#sw{appearance:none;-webkit-appearance:none;width:50px;height:30px;border-radius:99px;background:#4a4a44;position:relative;cursor:pointer;transition:background .15s}#sw:after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:99px;background:#f1f1ea;transition:left .15s}#sw:checked{background:#f2e01e}#sw:checked:after{left:23px;background:#1b1b19}#sw:focus-visible{outline:2px solid #f1f1ea;outline-offset:2px}
+fieldset{display:contents}fieldset:disabled .i{opacity:.4}@media(max-width:345px){.i{padding:2px 10px}#pv{width:88px}}</style><title>Clock setup</title>
 )html";
 
 static const char BODY[] = R"html(<main id=m><div class=k id=k><button data-i=0><span>WiFi</span><strong id=t0>--</strong></button><button data-i=1 id=c1 hidden><span>CO2 alert</span><strong id=t1></strong></button><button data-i=2><span>Time</span><strong id=t2>--</strong></button></div>
 <section id=s0><h2>Choose your WiFi</h2><p class=e id=er role=alert hidden></p><form id=fw autocomplete=off><div class=i id=nl><p>Scanning for networks...</p></div><div id=on hidden><label class=f for=nm>Network name</label><input class=x id=nm maxlength=32 autocapitalize=none></div>
 <label class=f for=pw>Password</label><input class=x id=pw type=password maxlength=64 autocapitalize=none><label class=w><input type=checkbox id=sh>Show password</label><button type=button class=u id=sc>Scan again</button><div class=y></div><button class=d id=co disabled>Connect</button></form></section>
-<section id=s1 hidden><h2>CO2 alert</h2><p id=cn></p><form id=fc autocomplete=off><div class=i id=cl></div><p class=nt id=nt role=status></p><div class=y></div><button class=d id=sa>Save</button></form></section>
+<section id=s1 hidden><div class=v><h2>CO2 alert</h2><label><span id=so></span><input type=checkbox role=switch id=sw aria-label="CO2 alert"></label></div><p id=cn></p><form id=fc autocomplete=off><fieldset id=fs><div class=i id=cl></div><p class=nt id=nt role=status></p><div class=y></div><button class=d id=sa>Save</button></fieldset></form></section>
 <section id=s2 hidden><h2>Time</h2><p id=tk></p><div class=g id=tb></div><p id=tx></p><p class="nt er" id=te role=alert></p><div class=y></div><button class=d id=st>Set time from this phone</button></section></main>
 )html";
 
 static const char SCRIPT[] = R"html(const TR={RUN:1,OK:2,FAIL:3,NONE:4},PRE=[[800,"early reminder"],[1000,"stricter"],[1400,"recommended"],[2000,"bad air only"]],AP="Clock-Setup",
 esc=s=>s.replace(/[&<>"']/g,c=>"&#"+c.charCodeAt()+";"),pick=n=>(document.querySelector(`[name=${n}]:checked`)||{}).value,post=(u,o)=>fetch(u,{method:"POST",body:new URLSearchParams(o)});
-let d,key,lim,cur=0,timer,ended=0,ft;
+let d,key,lim,busy=0,cur=0,timer,ended=0,ft;
 function go(i){cur=i;[0,1,2].forEach(j=>{$("s"+j).hidden=j!=i;$("k").children[j].setAttribute("aria-pressed",j==i)})}
 async function get(){clearTimeout(timer);let q;try{q=await(await fetch("/settings")).json()}catch(e){}if(ended)return;
 if(q){d=q;show()}else if(!d||d.trial!=TR.RUN)trouble("No connection with the clock. Connect to "+AP+" and reload the page.");
@@ -29,9 +31,9 @@ function trouble(t){$("er").hidden=!t;$("er").textContent=t}
 function show(){const t=d.trial;Q.hidden=t==TR.RUN;
 if(t==TR.RUN)return view("Connecting to "+d.ssid+"...",["This can take up to 20 seconds.","If your phone disconnects, connect it to "+AP+" again and open http://192.168.4.1"]);
 if(t==TR.OK)return view("Connected",["The clock now uses "+d.ssid+". Settings are saved.","This network closes by itself in a moment. You can also disconnect now."],1);
-$("m").hidden=0;$("o").hidden=1;$("t0").textContent=d.wifi||"Not set";$("t1").textContent=d.limit?d.limit+" ppm":"Off";$("t2").textContent=d.time||"--:--";
+$("m").hidden=0;$("o").hidden=1;$("t0").textContent=d.wifi||"Not set";$("t2").textContent=d.time||"--:--";
 $("c1").hidden=d.co2<0;if(d.co2<0&&cur==1)cur=0;go(cur);
-$("cn").textContent="Above this value the clock shows CO2 and not only the time. CO2 is now "+d.co2+" ppm.";if(lim!==d.limit){lim=d.limit;levels()}
+$("cn").textContent="Above this value the clock shows CO2 and not only the time. CO2 is now "+d.co2+" ppm.";if(lim!==d.limit){lim=d.limit;levels()}if(!busy)power()
 $("tk").textContent=d.time?"The clock shows":"The clock does not know the time.";$("tb").innerHTML=dots(d.time||"--:--",Y1);$("st").hidden=!!d.source;
 $("tx").textContent=d.source?"It comes from "+(d.source=="gps"?"GPS.":"the internet."):"With WiFi or GPS the clock sets the time by itself. Without them you can copy it from this phone, but it is lost when the power is off.";
 trouble(t==TR.FAIL?d.ssid+": could not connect, check the password. Settings were not changed.":t==TR.NONE?d.ssid+": network not found. Settings were not changed.":"");nets()}
@@ -41,10 +43,11 @@ if(d.scanning){$("nl").innerHTML="<p>Scanning for networks...</p>";return}
 const bad=d.trial>=TR.FAIL?d.ssid:"",old=bad||$("nm").value,has=d.nets.some(n=>n[0]==bad),sel=bad?has?bad:"":d.nets.length?d.nets[0][0]:"";
 $("nl").innerHTML=(d.nets.length?"":"<p>No networks found.</p>")+d.nets.concat([["",0,0]]).map(([n,r,o])=>`<label><input type=radio name=n value="${esc(n)}"${n==sel?" checked":""}>${n?esc(n):"Other network"}<i>${n?(r>-60?"strong":r>-75?"medium":"weak")+(o?", no password":""):""}</i></label>`).join("");
 $("nm").value=has?"":old;$("on").hidden=!!sel;const c=document.querySelector("[name=n]:checked");$("nl").scrollTop=c.parentNode.offsetTop-$("nl").offsetTop-92}
-function levels(){const own=lim&&!PRE.some(p=>p[0]==lim);$("cl").innerHTML=[...PRE,["own"],[0,""]].map(([v,t])=>`<label><input type=radio name=c value=${v}${v===(own?"own":lim)?" checked":""}>${v=="own"?"Own value":v?v+" ppm":"Off"}<i>${v=="own"?`<input class=x id=pv aria-label="Own value in ppm" placeholder="${d.range.join("\u2013")}" inputmode=numeric maxlength=5> ppm`:t}</i></label>`).join("");
+function power(){$("sw").checked=!!d.on;$("so").textContent=d.on?"On":"Off";$("fs").disabled=!d.on;$("t1").textContent=d.on?d.limit+" ppm":"Off"}
+function levels(){const own=!PRE.some(p=>p[0]==lim);$("cl").innerHTML=[...PRE,["own"]].map(([v,t])=>`<label><input type=radio name=c value=${v}${v===(own?"own":lim)?" checked":""}>${v=="own"?"Own value":v+" ppm"}<i>${v=="own"?`<input class=x id=pv aria-label="Own value in ppm" placeholder="${d.range.join("\u2013")}" inputmode=numeric maxlength=5> ppm`:t}</i></label>`).join("");
 if(own)$("pv").value=lim;$("pv").onfocus=()=>{document.querySelector("[value=own]").checked=true;check()};$("pv").oninput=check;check()}
 function level(){const c=pick("c"),t=$("pv").value.trim();return c!="own"?+c:/^\d+$/.test(t)&&+t>=d.range[0]&&+t<=d.range[1]?+t:-1}
-function note(t,e){$("nt").textContent=t;$("nt").classList.toggle("er",!!e);$("pv").classList.toggle("er",!!e)}
+function note(t,e){$("nt").textContent=t;$("nt").classList.toggle("er",!!e);$("pv").classList.toggle("er",!!e&&pick("c")=="own")}
 function check(){const own=pick("c")=="own",v=level(),bad=v<0&&$("pv").value!="",[a,b]=d.range;$("sa").disabled=v<0;
 note(!own?"":bad?`Enter a whole number from ${a} to ${b}.`:v>0&&v<600?"Fresh air has about 430 ppm, so this alert may never end.":`From ${a} to ${b} ppm, the range of the sensor.`,own&&bad)}
 $("k").onclick=e=>{const b=e.target.closest("[data-i]");if(b)go(+b.dataset.i)};
@@ -53,7 +56,8 @@ $("cl").onchange=e=>{if(e.target.name!="c")return;check();if(e.target.value=="ow
 const LOST="No answer from the clock. Try again.",send=async(u,o,bad)=>{let t=LOST;try{const r=await post(u,o);if(r.ok)return 1;t=await r.text()}catch(e){}bad(t);return 0};
 $("fw").onsubmit=async e=>{e.preventDefault();$("co").disabled=true;if(await send("/connect",{ssid:pick("n")||$("nm").value,password:$("pw").value},trouble))get();else $("co").disabled=false};
 $("sc").onclick=async()=>{if(await send("/scan",{},trouble))get()};
-$("fc").onsubmit=async e=>{e.preventDefault();const v=level();if(v<0)return;$("sa").disabled=true;if(await send("/co2",{ppm:v},t=>note(t,1))){lim=v;d.limit=v;$("t1").textContent=v?v+" ppm":"Off";note(v?"Saved. To hide a warning, press the TIME button on the clock.":"Saved. The alert is off.")}$("sa").disabled=false};
+$("sw").onchange=async e=>{const v=+e.target.checked;busy=1;if(await send("/co2",{on:v},t=>note(t,1))){d.on=v;note(v?"The alert is on.":"The alert is off. The threshold is remembered.")}busy=0;power()};
+$("fc").onsubmit=async e=>{e.preventDefault();const v=level();if(v<0)return;$("sa").disabled=true;if(await send("/co2",{ppm:v},t=>note(t,1))){lim=v;d.limit=v;power();note("Saved. To hide a warning, press the TIME button on the clock.")}$("sa").disabled=false};
 $("st").onclick=async()=>{$("te").textContent="";if(await send("/time",{ms:Date.now()},t=>$("te").textContent=t)){const b=$("st"),o="Set time from this phone";b.textContent="Time set";clearTimeout(ft);ft=setTimeout(()=>b.textContent=o,2000);get()}};
 const AGAIN="To change the settings again, hold the CO2 button for 5 seconds.",wake=()=>{if(!document.hidden&&(!d||d.trial!=TR.OK))get()},stop=()=>{ended=1;clearTimeout(timer)},noAnswer=()=>{$("m").hidden=0;$("o").hidden=1;go(0);trouble(LOST)};
 document.addEventListener("visibilitychange",wake);go(0);get();

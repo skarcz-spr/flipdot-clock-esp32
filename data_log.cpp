@@ -1,6 +1,7 @@
 #include "data_log.hpp"
 
 #include <Arduino.h>
+#include "config.hpp"
 #include <algorithm>
 #include <esp_partition.h>
 #include <esp_timer.h>
@@ -94,7 +95,8 @@ void data_log_init() {
     Serial.println("[Log] No place in flash, readings are kept only until the power is off.");
     return;
   }
-  n_sectors = partition->size / SECTOR_SZ;
+  // one sector is being written, and the next one has just been or will be erased
+  n_sectors = std::min<uint32_t>(partition->size / SECTOR_SZ, DATA_LOG_DAYS * 24 * 60 / (SLOTS - 1) + 2);
 
   uint32_t n_used = 0;
   for (uint32_t i = 0; i < n_sectors; i += 1) {

@@ -7,6 +7,7 @@
 #include "clock_display.hpp"
 #include "config.hpp"
 
+static bool enabled = true;
 static int threshold = CO2_ALERT_DEFAULT;
 static int reading = -1;
 
@@ -46,18 +47,21 @@ static int median() {
 }
 
 static bool is_allowed(int ppm) {
-  return ppm == 0 || (ppm >= CO2_ALERT_MIN && ppm <= CO2_ALERT_MAX);
+  return ppm >= CO2_ALERT_MIN && ppm <= CO2_ALERT_MAX;
 }
 
 void co2_alert_init() {
   Preferences preferences;
   preferences.begin("esp-clock", false);
   threshold = preferences.getInt(CO2_ALERT_PREF, CO2_ALERT_DEFAULT);
+  enabled = preferences.getInt(CO2_ALERT_ON_PREF, 1) != 0;
   preferences.end();
   if (!is_allowed(threshold)) threshold = CO2_ALERT_DEFAULT;
 }
 
-int co2_alert_threshold() { return threshold; }
+int co2_alert_threshold() { return enabled ? threshold : 0; }
+int co2_alert_saved_threshold() { return threshold; }
+bool co2_alert_is_enabled() { return enabled; }
 int co2_alert_reading() { return reading; }
 bool co2_alert_is_active() { return active; }
 
@@ -73,6 +77,18 @@ bool co2_alert_set_threshold(int ppm) {
   preferences.putInt(CO2_ALERT_PREF, threshold);
   preferences.end();
   return true;
+}
+
+void co2_alert_set_enabled(bool on) {
+  if (on == enabled) return;
+
+  enabled = on;
+  reset();
+
+  Preferences preferences;
+  preferences.begin("esp-clock", false);
+  preferences.putInt(CO2_ALERT_ON_PREF, enabled);
+  preferences.end();
 }
 
 void co2_alert_dismiss() {
@@ -91,7 +107,7 @@ void co2_alert_update(bool reading_valid, float ppm) {
   }
 
   add_sample(ppm);
-  if (threshold == 0 || n_samples < N_SAMPLES) return;
+  if (!enabled || n_samples < N_SAMPLES) return;
 
   // The median ignores short peaks, like somebody breathing on the sensor
   int typical = median();

@@ -200,8 +200,8 @@ static void on_settings() {
   if (refuse_setup()) return;
   char text[160];
   // the page knows the numbers of WifiTrialState
-  snprintf(text, sizeof(text), "{\"scanning\":%d,\"trial\":%d,\"co2\":%d,\"limit\":%d,\"range\":[%d,%d],\"source\":\"%s\",\"time\":\"",
-    scanning, wifi_trial_state(), co2_alert_reading(), co2_alert_threshold(), CO2_ALERT_MIN, CO2_ALERT_MAX,
+  snprintf(text, sizeof(text), "{\"scanning\":%d,\"trial\":%d,\"co2\":%d,\"on\":%d,\"limit\":%d,\"range\":[%d,%d],\"source\":\"%s\",\"time\":\"",
+    scanning, wifi_trial_state(), co2_alert_reading(), co2_alert_is_enabled(), co2_alert_saved_threshold(), CO2_ALERT_MIN, CO2_ALERT_MAX,
     time_source == NTP ? "ntp" : time_source == GPS ? "gps" : "");
   String body = text;
   if (got_time_at_all) body += clock_time();
@@ -284,7 +284,14 @@ static void on_time() {
 
 static void on_co2() {
   if (refuse_setup()) return;
-  // toInt() gives 0 for a wrong value, which would mean "off"
+  // the switch sends "on", the list of thresholds "ppm"
+  String on = server.arg("on");
+  if (on == "0" || on == "1") {
+    co2_alert_set_enabled(on == "1");
+    back_to_time = true;
+    send_ok();
+    return;
+  }
   String ppm = server.arg("ppm");
   bool is_number = !ppm.isEmpty() && ppm.length() <= 5;
   for (size_t i = 0; i < ppm.length(); i += 1) is_number &= ppm[i] >= '0' && ppm[i] <= '9';

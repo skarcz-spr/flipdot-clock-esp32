@@ -12,9 +12,13 @@ bool co2_alert_is_active();
 // Hides the alert until the air gets better and then bad again.
 void co2_alert_dismiss();
 
-// In ppm, 0 = off
+// In ppm, or 0 if the alert is off
 int co2_alert_threshold();
-// Saves it. Returns false if it is not 0 or from CO2_ALERT_MIN to CO2_ALERT_MAX.
+// The alert can be turned off without forgetting the threshold.
+bool co2_alert_is_enabled();
+void co2_alert_set_enabled(bool on);
+int co2_alert_saved_threshold();
+// Saves it. Returns false if it is not from CO2_ALERT_MIN to CO2_ALERT_MAX.
 bool co2_alert_set_threshold(int ppm);
 
 // Last CO2 value, or -1 if there is no sensor

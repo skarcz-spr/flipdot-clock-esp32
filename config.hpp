@@ -24,6 +24,8 @@
 #define DATA_AP_IDLE_MS 300000
 // How long it stays open after "Disconnect", so that the answer gets to the phone
 #define AP_DISCONNECT_DELAY_MS 1000
+// Readings older than this are not kept
+#define DATA_LOG_DAYS 60
 // The page shows separate statistics for this part of the day (full hours)
 #define DATA_DAY_START 8
 #define DATA_DAY_END 20
@@ -69,6 +71,8 @@
 #define CO2_ALERT_MAX 10000
 // Name under which the threshold is kept in flash
 #define CO2_ALERT_PREF "co2_alert"
+// The same for turning the alert on and off
+#define CO2_ALERT_ON_PREF "co2_alert_on"
 // The threshold is compared with the median of the readings from this time.
 // Half of them have to be above it, so the alert starts and ends after about
 // half of this time.

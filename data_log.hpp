@@ -4,7 +4,7 @@
 #include <stdint.h>
 
 // Saves CO2, temperature and humidity every minute in flash. The oldest
-// readings are overwritten when there is no more space (after about 4 months).
+// readings are overwritten when there is no more space (after DATA_LOG_DAYS).
 
 struct LogEntry {
   uint32_t minute;  // minutes since 1970, UTC
