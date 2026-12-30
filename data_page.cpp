@@ -36,9 +36,9 @@ OK=`<svg viewBox="0 0 20 18"><path d="M2 9l5 6L18 3" fill="none" stroke="${Y1}" 
 let H=24,one=0,d,z,lost=0,busy=0,wait=0,rest=()=>{};
 async function load(h,auto){H=h;for(const q of B.children)q.setAttribute("aria-pressed",+q.dataset.h==h);wait++;
 try{const get=async()=>(await fetch("/data?h="+h+(auto?"&auto=1":""))).json();let q=await get();
-if(!q.known){await fetch("/time",{method:"POST",body:new URLSearchParams({ms:Date.now()})});q=await get()}
+if(!q.known&&Q.isConnected){await fetch("/time",{method:"POST",body:new URLSearchParams({ms:Date.now()})});q=await get()}
 if(h==H){d=q;lost=0;if(!auto||!busy)draw()}}
-catch(e){if(h==H){lost=1;d?draw():S.textContent="No connection with the clock. Connect to its network and reload the page."}}wait--}
+catch(e){if(h==H){lost=1;d?draw():S.textContent="No connection with the clock. "+(Q.isConnected?"Connect to its network and reload":"Reload")+" the page."}}wait--}
 // nothing newer than 5 minutes: the sensor does not work
 function draw(){const L=d.last;z=L&&d.now-L[0]<=5?[L[1],L[2]/10,L[3]]:null;busy=0;
 [...K.children].forEach((e,i)=>{e.setAttribute("aria-pressed",i==one);e.lastChild.textContent=z?z[i].toFixed(M[i][2])+" "+M[i][1]:"--"});
@@ -77,14 +77,14 @@ const r=D[i<0?D.length-1:i];$("t").textContent=i<0?n+" now":dm(r[0])+", "+(H==72
 $("x").innerHTML=(i<0?"":`<path d="M${X(r[0])} ${T}V${Z}" stroke="#b4b5aa"/>`)+`<circle cx="${X(r[0])}" cy="${Y(r[k])}" r="10" fill="${Y1}" fill-opacity=".22"/><circle cx="${X(r[0])}" cy="${Y(r[k])}" r="5" fill="${Y1}" stroke="#1b1b19" stroke-width="2"/>`},
 D.length,t=>{let i=0;D.forEach((r,j)=>{if(Math.abs(r[0]-t)<Math.abs(D[i][0]-t))i=j});return i});rest()}
 B.onclick=e=>{if(e.target.dataset.h)load(+e.target.dataset.h)};K.onclick=e=>{const q=e.target.closest("[data-i]");if(q){one=+q.dataset.i;if(d)draw()}};onresize=()=>d&&draw();
-$("d").onclick=()=>{$("n").hidden=0;if(d)draw()};
+$("d").onclick=()=>{$("n").hidden=!Q.isConnected;if(d)draw()};
 const again=()=>{if(!document.hidden&&!wait)load(H,1)},timer=setInterval(again,6e4);document.addEventListener("visibilitychange",again);
 const AGAIN="To see the data again, hold the RH% button for 5 seconds.",stop=()=>{clearInterval(timer);document.removeEventListener("visibilitychange",again);onresize=null;H=0},noAnswer=()=>{lost=1;if(d)draw()};
 load(24);
 )html";
 
-void data_page_send(WebServer &server) {
-  web_send_page(server, "DATA", STYLES, BODY, SCRIPT);
+void data_page_send(WebServer &server, bool can_disconnect) {
+  web_send_page(server, "DATA", STYLES, BODY, SCRIPT, can_disconnect);
 }
 
 static bool time_is_known(uint32_t now) { return now >= 1735689600 / 60; }

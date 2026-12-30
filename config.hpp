@@ -35,6 +35,12 @@
 #define AP_CLOSE_DELAY_MS 5000
 // The same if the phone does not answer: it may have to connect again
 #define AP_CLOSE_MAX_MS 30000
+// The same if the page shows the address of the readings and waits for "Got it"
+#define AP_CLOSE_ADDRESS_MS 120000
+// The readings are also at http://clock.local in the home network
+#define HOME_NAME "clock"
+// Key in flash: 0 = not there
+#define HOME_PAGE_PREF "home_page"
 // How often to repeat the instructions on serial
 #define AP_INFO_INTERVAL_MS 30000
 // Open it if there is no WiFi connection this long after power-up

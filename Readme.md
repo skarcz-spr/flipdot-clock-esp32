@@ -51,7 +51,7 @@ The clock can open its own WiFi network with a setup page:
 - hold the CO2 button for 5 seconds, or
 - wait: it opens by itself after power-up if no WiFi is configured, or if the saved one is unavailable for a minute.
 
-Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
+Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off, it closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
 
 Without WiFi and GPS, the time can be set on the same page with the `Set time from this phone` button. The clock keeps it until the power is turned off. WiFi and GPS time have priority.
 
@@ -116,7 +116,11 @@ The thresholds on the list are rounded from published ventilation guidance, they
 ### Saved readings
 Every minute the clock saves CO2, temperature and humidity in flash. The last 30 days are kept (`DATA_LOG_DAYS` in `config.hpp`), then the oldest readings are overwritten. They are written in groups of 10, so a power cut can lose the last 10 minutes. Readings taken before the time is known wait in RAM for up to 2 days.
 
-Hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a small chart in the meantime. Only one phone can connect, and the network closes after 5 minutes without use or with `Disconnect`.
+There are two ways to see them.
+
+**In the home network:** open http://clock.local (mDNS, `HOME_NAME` in `config.hpp`) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. Nothing can be changed from there: all other requests are refused. Some networks, for example for guests, do not let devices see each other.
+
+**Without a home network:** hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a small chart in the meantime. Only one phone can connect, and the network closes after 5 minutes without use or with `Disconnect`.
 
 ![Page with the readings: CO2 from 24 hours and 7 days, temperature, the question before disconnecting](docs/img/data_page.png)
 
@@ -130,11 +134,11 @@ The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file sy
 ### All screens
 The setup page (`Clock-Setup`, hold the CO2 button for 5 seconds):
 
-![Twelve screens of the setup page: WiFi, CO2 alert, time and disconnecting](docs/img/all_setup_screens.png)
+![Fifteen screens of the setup page: WiFi, readings in home WiFi, CO2 alert, time and disconnecting](docs/img/all_setup_screens.png)
 
-The page with the readings (`Clock-Data`, hold the RH% button for 5 seconds), with example data:
+The page with the readings, with example data: 1–3 in the home network, 4–15 in `Clock-Data` (hold the RH% button for 5 seconds):
 
-![Twelve screens of the page with the readings: CO2, temperature, humidity, missing readings and disconnecting](docs/img/all_data_screens.png)
+![Fifteen screens of the page with the readings: CO2, temperature, humidity, missing readings and disconnecting](docs/img/all_data_screens.png)
 
 ### Photodiode
 The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.

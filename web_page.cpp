@@ -38,8 +38,9 @@ stop();Q.remove();view("Disconnected",["The clock shows the time again. Your pho
 
 static const char END[] = "</script></html>";
 
-void web_send_page(WebServer &server, const char *name, const char *styles, const char *body, const char *script) {
-  const char *parts[] = {START, styles, HEADER_BEFORE_NAME, name, HEADER_AFTER_NAME, body, SCRIPT, script, END};
+void web_send_page(WebServer &server, const char *name, const char *styles, const char *body, const char *script,
+                   bool can_disconnect) {
+  const char *parts[] = {START, styles, HEADER_BEFORE_NAME, name, HEADER_AFTER_NAME, body, SCRIPT, can_disconnect ? "" : "Q.remove();", script, END};
   size_t length = 0;
   for (const char *part : parts) length += strlen(part);
 

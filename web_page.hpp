@@ -11,5 +11,7 @@
 // script: has to define
 //   AGAIN       text telling how to open the page again
 //   stop()      called after disconnecting
+// can_disconnect: false removes the button (then Q.isConnected is false in the script)
 //   noAnswer()  called when the clock did not answer
-void web_send_page(WebServer &server, const char *name, const char *styles, const char *body, const char *script);
+void web_send_page(WebServer &server, const char *name, const char *styles, const char *body, const char *script,
+                   bool can_disconnect = true);

@@ -2,6 +2,8 @@
 
 #include <Arduino.h>
 #include <DNSServer.h>
+#include <ESPmDNS.h>
+#include <Preferences.h>
 #include <WebServer.h>
 #include <WiFi.h>
 #include <sys/time.h>
@@ -26,6 +28,11 @@ static unsigned long duration_ms = 0;
 static unsigned long last_info_ms = 0;
 static bool back_to_time = false;
 
+// the page with the readings in the home network
+static bool home_page = true;
+static bool server_runs = false;
+static bool name_works = false; // clock.local
+
 struct FoundNetwork {
   String ssid;
   int rssi;
@@ -42,6 +49,15 @@ bool ap_portal_is_scanning() { return scanning; }
 bool ap_portal_is_in_use() { return active && WiFi.softAPgetStationNum() > 0; }
 bool ap_portal_has_clients() { return !data_mode && ap_portal_is_in_use(); }
 void ap_portal_on_download(void (*callback)(int percent)) { download_callback = callback; }
+
+bool ap_portal_home_page_is_enabled() { return home_page; }
+
+void ap_portal_init() {
+  Preferences preferences;
+  preferences.begin("esp-clock", false);
+  home_page = preferences.getInt(HOME_PAGE_PREF, 1) != 0;
+  preferences.end();
+}
 
 bool ap_portal_take_back_to_time() {
   bool result = back_to_time;
@@ -135,7 +151,11 @@ static String clock_time() {
   return text;
 }
 
-// The page is only for the clock's own network, not for the home network
+static bool is_from_home() {
+  return home_page && WiFi.isConnected() && server.client().localIP() == WiFi.localIP();
+}
+
+// Everything except the readings is only for the clock's own networks
 static bool refuse_outsider() {
   if (server.client().localIP() == WiFi.softAPIP()) return false;
   server.send(403, "text/plain", "Forbidden");
@@ -157,6 +177,7 @@ static bool refuse_setup() {
 
 // Requests to the page with the readings also keep its network open
 static bool refuse_data() {
+  if (is_from_home()) return false;
   if (refuse_outsider()) return true;
   if (data_mode) {
     // an open page asks for new values by itself, that is not use
@@ -173,6 +194,11 @@ static void on_data() {
 
 static void on_csv() {
   if (refuse_data()) return;
+  if (is_from_home()) {
+    // the matrix goes on showing the time
+    data_page_send_csv(server, [](int percent) {});
+    return;
+  }
   data_page_send_csv(server, [](int percent) {
     if (download_callback) download_callback(percent);
   });
@@ -214,6 +240,10 @@ static void on_settings() {
     time_source == NTP ? "ntp" : time_source == GPS ? "gps" : "");
   String body = text;
   if (got_time_at_all) body += clock_time();
+  body += "\",\"name\":\"" HOME_NAME ".local\",\"home\":";
+  body += home_page ? "1" : "0";
+  body += ",\"ip\":\"";
+  if (WiFi.isConnected()) body += WiFi.localIP().toString();
   body += "\",\"wifi\":";
   add_json_text(body, wifi_saved_ssid());
   body += ",\"ssid\":";
@@ -235,10 +265,14 @@ static void send_ok() { server.send(200, "text/plain", "OK"); }
 static void send_error(const char *text) { server.send(400, "text/plain", text); }
 
 static void on_root() {
+  if (is_from_home()) {
+    data_page_send(server, false);
+    return;
+  }
   if (refuse_outsider()) return;
   if (data_mode) {
     // does not count as use: phones open it by themselves to check for internet
-    data_page_send(server);
+    data_page_send(server, true);
     return;
   }
   setup_page_send(server);
@@ -312,6 +346,23 @@ static void on_co2() {
   send_ok();
 }
 
+static void on_home() {
+  if (refuse_setup()) return;
+  String on = server.arg("on");
+  if (on != "0" && on != "1") {
+    send_error("Wrong value.");
+    return;
+  }
+  if (home_page != (on == "1")) {
+    home_page = !home_page;
+    Preferences preferences;
+    preferences.begin("esp-clock", false);
+    preferences.putInt(HOME_PAGE_PREF, home_page);
+    preferences.end();
+  }
+  send_ok();
+}
+
 static void on_scan() {
   if (refuse_setup()) return;
   if (!scanning && wifi_trial_state() != TRIAL_RUNNING) start_scan();
@@ -350,6 +401,20 @@ static void open_network(bool for_data) {
   active = true;
 
   dns.start(53, "*", ip);
+  if (!for_data) start_scan();
+  print_info();
+}
+
+// The server is on when one of the clock's own networks is open or when the
+// readings are available in the home network
+static void run_server(bool on) {
+  if (on == server_runs) return;
+  server_runs = on;
+  if (!on) {
+    server.stop();
+    return;
+  }
+
   static bool routes_added = false;
   if (!routes_added) {
     routes_added = true;
@@ -357,6 +422,7 @@ static void open_network(bool for_data) {
     server.on("/connect", HTTP_POST, on_connect);
     server.on("/settings", on_settings);
     server.on("/seen", HTTP_POST, on_seen);
+    server.on("/home", HTTP_POST, on_home);
     server.on("/scan", HTTP_POST, on_scan);
     server.on("/time", HTTP_POST, on_time);
     server.on("/co2", HTTP_POST, on_co2);
@@ -366,8 +432,27 @@ static void open_network(bool for_data) {
     server.onNotFound(on_other);
   }
   server.begin();
-  if (!for_data) start_scan();
-  print_info();
+}
+
+// The name follows changes of the connection by itself
+static void run_name(bool on) {
+  static unsigned long last_try_ms = 0;
+  if (on == name_works) return;
+  if (!on) {
+    MDNS.end();
+    name_works = false;
+    last_try_ms = 0;
+    return;
+  }
+  if (last_try_ms != 0 && millis() - last_try_ms < 60000) return;
+  last_try_ms = millis();
+  name_works = MDNS.begin(HOME_NAME) && MDNS.addService("http", "tcp", 80);
+  if (!name_works) {
+    MDNS.end();
+    return;
+  }
+  slog("[Web] Saved readings: http://" HOME_NAME ".local or http://");
+  slogln(WiFi.localIP());
 }
 
 void ap_portal_start() {
@@ -384,14 +469,13 @@ void ap_portal_start_data() {
 void ap_portal_finish() {
   if (!ap_portal_is_active()) return;
   started_ms = millis();
-  duration_ms = AP_CLOSE_MAX_MS;
+  duration_ms = home_page ? AP_CLOSE_ADDRESS_MS : AP_CLOSE_MAX_MS;
   Serial.println("[AP] The " AP_SSID " network will close in a moment.");
 }
 
 static void stop() {
   active = false;
   scanning = false;
-  server.stop();
   dns.stop();
   WiFi.softAPdisconnect(true);
   WiFi.setAutoReconnect(true);
@@ -399,10 +483,13 @@ static void stop() {
 }
 
 void ap_portal_update() {
+  bool at_home = home_page && WiFi.isConnected();
+  run_server(active || at_home);
+  if (at_home || !home_page) run_name(at_home);
+  if (server_runs) server.handleClient();
   if (!active) return;
 
   dns.processNextRequest();
-  server.handleClient();
   poll_scan();
 
   if (show_log() && millis() - last_info_ms >= AP_INFO_INTERVAL_MS) print_info();

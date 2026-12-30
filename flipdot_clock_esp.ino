@@ -135,6 +135,7 @@ void setup() {
   wifi_manager_init();
   co2_alert_init();
   data_log_init();
+  ap_portal_init();
   ap_portal_on_download(show_download);
 
   // init gps
