@@ -184,8 +184,8 @@ static void add_co2_section(String &body) {
       continue;
     }
     body += ppm;
-    body += ppm == 800 ? " ppm (early reminder)" : ppm == 1000 ? " ppm (recommended)"
-      : ppm == 1400 ? " ppm (stale air)" : " ppm (bad air only)";
+    body += ppm == 800 ? " ppm (early reminder)" : ppm == 1000 ? " ppm (stricter)"
+      : ppm == 1400 ? " ppm (recommended)" : " ppm (bad air only)";
   }
   body += "</select><p></p><button class=o>Save</button></form>";
 }

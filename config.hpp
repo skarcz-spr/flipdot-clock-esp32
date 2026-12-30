@@ -53,7 +53,7 @@
 #define SCD30_TIMEOUT_MS 30000
 
 // CO2 alert: used until another threshold is chosen on the setup page (ppm)
-#define CO2_ALERT_DEFAULT 1000
+#define CO2_ALERT_DEFAULT 1400
 // Name under which the threshold is kept in flash
 #define CO2_ALERT_PREF "co2_alert"
 // How long the threshold has to be exceeded
