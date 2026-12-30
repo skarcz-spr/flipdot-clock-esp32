@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include <Preferences.h>
+#include <algorithm>
 
 #include "clock_display.hpp"
 #include "config.hpp"
@@ -13,14 +14,37 @@ static int reading = -1;
 
 static bool active = false;
 static bool dismissed = false;
-// above the threshold, but maybe not long enough yet
-static bool above = false;
-static unsigned long above_since_ms = 0;
+
+// the latest readings, the oldest one is replaced first
+static const int N_SAMPLES = CO2_ALERT_WINDOW_MS / CO2_ALERT_SAMPLE_MS;
+static uint16_t samples[N_SAMPLES];
+static int n_samples = 0;
+static int next_sample = 0;
+static unsigned long last_sample_ms = 0;
 
 static void reset() {
   active = false;
   dismissed = false;
-  above = false;
+}
+
+static void add_sample(float ppm) {
+  unsigned long now = millis();
+  if (n_samples > 0 && now - last_sample_ms < CO2_ALERT_SAMPLE_MS) return;
+
+  // keep the pace even if the call came a bit late
+  bool on_time = n_samples > 0 && now - last_sample_ms < 2 * CO2_ALERT_SAMPLE_MS;
+  last_sample_ms = on_time ? last_sample_ms + CO2_ALERT_SAMPLE_MS : now;
+
+  samples[next_sample] = ppm < 0 ? 0 : ppm > 65535 ? 65535 : (uint16_t)ppm;
+  next_sample = (next_sample + 1) % N_SAMPLES;
+  if (n_samples < N_SAMPLES) n_samples += 1;
+}
+
+static int median() {
+  static uint16_t sorted[N_SAMPLES];
+  std::copy(samples, samples + N_SAMPLES, sorted);
+  std::sort(sorted, sorted + N_SAMPLES);
+  return (sorted[(N_SAMPLES - 1) / 2] + sorted[N_SAMPLES / 2]) / 2;
 }
 
 static bool is_allowed(int ppm) {
@@ -64,19 +88,23 @@ void co2_alert_dismiss() {
 
 void co2_alert_update(bool reading_valid, float ppm) {
   reading = reading_valid ? (int)ppm : -1;
-  if (!reading_valid || threshold == 0) {
+  if (!reading_valid) {
+    n_samples = 0;
+    next_sample = 0;
     reset();
     return;
   }
 
-  if (ppm > threshold) {
-    if (!above) above_since_ms = millis();
-    above = true;
-    if (!dismissed && millis() - above_since_ms >= CO2_ALERT_DELAY_MS) active = true;
-  } else {
-    above = false;
+  add_sample(ppm);
+  if (threshold == 0 || n_samples < N_SAMPLES) return;
+
+  // The median ignores short peaks, like somebody breathing on the sensor
+  int typical = median();
+  if (typical > threshold) {
+    if (!dismissed) active = true;
+  } else if (typical <= threshold - CO2_ALERT_HYSTERESIS) {
     // a bit lower than the threshold, so that it does not go on and off
-    if (ppm <= threshold - CO2_ALERT_HYSTERESIS) reset();
+    reset();
   }
 }
 

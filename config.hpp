@@ -56,8 +56,11 @@
 #define CO2_ALERT_DEFAULT 1400
 // Name under which the threshold is kept in flash
 #define CO2_ALERT_PREF "co2_alert"
-// How long the threshold has to be exceeded
-#define CO2_ALERT_DELAY_MS 60000
+// The threshold is compared with the median of the readings from this time.
+// Half of them have to be above it, so the alert starts and ends after about
+// half of this time.
+#define CO2_ALERT_WINDOW_MS 600000
+#define CO2_ALERT_SAMPLE_MS 10000
 // The alert ends this much below the threshold (ppm)
 #define CO2_ALERT_HYSTERESIS 100
 // Blinking of the warning triangle
