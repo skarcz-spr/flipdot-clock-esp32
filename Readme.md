@@ -114,7 +114,7 @@ The thresholds on the list are rounded from published ventilation guidance, they
 - 800, 1000 and 1400 ppm: close to the EN 16798-1 bedroom categories I, II and III (380, 550 and 950 ppm above outdoor air, [table in the REHVA Journal](https://rehva.eu/rehva-journal/chapter/new-health-comfort-promoting-cen-standard)), assuming about 420 ppm outdoors.
 
 ### Saved readings
-Every minute the clock saves CO2, temperature and humidity in flash. The last 60 days are kept (`DATA_LOG_DAYS` in `config.hpp`), then the oldest readings are overwritten. They are written in groups of 10, so a power cut can lose the last 10 minutes. Readings taken before the time is known wait in RAM for up to 2 days.
+Every minute the clock saves CO2, temperature and humidity in flash. The last 30 days are kept (`DATA_LOG_DAYS` in `config.hpp`), then the oldest readings are overwritten. They are written in groups of 10, so a power cut can lose the last 10 minutes. Readings taken before the time is known wait in RAM for up to 2 days.
 
 Hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a small chart in the meantime. Only one phone can connect, and the network closes after 5 minutes without use or with `Disconnect`.
 
@@ -123,7 +123,7 @@ Hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `
 - The gauge shows CO2 now, and the white mark is the alert threshold.
 - The statistics are separate for 8:00–20:00 (`DATA_DAY_START` and `DATA_DAY_END` in `config.hpp`) and for the whole period: average, number of alerts and time above the threshold. They are calculated from all readings with the current threshold.
 - The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The tiles show current values and switch to charts of temperature and humidity.
-- `Download CSV` gives the readings from the last 60 days with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`.
+- `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`.
 
 The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.
 

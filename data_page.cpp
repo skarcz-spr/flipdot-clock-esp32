@@ -9,6 +9,9 @@
 #include "data_log.hpp"
 #include "web_page.hpp"
 
+#define TEXT_OF(x) #x
+#define TEXT(x) TEXT_OF(x)
+
 static const char STYLES[] = R"html(.h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.h b{font-size:54px;line-height:1}.h i{font-style:normal;font-size:19px;color:#b4b5aa;margin-left:6px}
 .t{font-size:14px;color:#b4b5aa;margin-bottom:5px}.r{text-align:right;font-size:13px;line-height:1.6;color:#b4b5aa}.r em{font-style:normal;color:#f1f1ea;font-weight:600;margin-left:5px}
 .p{display:flex;align-items:center;gap:20px;margin:-4px 0 2px}.a{position:relative;width:190px;flex:none}.a svg{display:block}.a div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.a b{font-size:36px;line-height:1;margin:4px 0}.a small{color:#b4b5aa;font-size:14px}
@@ -23,7 +26,7 @@ static const char BODY[] = R"html(<main id=m><div class=p id=p><div class=a id=a
 <div class=s id=s role=status>Loading...</div><div class=g id=g></div>
 <div class=b id=b><button data-h=24>24 hours</button><button data-h=168>7 days</button><button data-h=720>30 days</button></div>
 <div class=k id=k><button data-i=0><span>CO2</span><strong>--</strong></button><button data-i=1><span>Temperature</span><strong>--</strong></button><button data-i=2><span>Humidity</span><strong>--</strong></button></div>
-<a class=d id=d href=/clock.csv download><svg viewBox="0 0 18 18" fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M9 2v9M5 7.5l4 4 4-4M2 16h14"/></svg><span>Download CSV</span></a><div id=n hidden>No file? Open http://192.168.4.1 in Safari or Chrome.</div></main>
+<a class=d id=d href=/clock.csv download><svg viewBox="0 0 18 18" fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M9 2v9M5 7.5l4 4 4-4M2 16h14"/></svg><span>Download CSV ()html" TEXT(DATA_LOG_DAYS) R"html( days)</span></a><div id=n hidden>No file? Open http://192.168.4.1 in Safari or Chrome.</div></main>
 )html";
 
 static const char SCRIPT[] = R"html(const B=$("b"),K=$("k"),G=$("g"),S=$("s"),num=(e,t)=>e.innerHTML=dots(t,WH),p2=x=>String(x).padStart(2,0),MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),
@@ -70,7 +73,7 @@ const v=D.map(r=>r[k]);let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<3){lo-=1
 const g=[];for(let q=lo;q<=hi;q+=st)g.push(q);const C=grid(lo,hi,g),{X,Y,Z,T}=C;let w="",a="",f0;
 D.forEach((r,i)=>{const gap=!i||r[0]-D[i-1][0]>d.step*15e4,x=X(r[0]).toFixed(1),y=Y(r[k]).toFixed(1);if(gap){if(i)a+=`V${Z}H${f0}Z`;f0=x;a+=`M${x} ${Z}V${y}`;w+=`M${x} ${y}h.1`}else{w+=`L${x} ${y}`;a+=`L${x} ${y}`}});a+=`V${Z}H${f0}Z`;
 show(C,`<defs><linearGradient id=e x2=0 y2=1><stop stop-color=${Y1} stop-opacity=.32 /><stop offset=1 stop-color=${Y1} stop-opacity=0 /></linearGradient></defs><path d="${a}" fill="url(#e)"/><path d="${w}" fill="none" stroke="${Y1}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g id=x></g>`,n+" over time",i=>{
-const r=D[i<0?D.length-1:i];$("t").textContent=i<0?n+" now":dm(r[0])+", "+hm(r[0]);num($("v"),i<0?z?f(z[one]):"--":f(r[k]));
+const r=D[i<0?D.length-1:i];$("t").textContent=i<0?n+" now":dm(r[0])+", "+(H==720?"24 h average":hm(r[0]));num($("v"),i<0?z?f(z[one]):"--":f(r[k]));
 $("x").innerHTML=(i<0?"":`<path d="M${X(r[0])} ${T}V${Z}" stroke="#b4b5aa"/>`)+`<circle cx="${X(r[0])}" cy="${Y(r[k])}" r="10" fill="${Y1}" fill-opacity=".22"/><circle cx="${X(r[0])}" cy="${Y(r[k])}" r="5" fill="${Y1}" stroke="#1b1b19" stroke-width="2"/>`},
 D.length,t=>{let i=0;D.forEach((r,j)=>{if(Math.abs(r[0]-t)<Math.abs(D[i][0]-t))i=j});return i});rest()}
 B.onclick=e=>{if(e.target.dataset.h)load(+e.target.dataset.h)};K.onclick=e=>{const q=e.target.closest("[data-i]");if(q){one=+q.dataset.i;if(d)draw()}};onresize=()=>d&&draw();
@@ -238,7 +241,8 @@ void data_page_send_json(WebServer &server) {
   sum = {};
   sum.end = now;
   sum.start = known ? now - hours * 60 : now;
-  sum.step = hours * 60 / N_POINTS;
+  // with 30 days, changes between day and night would hide the trend
+  sum.step = hours == 720 ? 24 * 60 : hours * 60 / N_POINTS;
   sum.bar_step = hours * 60 / n_bars;
   sum.one_day = hours == 24;
   for (int i = 0; i < 3; i += 1) {

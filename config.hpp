@@ -25,7 +25,7 @@
 // How long it stays open after "Disconnect", so that the answer gets to the phone
 #define AP_DISCONNECT_DELAY_MS 1000
 // Readings older than this are not kept
-#define DATA_LOG_DAYS 60
+#define DATA_LOG_DAYS 30
 // The page shows separate statistics for this part of the day (full hours)
 #define DATA_DAY_START 8
 #define DATA_DAY_END 20
