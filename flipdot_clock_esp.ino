@@ -23,6 +23,7 @@
 #include "config.hpp"
 #include "wifi_manager.hpp"
 #include "ap_portal.hpp"
+#include "co2_alert.hpp"
 
 const char *ntpServer = NTP_SERVER;
 
@@ -58,6 +59,11 @@ enum SetupMessage {
   MESSAGE_OK,
 };
 SetupMessage setup_message = MESSAGE_NONE;
+
+// The CO2 alert is being shown in place of the time
+bool alert_on_screen = false;
+// ... and it is the turn of the picture with the blinking triangle
+bool alert_picture_on_screen = false;
 
 DisplayedContent get_pressed_button() {
   const int volt_0 = 0;      // 0
@@ -125,6 +131,7 @@ void setup() {
 
   // init wifi, connects in the background
   wifi_manager_init();
+  co2_alert_init();
 
   // init gps
   GPS_UART.begin(GPS_BAUD_RATE, SERIAL_8N1, RXD2, TXD2);
@@ -217,6 +224,8 @@ void poll_setup_message() {
   if (button_pressed && !button_was_pressed) {
     setup_message = MESSAGE_NONE;
     wake_oled();
+    // the TIME button hides the CO2 alert, but only if the user can see it
+    if (alert_on_screen && get_pressed_button() == TIME) co2_alert_dismiss();
   }
 
   if (has_clients && !had_clients && state != TRIAL_OK) setup_message = MESSAGE_WIFI;
@@ -233,8 +242,9 @@ void poll_setup_message() {
     }
   }
 
-  // let the user see the time that was just set
-  if (ap_portal_take_time_set()) {
+  // Let the user see the time that was just set. The CO2 alert needs this too:
+  // it works with the time, and holding the CO2 button has selected CO2.
+  if (ap_portal_take_settings_saved()) {
     setup_message = MESSAGE_NONE;
     displayed_content = TIME;
   }
@@ -311,6 +321,11 @@ void write_reading(float value, const char *unit) {
     strcpy(screen_chars, "---");
 }
 
+void write_co2_reading() {
+  // five digits do not fit and would be cut to a wrong value
+  write_reading(co2 > 9999 ? 9999 : co2, "");
+}
+
 void update_screen() {
   if (!wifi_is_configured()) { slogln("WiFi not configured. Type `config`."); }
 
@@ -328,6 +343,8 @@ void update_screen() {
   bool center = true;
 
   int light_level = analogRead(PHOTODIODE);
+  alert_on_screen = false;
+  alert_picture_on_screen = false;
 
   if (setup_message == MESSAGE_WIFI) {
     strcpy(screen_chars, "WIFI");
@@ -342,8 +359,17 @@ void update_screen() {
   } else {
     switch (get_content_to_show()) {
     case TIME: {
-      write_time_text();
-      center = false;
+      // CO2 alert, 5 s each: picture, value, time
+      alert_on_screen = co2_alert_is_active();
+      int phase = (timeinfo.tm_sec % 15) / 5;
+      if (alert_on_screen && phase == 0) {
+        alert_picture_on_screen = true;
+      } else if (alert_on_screen && phase == 1) {
+        write_co2_reading();
+      } else {
+        write_time_text();
+        center = false;
+      }
       break;
     }
     case TEMPERATURE: {
@@ -371,8 +397,7 @@ void update_screen() {
         write_time_text();
         center = false;
       } else if (show_value) {
-        // five digits do not fit and would be cut to a wrong value
-        write_reading(co2 > 9999 ? 9999 : co2, "");
+        write_co2_reading();
       } else {
         strcpy(screen_chars, "CO2:");
       }
@@ -381,14 +406,35 @@ void update_screen() {
     }
   }
 
-  clear_screen(&screen_cursor);
-
-  int ret = put_string(&screen_cursor, screen_chars);
-  check_error(ret, "update_screen()");
-  if (center) center_screen(&screen_cursor);
+  if (alert_picture_on_screen) {
+    co2_alert_draw(true);
+  } else {
+    clear_screen(&screen_cursor);
+    int ret = put_string(&screen_cursor, screen_chars);
+    check_error(ret, "update_screen()");
+    if (center) center_screen(&screen_cursor);
+  }
 
   set_mask(&screen_cursor, 1);
   print_screen(&screen_cursor);
+}
+
+// Call often while the picture of the CO2 alert is on the screen
+void blink_alert(bool restart) {
+  static bool visible = true;
+  static unsigned long since_ms = 0;
+
+  if (restart) {
+    visible = true;
+    since_ms = millis();
+    return;
+  }
+  if (millis() - since_ms < (visible ? CO2_ALERT_BLINK_ON_MS : CO2_ALERT_BLINK_OFF_MS)) return;
+
+  visible = !visible;
+  co2_alert_draw(visible);
+  flipdot_write_screen(&screen_cursor, false);
+  since_ms = millis();
 }
 
 
@@ -417,9 +463,12 @@ void loop() {
   }
 
   SetupMessage shown_message = setup_message;
+  bool shown_alert = co2_alert_is_active();
+  blink_alert(true);
   while (millis() < loop_pause_time_ms) {
     poll_background();
     if (setup_message != shown_message || oled_wanted() != oled_is_on) break;
+    if (co2_alert_is_active() != shown_alert) break;
 
     // poll for screen change
     DisplayedContent new_content = get_pressed_button();
@@ -428,6 +477,7 @@ void loop() {
       break;
     }
 
+    if (alert_picture_on_screen) blink_alert(false);
     delay(50);
   }
 
@@ -442,6 +492,8 @@ void loop() {
     last_reading_ms = millis();
   }
   scd30_data_valid = got_reading && millis() - last_reading_ms < SCD30_TIMEOUT_MS;
+
+  co2_alert_update(scd30_data_valid, co2);
 
   if (new_reading) {
     slogln(co2);

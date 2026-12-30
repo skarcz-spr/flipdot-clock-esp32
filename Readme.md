@@ -100,6 +100,17 @@ The project uses the Sensirion SCD30 CO2 sensor to take CO2, Temperature and Hum
 
 When CO2 is selected with the button, the display shows the label, the value and the time in turns, 5 seconds each. The time is skipped if it is not known.
 
+#### CO2 alert
+When the clock shows the time and CO2 stays above a threshold for a minute, it shows a blinking warning triangle, the value and the time in turns, 5 seconds each. The alert ends 100 ppm below the threshold. The TIME button hides it until the air gets better and then bad again.
+
+The threshold is chosen on the setup page (see [Setup from a phone](#setup-from-a-phone)) and saved in flash: off, 800, 1000 (default), 1400 or 2000 ppm. This part of the page is visible only if the sensor works.
+
+![The CO2 alert part of the setup page](docs/img/co2_alert.png)
+
+The thresholds are rounded from published ventilation guidance, they are not medical limits:
+- 1000 and 2000 ppm: [German Environment Agency](https://www.umweltbundesamt.de/sites/default/files/medien/4031/bilder/dateien/0_hygienic_guide_values_20220704_en.pdf) (below 1000 harmless, above 2000 unacceptable).
+- 800, 1000 and 1400 ppm: close to the EN 16798-1 bedroom categories I, II and III (380, 550 and 950 ppm above outdoor air, [table in the REHVA Journal](https://rehva.eu/rehva-journal/chapter/new-health-comfort-promoting-cen-standard)), assuming about 420 ppm outdoors.
+
 ### Photodiode
 The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.
 

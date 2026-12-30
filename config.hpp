@@ -52,6 +52,18 @@
 // Show dashes when there was no reading for this long
 #define SCD30_TIMEOUT_MS 30000
 
+// CO2 alert: used until another threshold is chosen on the setup page (ppm)
+#define CO2_ALERT_DEFAULT 1000
+// Name under which the threshold is kept in flash
+#define CO2_ALERT_PREF "co2_alert"
+// How long the threshold has to be exceeded
+#define CO2_ALERT_DELAY_MS 60000
+// The alert ends this much below the threshold (ppm)
+#define CO2_ALERT_HYSTERESIS 100
+// Blinking of the warning triangle
+#define CO2_ALERT_BLINK_ON_MS 700
+#define CO2_ALERT_BLINK_OFF_MS 400
+
 // OLED display I2C settings
 #define OLED_SDA 5
 #define OLED_SCL 4

@@ -6,6 +6,7 @@
 #include <WiFi.h>
 #include <sys/time.h>
 
+#include "co2_alert.hpp"
 #include "config.hpp"
 #include "time_data.hpp"
 #include "util.h"
@@ -19,7 +20,7 @@ static bool scanning = false;
 static unsigned long started_ms = 0;
 static unsigned long duration_ms = 0;
 static unsigned long last_info_ms = 0;
-static bool time_set = false;
+static bool settings_saved = false;
 
 struct FoundNetwork {
   String ssid;
@@ -35,9 +36,9 @@ bool ap_portal_is_active() { return active; }
 bool ap_portal_is_scanning() { return scanning; }
 bool ap_portal_has_clients() { return active && WiFi.softAPgetStationNum() > 0; }
 
-bool ap_portal_take_time_set() {
-  bool result = time_set;
-  time_set = false;
+bool ap_portal_take_settings_saved() {
+  bool result = settings_saved;
+  settings_saved = false;
   return result;
 }
 
@@ -167,6 +168,28 @@ static void add_time_section(String &body) {
     "<button class=o>Set time from this phone</button></form>";
 }
 
+// Only for clocks with the sensor
+static void add_co2_section(String &body) {
+  if (co2_alert_reading() < 0) return;
+
+  body += "<h2>CO2 alert</h2><p>When the air gets worse than this, the clock shows CO2 and not only the time. CO2 is now ";
+  body += co2_alert_reading();
+  body += " ppm.</p><form method=post action=/co2><select class=t name=ppm aria-label='CO2 alert'>";
+  for (int ppm : co2_thresholds) {
+    body += "<option value=";
+    body += ppm;
+    body += ppm == co2_alert_threshold() ? " selected>" : ">";
+    if (ppm == 0) {
+      body += "Off";
+      continue;
+    }
+    body += ppm;
+    body += ppm == 800 ? " ppm (early reminder)" : ppm == 1000 ? " ppm (recommended)"
+      : ppm == 1400 ? " ppm (stale air)" : " ppm (bad air only)";
+  }
+  body += "</select><p></p><button class=o>Save</button></form>";
+}
+
 static void send_form(const char *error, const String &ssid) {
   if (scanning) {
     send_page("<h1>Clock WiFi</h1><p>Scanning for networks...</p>", 3);
@@ -210,6 +233,7 @@ static void send_form(const char *error, const String &ssid) {
     "<button>Connect</button></form>"
     "<script>document.querySelector('.l :checked').scrollIntoView({block:'nearest'})</script>"
     "<p><a href=/scan>Scan again</a></p>";
+  add_co2_section(body);
   add_time_section(body);
   send_page(body);
 }
@@ -283,13 +307,36 @@ static void on_time() {
     tv.tv_usec = (ms % 1000) * 1000;
     settimeofday(&tv, NULL);
     got_time_at_all = true;
-    time_set = true;
+    settings_saved = true;
     Serial.println("[AP] Time set from the phone.");
   }
 
   String body = "<h1>Time set</h1><p>The clock shows ";
   body += clock_time();
   body += ".</p><p>It will lose the time when the power is off, unless it finds WiFi or GPS.</p><p><a href=/>Back to WiFi</a></p>";
+  send_page(body);
+}
+
+static void on_co2() {
+  if (refuse_outsider()) return;
+  // toInt() gives 0 for a missing value, which would mean "off"
+  String ppm = server.arg("ppm");
+  if (ppm.isEmpty() || !co2_alert_set_threshold(ppm.toInt())) {
+    send_page("<h1>CO2 alert not changed</h1><p>Choose a value from the list.</p><p><a href=/>Back</a></p>");
+    return;
+  }
+
+  settings_saved = true;
+
+  String body = "<h1>CO2 alert saved</h1><p>";
+  if (co2_alert_threshold() == 0) {
+    body += "The alert is off.</p>";
+  } else {
+    body += "The clock will warn you above ";
+    body += co2_alert_threshold();
+    body += " ppm. To hide a warning, press the TIME button.</p>";
+  }
+  body += "<p><a href=/>Back to WiFi</a></p>";
   send_page(body);
 }
 
@@ -338,6 +385,7 @@ void ap_portal_start() {
     server.on("/connect", HTTP_POST, on_connect);
     server.on("/scan", on_scan);
     server.on("/time", HTTP_POST, on_time);
+    server.on("/co2", HTTP_POST, on_co2);
     server.onNotFound(on_other);
   }
   server.begin();
