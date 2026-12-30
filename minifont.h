@@ -488,6 +488,22 @@ const font_char_t font_zzz = {
   }
 };
 
+const font_char_t font_minus = {
+  .advance = 4,
+  .gap = CHAR_GAP,
+  .data = (const uint8_t[]) {
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    1, 1, 1, 1,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+    0, 0, 0, 0,
+  }
+};
+
 // returns null if not found
 const font_char_t* get_char_font(char c) {
   const font_char_t *ret = 0;
@@ -517,6 +533,7 @@ const font_char_t* get_char_font(char c) {
     case 'O': ret = &font_BIG_O; break;
     case 'T': ret = &font_BIG_T; break;
     case '|': ret = &font_bar; break;
+    case '-': ret = &font_minus; break;
     case '%': ret = &font_percent; break;
     case '.': ret = &font_dot; break;
     case '(': ret = &font_moon; break;

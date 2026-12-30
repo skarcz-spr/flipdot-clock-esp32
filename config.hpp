@@ -46,6 +46,8 @@
 // SCD30 CO2 sensor I2C pinout
 #define SCD30_SDA 12
 #define SCD30_SCL 14
+// Show "--" when there was no reading for this long
+#define SCD30_TIMEOUT_MS 30000
 
 // OLED display I2C settings
 #define OLED_SDA 5

@@ -1,14 +1,15 @@
 #include "scd30_interface.hpp"
 #include <Arduino.h>
+#include "util.h"
 
 
 void print_scd30_error(int16_t scd30_err, const char* tag) {
   static char scd30_error_msg[128];
 
-  Serial.print(tag);
-  Serial.print("  : SCD30 error: ");
+  slog(tag);
+  slog("  : SCD30 error: ");
   errorToString(scd30_err, scd30_error_msg, sizeof scd30_error_msg);
-  Serial.println(scd30_error_msg);
+  slogln(scd30_error_msg);
 }
 
 bool try_init_scd30_sensor(TwoWire &wire) {

@@ -48,7 +48,8 @@ void update_oled(bool got_time_at_all, bool gps_got_fix, TimeSource time_source,
   }
 
   oled.print(F("CO2: "));
-  oled.print((int) co2_ppm);
+  if (isnan(co2_ppm)) oled.print(F("--"));
+  else oled.print((int) co2_ppm);
   oled.display();
 }
 

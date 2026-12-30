@@ -229,6 +229,14 @@ void write_time_text() {
   screen_chars[5] = 0;
 }
 
+// Sensor value, or "--" if there is no sensor
+void write_reading(const char *padding, float value, const char *unit) {
+  if (scd30_data_valid)
+    snprintf(screen_chars, sizeof(screen_chars), "%s%d%s", padding, (int)value, unit);
+  else
+    snprintf(screen_chars, sizeof(screen_chars), "%s--%s", padding, unit);
+}
+
 void update_screen() {
   if (!wifi_is_configured()) { slogln("WiFi not configured. Type `config`."); }
 
@@ -255,17 +263,8 @@ void update_screen() {
       break;
     }
     case TEMPERATURE: {
-      if (timeinfo.tm_sec % 10 < 5 && scd30_data_valid) {
-        screen_chars[0] = '\'';
-        screen_chars[1] = '\'';
-        screen_chars[2] = '\'';
-        screen_chars[3] = '\'';
-        screen_chars[4] = '\'';
-        itoa((int)temperature, screen_chars+5, 10);
-        size_t n = strlen(screen_chars);
-        // assume `temperature` isn't longer than 5 chars
-        screen_chars[n] = 'C';
-        screen_chars[n+1] = 0;
+      if (timeinfo.tm_sec % 10 < 5) {
+        write_reading("'''''", temperature, "C");
       } else {
         screen_chars[0] = 'T';
         screen_chars[1] = 'e';
@@ -277,16 +276,8 @@ void update_screen() {
       break;
     }
     case HUMIDITY: {
-      if (timeinfo.tm_sec % 10 < 5 && scd30_data_valid) {
-        screen_chars[0] = '\'';
-        screen_chars[1] = '\'';
-        screen_chars[2] = '\'';
-        screen_chars[3] = '\'';
-        screen_chars[4] = '\'';
-        itoa((int)humidity, screen_chars+5, 10);
-        size_t n = strlen(screen_chars);
-        screen_chars[n] = '%';
-        screen_chars[n+1] = 0;
+      if (timeinfo.tm_sec % 10 < 5) {
+        write_reading("'''''", humidity, "%");
       } else {
         screen_chars[0] = '\'';
         screen_chars[1] = '\'';
@@ -307,11 +298,8 @@ void update_screen() {
 
       if (got_time_at_all && phase == 2) {
         write_time_text();
-      } else if (show_value && scd30_data_valid) {
-        screen_chars[0] = '\'';
-        screen_chars[1] = '\'';
-        screen_chars[2] = '\'';
-        itoa((int)co2, screen_chars+3, 10);
+      } else if (show_value) {
+        write_reading("'''", co2, "");
       } else {
         screen_chars[0] = '\'';
         screen_chars[1] = '\'';
@@ -374,8 +362,18 @@ void loop() {
   }
 
   resolve_time_data();
-  scd30_data_valid = poll_scd30_data(co2, temperature, humidity);
-  if (scd30_data_valid) {
+
+  // The sensor has new data every 2 s, keep the last reading in between
+  static bool got_reading = false;
+  static unsigned long last_reading_ms = 0;
+  bool new_reading = poll_scd30_data(co2, temperature, humidity);
+  if (new_reading) {
+    got_reading = true;
+    last_reading_ms = millis();
+  }
+  scd30_data_valid = got_reading && millis() - last_reading_ms < SCD30_TIMEOUT_MS;
+
+  if (new_reading) {
     slogln(co2);
     slogln(temperature);
     slogln(humidity);
@@ -385,7 +383,7 @@ void loop() {
 
   update_screen();
   if (ap_portal_is_active()) update_oled_setup();
-  else update_oled(got_time_at_all, gps_got_fix, time_source, WiFi.localIP(), co2);
+  else update_oled(got_time_at_all, gps_got_fix, time_source, WiFi.localIP(), scd30_data_valid ? co2 : NAN);
   print_help();
 
   // reset GPS fix state to detect lost signal.
