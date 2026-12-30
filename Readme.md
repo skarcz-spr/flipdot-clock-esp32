@@ -42,7 +42,7 @@ The clock can open its own WiFi network with a setup page:
 - hold the CO2 button for 5 seconds, or
 - wait: it opens by itself after power-up if no WiFi is configured, or if the saved one is unavailable for a minute.
 
-Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and `OK` when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 10 minutes, or 30 seconds after a successful setup. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
+Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and `OK` when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or 30 seconds after a successful setup. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
 
 ### Flipdot Matrix
 Each flipdot pixel is connected to two flipdot controllers. The contorollers pass current through a coil, which puts the pixel into the correct orientation. Because of this, the X and Y controllers have to specify opposite voltage levels, so that current can flow through the coil.

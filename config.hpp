@@ -18,7 +18,7 @@
 #define AP_PASSWORD "clock1234"
 #define AP_IP "192.168.4.1"
 // How long the network stays open
-#define AP_DURATION_MS 600000
+#define AP_DURATION_MS 300000
 // How long it stays open after a successful setup
 #define AP_CLOSE_DELAY_MS 30000
 // How often to repeat the instructions on serial
