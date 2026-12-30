@@ -15,3 +15,6 @@ inline Adafruit_SSD1306 oled;
 bool try_init_oled(TwoWire &wire);
 
 void update_oled(bool got_time_at_all, bool gps_got_fix, TimeSource time_source, IPAddress ip_addr, float co2_ppm);
+
+// Instructions for the WiFi setup from a phone
+void update_oled_setup();

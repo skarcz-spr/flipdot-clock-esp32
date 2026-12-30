@@ -21,6 +21,7 @@
 #include "flipdot_interface.hpp"
 #include "config.hpp"
 #include "wifi_manager.hpp"
+#include "ap_portal.hpp"
 
 const char *ntpServer = NTP_SERVER;
 
@@ -143,10 +144,44 @@ void setup() {
   Serial.println("[Screen test] end");
 }
 
+// Holding the CO2 button opens the network for WiFi setup from a phone
+void poll_setup_button() {
+  // a broken button that looks pressed all the time must not trigger this
+  static bool armed = false;
+  static bool held = false;
+  static unsigned long held_since_ms = 0;
+  static unsigned long last_seen_ms = 0;
+
+  // same range as CO2 in get_pressed_button()
+  int level = analogRead(DISPLAY_CONTROL_PIN);
+  bool pressed = 2700 <= level && level < 3200;
+  unsigned long now = millis();
+
+  if (!pressed) {
+    // ignore single noisy readings
+    if (!held || now - last_seen_ms > 300) {
+      held = false;
+      armed = true;
+    }
+    return;
+  }
+
+  last_seen_ms = now;
+  if (!held) {
+    held = true;
+    held_since_ms = now;
+  } else if (armed && now - held_since_ms >= AP_BUTTON_HOLD_MS) {
+    armed = false; // once per press
+    ap_portal_start();
+  }
+}
+
 // Quick, non-blocking work that has to be done often
 void poll_background() {
   wifi_manager_poll_serial();
   if (wifi_manager_update()) sntp_restart();
+  poll_setup_button();
+  ap_portal_update();
 }
 
 void resolve_time_data() {
@@ -178,6 +213,7 @@ DisplayedContent get_content_to_show() {
 void print_help() {
   slogln(">>> Type `config` to configure WiFi");
   slogln("    Then type in: wifi SSID, enter, wifi Password, enter");
+  slogln(">>> Or hold the CO2 button for 5 seconds to configure WiFi from a phone");
 }
 
 void write_time_text() {
@@ -348,7 +384,8 @@ void loop() {
   }
 
   update_screen();
-  update_oled(got_time_at_all, gps_got_fix, time_source, WiFi.localIP(), co2);
+  if (ap_portal_is_active()) update_oled_setup();
+  else update_oled(got_time_at_all, gps_got_fix, time_source, WiFi.localIP(), co2);
   print_help();
 
   // reset GPS fix state to detect lost signal.

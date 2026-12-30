@@ -12,6 +12,22 @@
 // How long to wait for the time after power-up before showing sensor readings
 #define BOOT_TIME_WAIT_MS 15000
 
+// WiFi setup from a phone: network opened by the clock.
+// The password must have at least 8 characters.
+#define AP_SSID "Clock-Setup"
+#define AP_PASSWORD "clock1234"
+#define AP_IP "192.168.4.1"
+// How long the network stays open
+#define AP_DURATION_MS 600000
+// How long it stays open after a successful setup
+#define AP_CLOSE_DELAY_MS 30000
+// How often to repeat the instructions on serial
+#define AP_INFO_INTERVAL_MS 30000
+// Open it if there is no WiFi connection this long after power-up
+#define AP_AUTO_START_MS 60000
+// Hold the CO2 button this long to open it
+#define AP_BUTTON_HOLD_MS 5000
+
 // NTP server to use for NTP time
 #define NTP_SERVER "pool.ntp.org"
 

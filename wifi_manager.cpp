@@ -4,6 +4,7 @@
 #include <Preferences.h>
 #include <WiFi.h>
 
+#include "ap_portal.hpp"
 #include "config.hpp"
 #include "util.h"
 
@@ -24,6 +25,12 @@ static String new_password;
 
 static unsigned long attempt_start_ms = 0;
 static bool was_connected = false;
+
+static WifiTrialState trial_state = TRIAL_NONE;
+static bool trial_from_portal = false;
+// requested, but not started yet
+static bool trial_pending = false;
+static unsigned long trial_request_ms = 0;
 
 // Keep the serial port quiet while the user is typing
 bool show_log() {
@@ -54,6 +61,31 @@ static void save_credentials() {
   preferences.end();
 }
 
+WifiTrialState wifi_trial_state() { return trial_state; }
+const String &wifi_trial_ssid() { return new_ssid; }
+
+void wifi_trial_reset() {
+  if (trial_state == TRIAL_RUNNING) return;
+  trial_state = TRIAL_NONE;
+  if (config_state == NONE) new_ssid = "";
+}
+
+bool wifi_password_is_valid(const String &password) {
+  // WPA passwords have 8-63 characters (64 for a raw hex key), none = open network
+  return password.isEmpty() || (password.length() >= 8 && password.length() <= 64);
+}
+
+void wifi_start_trial(const String &ssid, const String &password, bool from_portal) {
+  new_ssid = ssid;
+  new_password = password;
+  config_state = TESTING;
+  trial_state = TRIAL_RUNNING;
+  trial_from_portal = from_portal;
+  trial_pending = true;
+  trial_request_ms = millis();
+  Serial.println("[WiFi] Trying to connect, please wait...");
+}
+
 static void ask_ssid() {
   config_state = SSID;
   Serial.println("Enter wifi SSID (name), or `cancel`:");
@@ -78,24 +110,47 @@ void wifi_manager_init() {
 bool wifi_manager_update() {
   bool connected = WiFi.isConnected();
 
+  // Nobody could connect after power-up: offer the setup from a phone
+  static bool auto_start_done = false;
+  if (!auto_start_done && config_state == NONE) {
+    if (connected) {
+      auto_start_done = true;
+    } else if (!wifi_is_configured() || millis() >= AP_AUTO_START_MS) {
+      auto_start_done = true;
+      ap_portal_start();
+    }
+  }
+
   if (config_state == TESTING) {
+    if (trial_pending) {
+      // Let the setup page reach the phone and the scan finish first
+      if (millis() - trial_request_ms < 500 || ap_portal_is_scanning()) return false;
+      trial_pending = false;
+      start_connecting(new_ssid, new_password);
+      return false;
+    }
     if (connected) {
       save_credentials();
       config_state = NONE;
+      trial_state = TRIAL_OK;
+      ap_portal_finish();
       Serial.println("[WiFi] Connected. New settings saved.");
     } else if (millis() - attempt_start_ms >= WIFI_TEST_TIMEOUT_MS) {
       bool not_found = WiFi.status() == WL_NO_SSID_AVAIL;
+      trial_state = not_found ? TRIAL_NOT_FOUND : TRIAL_FAILED;
       Serial.println(not_found
         ? "[WiFi] Network not found. Settings NOT changed, try again."
         : "[WiFi] Could not connect, check the password. Settings NOT changed, try again.");
       // go back to the old network while the user corrects the mistake
       if (wifi_is_configured()) start_connecting(saved_ssid, saved_password);
       else WiFi.disconnect();
-      if (not_found) ask_ssid();
+      if (trial_from_portal) config_state = NONE;
+      else if (not_found) ask_ssid();
       else ask_password();
       return false;
     }
   } else if (!connected && wifi_is_configured() &&
+             !ap_portal_is_scanning() && !ap_portal_has_clients() &&
              millis() - attempt_start_ms >= WIFI_RETRY_INTERVAL_MS) {
     slogln("[WiFi] Not connected, retrying.");
     start_connecting(saved_ssid, saved_password);
@@ -135,17 +190,13 @@ static void handle_line(const String &line) {
       }
       break;
     case PASSWD:
-      // WPA passwords have 8-63 characters (64 for a raw hex key)
-      if (line.length() != 0 && (line.length() < 8 || line.length() > 64)) {
+      if (!wifi_password_is_valid(line)) {
         Serial.println("Password must have at least 8 and at most 64 characters.");
         ask_password();
         break;
       }
       // not trimmed: spaces can be a part of the password
-      new_password = line;
-      config_state = TESTING;
-      Serial.println("[WiFi] Trying to connect, please wait...");
-      start_connecting(new_ssid, new_password);
+      wifi_start_trial(String(new_ssid), line, false);
       break;
     case TESTING:
       Serial.println("[WiFi] Still trying to connect, please wait...");

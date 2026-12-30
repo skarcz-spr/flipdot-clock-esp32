@@ -33,6 +33,13 @@ The time zone is defined in `config.hpp`. The clock ignores the NTP time zone.
 The WiFi SSID and password can be changed over serial (115200 baud, line ending: New Line) by typing `config`, followed by the new SSID and password. There is no time limit for typing, and `cancel` leaves the settings unchanged.
 The new settings are saved to the ESP32's flash storage only after a successful connection. If it fails within 20 seconds, the clock goes back to the previous network and asks again.
 
+#### Setup from a phone
+The clock can open its own WiFi network with a setup page:
+- hold the CO2 button for 5 seconds, or
+- wait: it opens by itself after power-up if no WiFi is configured, or if the saved one is unavailable for a minute.
+
+Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. The name, address and password are also shown on the OLED display and printed on serial. The network closes after 10 minutes, or 30 seconds after a successful setup. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
+
 ### Flipdot Matrix
 Each flipdot pixel is connected to two flipdot controllers. The contorollers pass current through a coil, which puts the pixel into the correct orientation. Because of this, the X and Y controllers have to specify opposite voltage levels, so that current can flow through the coil.
 

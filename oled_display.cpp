@@ -51,3 +51,17 @@ void update_oled(bool got_time_at_all, bool gps_got_fix, TimeSource time_source,
   oled.print((int) co2_ppm);
   oled.display();
 }
+
+void update_oled_setup() {
+  oled.clearDisplay();
+  oled.setCursor(0, 0);
+  oled.setTextSize(1);
+  oled.println(F("WIFI SETUP"));
+  oled.println(F("Network:"));
+  oled.println(F(" " AP_SSID));
+  oled.println(F("Password:"));
+  oled.println(F(" " AP_PASSWORD));
+  oled.println(F("Then open:"));
+  oled.println(F(" " AP_IP));
+  oled.display();
+}

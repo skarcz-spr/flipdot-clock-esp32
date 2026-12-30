@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Arduino.h>
+
 // Loads saved credentials and starts connecting in the background.
 void wifi_manager_init();
 
@@ -11,3 +13,17 @@ bool wifi_manager_update();
 void wifi_manager_poll_serial();
 
 bool wifi_is_configured();
+
+// Trying out new settings. They are saved only if the connection succeeds.
+enum WifiTrialState : unsigned char {
+  TRIAL_NONE,
+  TRIAL_RUNNING,
+  TRIAL_OK,
+  TRIAL_FAILED,
+  TRIAL_NOT_FOUND,
+};
+void wifi_start_trial(const String &ssid, const String &password, bool from_portal);
+WifiTrialState wifi_trial_state();
+const String &wifi_trial_ssid();
+void wifi_trial_reset();
+bool wifi_password_is_valid(const String &password);
