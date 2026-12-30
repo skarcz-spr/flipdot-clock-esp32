@@ -3,6 +3,10 @@ An ESP32 clock using GPS or WiFi for the time source. It also integrates the SCD
 
 ![Flip-Clock Matrix with the SCD30 sensor](docs/img/clock_beta.jpg)
 
+## User manual
+- English: [PDF](docs/user_manual.pdf), [Word](docs/user_manual.docx)
+- Polish: [PDF](docs/instrukcja_obslugi.pdf), [Word](docs/instrukcja_obslugi.docx)
+
 ## Building
 Build using Arduino IDE for the WEMOS Lolin32 OLED board.
 Dependencies (libraries):
