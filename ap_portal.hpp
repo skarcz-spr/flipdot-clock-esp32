@@ -16,8 +16,9 @@ void ap_portal_update();
 // New settings work: leave the page up for a moment, then close the network.
 void ap_portal_finish();
 
-// Returns true once after the user has set the time or the CO2 alert from the phone
-bool ap_portal_take_settings_saved();
+// Returns true once after the user has set the time or the CO2 alert from the phone,
+// or has disconnected from the setup network
+bool ap_portal_take_back_to_time();
 
 // These are only about the setup network
 bool ap_portal_is_active();

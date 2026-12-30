@@ -266,7 +266,7 @@ void poll_setup_message() {
 
   // Let the user see the time that was just set. The CO2 alert needs this too:
   // it works with the time, and holding the CO2 button has selected CO2.
-  if (ap_portal_take_settings_saved()) {
+  if (ap_portal_take_back_to_time()) {
     setup_message = MESSAGE_NONE;
     displayed_content = TIME;
   }

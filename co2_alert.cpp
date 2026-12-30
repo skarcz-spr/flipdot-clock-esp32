@@ -7,8 +7,6 @@
 #include "clock_display.hpp"
 #include "config.hpp"
 
-const int co2_thresholds[N_CO2_THRESHOLDS] = {0, 800, 1000, 1400, 2000};
-
 static int threshold = CO2_ALERT_DEFAULT;
 static int reading = -1;
 
@@ -48,10 +46,7 @@ static int median() {
 }
 
 static bool is_allowed(int ppm) {
-  for (int allowed : co2_thresholds) {
-    if (ppm == allowed) return true;
-  }
-  return false;
+  return ppm == 0 || (ppm >= CO2_ALERT_MIN && ppm <= CO2_ALERT_MAX);
 }
 
 void co2_alert_init() {

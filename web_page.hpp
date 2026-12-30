@@ -1,0 +1,15 @@
+#pragma once
+
+#include <WebServer.h>
+
+// The common look of the two pages opened on a phone: styles, text made of dots
+// and the Disconnect button.
+//
+// name: the title in dots, only letters from "DATA" and "SETUP"
+// styles: more styles, "</style>" and <title>
+// body: <main id=m> ... </main>
+// script: has to define
+//   AGAIN       text telling how to open the page again
+//   stop()      called after disconnecting
+//   noAnswer()  called when the clock did not answer
+void web_send_page(WebServer &server, const char *name, const char *styles, const char *body, const char *script);

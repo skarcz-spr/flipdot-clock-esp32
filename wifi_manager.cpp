@@ -62,6 +62,7 @@ static void save_credentials() {
 }
 
 WifiTrialState wifi_trial_state() { return trial_state; }
+const String &wifi_saved_ssid() { return saved_ssid; }
 const String &wifi_trial_ssid() { return new_ssid; }
 
 void wifi_trial_reset() {

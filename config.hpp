@@ -23,7 +23,7 @@
 // It closes when the page was not used for this long
 #define DATA_AP_IDLE_MS 300000
 // How long it stays open after "Disconnect", so that the answer gets to the phone
-#define DATA_AP_CLOSE_DELAY_MS 1000
+#define AP_DISCONNECT_DELAY_MS 1000
 // The page shows separate statistics for this part of the day (full hours)
 #define DATA_DAY_START 8
 #define DATA_DAY_END 20
@@ -64,6 +64,9 @@
 
 // CO2 alert: used until another threshold is chosen on the setup page (ppm)
 #define CO2_ALERT_DEFAULT 1400
+// Other thresholds to choose: the range with the accuracy given by the maker of SCD30
+#define CO2_ALERT_MIN 400
+#define CO2_ALERT_MAX 10000
 // Name under which the threshold is kept in flash
 #define CO2_ALERT_PREF "co2_alert"
 // The threshold is compared with the median of the readings from this time.

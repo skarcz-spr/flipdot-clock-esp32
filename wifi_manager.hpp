@@ -13,6 +13,8 @@ bool wifi_manager_update();
 void wifi_manager_poll_serial();
 
 bool wifi_is_configured();
+// The network used now, empty if none is saved
+const String &wifi_saved_ssid();
 
 // Trying out new settings. They are saved only if the connection succeeds.
 enum WifiTrialState : unsigned char {
