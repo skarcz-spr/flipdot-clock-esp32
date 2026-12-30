@@ -23,9 +23,10 @@ static const char SCRIPT[] = R"html(<script>
 const $=i=>document.getElementById(i),Q=$("q"),Y1="#f2e01e",WH="#f1f1ea",
 // text made of dots; digits as on the matrix, a row of dots is one base 32 digit
 GL={"0":"ehhjlphhe","1":"4c444444e","2":"eh1248ggu","3":"eh11e11he","4":"26aiv2222","5":"vgggu11he","6":"ehgguhhhe","7":"v11248ggg","8":"ehha4ahhe","9":"ehhhf111e",":":"022202220","-":"0000f0000",".":"000000033","S":"ehgge11he","E":"vgggugggv","U":"hhhhhhhhe","P":"uhhhugggg","D":"uhhhhhhhu","A":"ehhhvhhhh","T":"v44444444"},GW={":":3,"-":4,".":2};
-function dots(t,col,pad){const R=Array(9).fill(pad?"0":"");[...t].forEach((c,i)=>{for(let y=0;y<9;y++)R[y]+=(i?"0":"")+parseInt(GL[c][y],32).toString(2).padStart(GW[c]||5,0)});let on="",off="";
-R.forEach((r,y)=>{if(pad)r+="0";[...r].forEach((v,x)=>{const p=`M${x+.5} ${y+.5}h0`;v=="1"?on+=p:off+=p})});const w=R[0].length+(pad?1:0);
-return`<svg class=dt role=img aria-label="${t}" viewBox="0 0 ${w} 9" style="width:${(w/9).toFixed(3)}em"><g stroke-width=".86" stroke-linecap=round>${pad?`<path stroke="#363632" d="${off}"/>`:""}<path stroke="${col}" d="${on}"/></g></svg>`}
+// w: number of columns, the text is in the middle
+function dots(t,col,pad,w){let R=Array(9).fill(pad?"0":"");[...t].forEach((c,i)=>{for(let y=0;y<9;y++)R[y]+=(i?"0":"")+parseInt(GL[c][y],32).toString(2).padStart(GW[c]||5,0)});let on="",off="";if(w)R=R.map(r=>("0".repeat(Math.max(0,w-r.length>>1))+r).padEnd(w-1,0));
+R.forEach((r,y)=>{if(pad)r+="0";[...r].forEach((v,x)=>{const p=`M${x+.5} ${y+.5}h0`;v=="1"?on+=p:off+=p})});const n=R[0].length+(pad?1:0);
+return`<svg class=dt role=img aria-label="${t}" viewBox="0 0 ${n} 9" style="width:${(n/9).toFixed(3)}em"><g stroke-width=".86" stroke-linecap=round>${pad?`<path stroke="#363632" d="${off}"/>`:""}<path stroke="${col}" d="${on}"/></g></svg>`}
 $("l").innerHTML=dots($("l").textContent,Y1,1);
 // a message in place of the whole page
 function view(t,ps,tick){$("m").hidden=1;$("o").hidden=0;$("o").innerHTML=(tick?`<svg width=64 height=64 viewBox="0 0 64 64"><circle cx=32 cy=32 r=30 fill=#33332c /><path d="M20 33l8 9 17-20" fill=none stroke=${Y1} stroke-width=5 stroke-linecap=round stroke-linejoin=round /></svg>`:"")+"<h2></h2>"+ps.map(()=>"<p></p>").join("");$("o").querySelector("h2").textContent=t;$("o").querySelectorAll("p").forEach((e,i)=>e.textContent=ps[i])}

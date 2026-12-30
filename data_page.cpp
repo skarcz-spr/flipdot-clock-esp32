@@ -19,68 +19,101 @@ static const char STYLES[] = R"html(.h{display:flex;align-items:flex-end;justify
 .s{display:flex;align-items:center;gap:7px;font-size:14px;margin:4px 0 2px;min-height:20px}.s svg{width:15px;flex:none}
 .g{flex:1 0 150px;position:relative;margin:0 -6px}.g p{margin:0;padding:50px 6px;text-align:center;color:#b4b5aa}.c{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}text{fill:#b4b5aa;font:11px system-ui,sans-serif}
 .b{display:flex;margin:8px 0 12px}.b button{flex:1;padding:9px 0;border-radius:99px;font-size:14px;color:#b4b5aa}.b [aria-pressed=true]{background:#f1f1ea;color:#1b1b19;font-weight:650}
-#n{color:#b4b5aa;font-size:13px;text-align:center;margin-top:8px}@media(max-width:385px){.p{gap:14px}.a{width:150px}.a b{font-size:28px}.a small{font-size:12px}}@media(max-width:345px){td{font-size:14px}}</style><title>Clock data</title>
+#n{color:#b4b5aa;font-size:13px;text-align:center;margin-top:8px}@media(max-width:385px){.p{gap:14px}.a{width:150px}.a b{font-size:28px}.a small{font-size:12px}}@media(max-width:345px){td{font-size:14px}}
+/* the layout for computers: everything on one screen */
+#x{display:none}@media(min-width:1000px){body{max-width:1600px;padding:24px 34px 30px;display:grid;grid-template:46px minmax(310px,1.35fr) minmax(230px,1fr)/clamp(340px,28vw,404px) minmax(0,1fr) minmax(0,1fr);gap:16px}#x{display:contents}#p,#h,#s,#g,#k{display:none!important}
+header{grid-area:1/1/2/4;justify-content:flex-start;gap:24px;margin:0}h1{font-size:38px}.b,.d{grid-area:1/2/2/4;justify-self:end;align-self:center;margin:0}.b{background:#262623;border-radius:99px;padding:4px;margin-right:236px}.b button{flex:none;padding:8px 20px}.d{width:224px;border-radius:99px;padding:11px 0;font-size:14px}.o{grid-area:2/1/4/4;margin:auto}#n{grid-column:1/4;margin:0}
+section{background:#242421;border-radius:24px;padding:20px 24px;min-width:0;display:flex;flex-direction:column}#xa{grid-area:2/1/4/2;justify-content:space-between;padding:22px}#xc{grid-area:2/2/3/4}.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.f{display:flex;align-items:center;gap:9px;font-size:15px;color:#d3d4c9}.f em{margin-left:auto;font-style:normal;font-size:14px;color:#b4b5aa}.f b{color:#f1f1ea}#xm{background:#0f0f0e;border-radius:12px;padding:9px;margin-top:10px;font-size:16px}#xm .dt{display:block;width:100%!important;height:auto}#xs svg{display:block;width:100%;overflow:visible}
+#xw{display:flex;align-items:center;gap:16px;border-radius:18px;padding:20px 18px;margin:6px 0;min-height:108px;background:#31312a}#xw.on{background:#f2e01e;color:#1b1b19}#xw svg{width:68px;height:68px;flex:none}#xw strong{display:block;font-size:23px;line-height:1.2;margin-bottom:3px}#xw span{font-size:14px}
+#xt th,#xt td{width:auto;color:#d3d4c9}#xt th{padding-bottom:8px;border:0}#xt td{border-top:1px solid #3a3a35;padding:11px 0;font-size:19px;color:#f1f1ea}#xt td:first-child{font-size:14px;font-weight:400;color:#d3d4c9}#xt div{display:flex;align-items:center;gap:7px}#xt{flex:none}#xt small{font-size:13px;font-weight:400;color:#b4b5aa}
+section .g{flex:1 1 0;min-height:0;margin:10px -6px 0}.v{display:flex;align-items:center;gap:clamp(8px,1vw,14px)}.v>svg{width:44px;height:58px;flex:none}.v b{font-size:clamp(34px,3.4vw,50px);line-height:1}.v i{font-style:normal;font-size:20px;color:#b4b5aa;margin-left:-6px;align-self:flex-end}.v .r{margin-left:auto;font-size:14px;white-space:nowrap}section .t{font-size:15px;color:#d3d4c9;margin:0}text{font-size:13px}.c{overflow:visible}#xc .c{cursor:pointer}#xc rect{transition:opacity .12s}}</style><title>Clock data</title>
 )html";
 
 static const char BODY[] = R"html(<main id=m><div class=p id=p><div class=a id=a></div><table id=w></table></div><div class=h id=h hidden><div><div class=t id=t></div><b id=v></b><i id=u></i></div><div class=r id=r></div></div>
 <div class=s id=s role=status>Loading...</div><div class=g id=g></div>
 <div class=b id=b><button data-h=24>24 hours</button><button data-h=168>7 days</button><button data-h=720>30 days</button></div>
 <div class=k id=k><button data-i=0><span>CO2</span><strong>--</strong></button><button data-i=1><span>Temperature</span><strong>--</strong></button><button data-i=2><span>Humidity</span><strong>--</strong></button></div>
-<a class=d id=d href=/clock.csv download><svg viewBox="0 0 18 18" fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M9 2v9M5 7.5l4 4 4-4M2 16h14"/></svg><span>Download CSV ()html" TEXT(DATA_LOG_DAYS) R"html( days)</span></a><div id=n hidden>No file? Open http://192.168.4.1 in Safari or Chrome.</div></main>
+<a class=d id=d href=/clock.csv download><svg viewBox="0 0 18 18" fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M9 2v9M5 7.5l4 4 4-4M2 16h14"/></svg><span>Download CSV ()html" TEXT(DATA_LOG_DAYS) R"html( days)</span></a><div id=n hidden>No file? Open http://192.168.4.1 in Safari or Chrome.</div>
+<div id=x><section id=xa><div class=f id=xh></div><div id=xm></div><div id=xs></div><div id=xw role=status><strong>Loading...</strong></div><table id=xt></table></section><section id=xc><div class=f id=xl></div><div class=g></div></section><section><div class=t></div><div class=v><svg id=i1 viewBox="0 0 44 58" aria-hidden=true></svg><b></b><i></i><div class=r></div></div><div class=g></div></section><section><div class=t></div><div class=v><svg id=i2 viewBox="0 0 44 58" aria-hidden=true></svg><b></b><i></i><div class=r></div></div><div class=g></div></section></div></main>
 )html";
 
 static const char SCRIPT[] = R"html(const B=$("b"),K=$("k"),G=$("g"),S=$("s"),num=(e,t)=>e.innerHTML=dots(t,WH),p2=x=>String(x).padStart(2,0),MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),
 hm=t=>{t=new Date(t);return p2(t.getHours())+":"+p2(t.getMinutes())},dm=t=>{t=new Date(t);return t.getDate()+" "+MN[t.getMonth()]},M=[["CO2","ppm",0],["Temperature","\u00b0C",1],["Humidity","%",0]],
 WARN=`<svg viewBox="0 0 20 18"><path d="M10 0L20 18H0z" fill="${Y1}"/><path d="M10 6v6M10 14.2v.1" stroke="#1b1b19" stroke-width="2.4" stroke-linecap="round"/></svg>`,
 OK=`<svg viewBox="0 0 20 18"><path d="M2 9l5 6L18 3" fill="none" stroke="${Y1}" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-let H=24,one=0,d,z,lost=0,busy=0,wait=0,rest=()=>{};
+const BIG=matchMedia("(min-width:1000px)"),du=m=>m<60?m+" min":m<600?Math.floor(m/60)+"h "+p2(m%60)+"m":Math.round(m/60)+" h",most=A=>A<=2000?2000:A<=5000?5000:10000;
+let H=24,one=0,d,z,lost=0,busy=0,wait=0;
 async function load(h,auto){H=h;for(const q of B.children)q.setAttribute("aria-pressed",+q.dataset.h==h);wait++;
 try{const get=async()=>(await fetch("/data?h="+h+(auto?"&auto=1":""))).json();let q=await get();
 if(!q.known&&Q.isConnected){await fetch("/time",{method:"POST",body:new URLSearchParams({ms:Date.now()})});q=await get()}
 if(h==H){d=q;lost=0;if(!auto||!busy)draw()}}
-catch(e){if(h==H){lost=1;d?draw():S.textContent="No connection with the clock. "+(Q.isConnected?"Connect to its network and reload":"Reload")+" the page."}}wait--}
+catch(e){if(h==H){lost=1;if(d)draw();else{const t=(Q.isConnected?"Connect to its network and reload":"Reload")+" the page.";S.textContent="No connection with the clock. "+t;tell("No connection",t)}}}wait--}
 // nothing newer than 5 minutes: the sensor does not work
 function draw(){const L=d.last;z=L&&d.now-L[0]<=5?[L[1],L[2]/10,L[3]]:null;busy=0;
+if(BIG.matches){left();bars($("xc").lastChild,1);for(const k of[1,2]){const q=$("i"+k).parentNode;line(k,q.nextSibling,q.previousSibling,...[...q.children].slice(1))}return}
 [...K.children].forEach((e,i)=>{e.setAttribute("aria-pressed",i==one);e.lastChild.textContent=z?z[i].toFixed(M[i][2])+" "+M[i][1]:"--"});
-$("p").hidden=one;$("h").hidden=!one;if(!one)top3();state();one?line():bars()}
+$("p").hidden=one;$("h").hidden=!one;if(!one)top3();state();one?line(one,G,$("t"),$("v"),$("u"),$("r")):bars(G)}
 function state(){const A=d.limit;S.innerHTML=lost?"No connection with the clock. Data from "+hm(d.now*6e4)+".":!z?d.last?`No new readings since ${dm(d.last[0]*6e4)}, ${hm(d.last[0]*6e4)}.`:"":one||!A?"":z[0]>A?WARN+`Above your ${A} ppm alert. Open a window.`:OK+`Below your ${A} ppm alert`}
-function top3(){const A=d.limit,E=A<=2000?2000:A<=5000?5000:10000,P=v=>{const a=(150+Math.max(0,Math.min(1,(v-400)/(E-400)))*240)*Math.PI/180;return[113+96*Math.cos(a),104+96*Math.sin(a)]},arc=(v,c)=>`<path d="M${P(400)}A96 96 0 ${v-400>(E-400)*.75?1:0} 1 ${P(v)}" fill=none stroke="${c}" stroke-width=15 stroke-linecap=round />`,q=P(A),k=x=>[113+(q[0]-113)*x,104+(q[1]-104)*x];
+function top3(){const A=d.limit,E=most(A),P=v=>{const a=(150+Math.max(0,Math.min(1,(v-400)/(E-400)))*240)*Math.PI/180;return[113+96*Math.cos(a),104+96*Math.sin(a)]},arc=(v,c)=>`<path d="M${P(400)}A96 96 0 ${v-400>(E-400)*.75?1:0} 1 ${P(v)}" fill=none stroke="${c}" stroke-width=15 stroke-linecap=round />`,q=P(A),k=x=>[113+(q[0]-113)*x,104+(q[1]-104)*x];
 $("a").innerHTML=`<svg viewBox="0 0 226 172" aria-hidden=true>${arc(E,"#33332c")}${z?arc(Math.max(401,Math.min(E,z[0])),Y1):""}${A?`<path d="M${k(.88)}L${k(1.12)}" stroke="${WH}" stroke-width=3 stroke-linecap=round />`:""}<text x=30 y=170 text-anchor=middle>400</text><text x=196 y=170 text-anchor=middle>${E}</text></svg><div><small>CO2 now</small><b>${dots(z?""+z[0]:"--",WH)}</b><small>ppm</small></div>`;
-const du=m=>m<60?m+" min":m<600?Math.floor(m/60)+"h "+p2(m%60)+"m":Math.round(m/60)+" h",row=(n,k,f=x=>x)=>`<tr class=n><td colspan=2>${n}<tr>`+[0,1].map(i=>`<td>${d.avg[i]<0?"\u2013":f(d[k][i])}`).join("");
+const row=(n,k,f=x=>x)=>`<tr class=n><td colspan=2>${n}<tr>`+[0,1].map(i=>`<td>${d.avg[i]<0?"\u2013":f(d[k][i])}`).join("");
 $("w").innerHTML=`<tr><th>${d.day[0]}\u2013${d.day[1]}<th>${H==24?"24 h":"All day"}`+row("Average","avg")+(A?row("Alerts","alerts")+row("Above alert","above",du):row("Highest","top"))}
-// grid with labels, common for both charts
-function grid(lo,hi,lines,skip){const W=G.clientWidth,h=G.clientHeight,t1=d.now*6e4,t0=t1-H*36e5,L=6,R=W-40,T=10,Z=h-22,X=t=>L+(t-t0)/(t1-t0)*(R-L),Y=q=>Z-(q-lo)/(hi-lo)*(Z-T);let s="";
+// the layout for computers
+const I=p=>`<svg class=i viewBox="0 0 24 24" aria-hidden=true>${p}</svg>`,AIR=I('<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>'),
+OPEN='<svg viewBox="0 0 58 58" fill=none stroke=currentColor stroke-width=3 stroke-linejoin=round stroke-linecap=round aria-hidden=true><path d="M30 49H5V7h31M36 7L20 14v42l16-7zM20 35l16-5M28 10.500v42M42 20h6a4 4 0 1 0-4-4M42 28h11M42 36h6a4 4 0 1 1-4 4"/></svg>',
+TICK=`<svg viewBox="0 0 58 58" fill=none stroke-linecap=round stroke-linejoin=round aria-hidden=true><circle cx=29 cy=29 r=26 fill=#3f3f33 /><path d="M18 30l8 9 15-19" stroke=${Y1} stroke-width=5 /></svg>`,
+tell=(t,p,ic="",on=0)=>{const e=$("xw");e.className=on?"on":"";e.innerHTML=ic+`<div><strong>${t}</strong><span>${p}</span></div>`};
+function left(){const A=d.limit,E=most(A),n=33,sx=v=>6+Math.max(0,Math.min(1,(v-400)/(E-400)))*348,L=d.last;let s="";
+$("xm").innerHTML=dots(z?""+z[0]:"--",Y1,1,28);
+for(let i=0;i<n;i++){const v=400+(E-400)*i/(n-1);s+=`<circle cx=${sx(v)} cy=30 r=4.300 fill="${z&&(!i||v<=z[0])?Y1:"#3a3a35"}"/>`}
+if(A)s+=`<path d="M${sx(A)} 19v22" stroke="${WH}" stroke-width=3 stroke-linecap=round /><text x=${Math.max(30,Math.min(330,sx(A)))} y=11 text-anchor=middle style="fill:${WH};font-weight:650">alert ${A}</text>`;
+$("xs").innerHTML=`<svg viewBox="0 0 360 60" aria-hidden=true>${s}<text x=2 y=57>400</text><text x=358 y=57 text-anchor=end>${E}</text></svg>`;
+if(lost)tell("No connection",`Data from ${hm(d.now*6e4)}.`);else if(!z)L?tell("No new readings",`Since ${dm(L[0]*6e4)}, ${hm(L[0]*6e4)}.`):tell("No readings yet","");
+else if(!A)tell("CO2 alert is off","");else if(z[0]>A)tell("Open a window",`CO2 is above your ${A} ppm alert.`,OPEN,1);else tell(z[0]>1000?"Below your alert":"The air is good",`CO2 is below your ${A} ppm alert.`,TICK);
+const row=(i,t,k,u="",f=x=>x)=>`<tr><td><div>${I(i)}${t}</div>`+[0,1].map(j=>`<td>${d.avg[j]<0?"\u2013":f(d[k][j])+u}`).join(""),pp=" <small>ppm</small>",BELL='<path d="M6 16V10.500a6 6 0 0 1 12 0V16l1.500 2h-15zM10 21h4"/>';
+$("xt").innerHTML=`<tr><th><div>${I('<rect x=3.500 y=5 width=17 height=15.500 rx=3 /><path d="M3.500 10h17M8 2.800V6.500M16 2.800V6.500"/>')}Last ${H==24?"24 hours":H/24+" days"}</div><th><div>${I('<circle cx=12 cy=12 r=4 /><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>')}${d.day[0]}\u2013${d.day[1]}</div><th><div>${I('<circle cx=12 cy=12 r=9 /><path d="M12 3a9 9 0 0 1 0 18z" fill=currentColor />')}All day</div>`+row('<path d="M3 12h18M6 7v0M10 16v0M14 6.500v0M18 17v0"/>',"Average","avg",pp)+(A?row(BELL,"Alerts","alerts")+row('<circle cx=12 cy=12 r=9 /><path d="M12 7v5l3.500 2"/>',"Above alert","above","",du):row('<path d="M12 20V5M6 11l6-6 6 6"/>',"Highest","top",pp));
+// the icons show the values
+const te=z?Math.max(0,Math.min(1,z[1]/40)):0,hu=z?z[2]/100:0,DROP="M22 4C29 16 39 26 39 37a17 17 0 0 1-34 0C5 26 15 16 22 4z";
+$("i1").innerHTML=`<path d="M15 9a7 7 0 0 1 14 0v25a12 12 0 1 1-14 0z" fill=#33332c stroke=#b4b5aa stroke-width=2.500 />`+(z?`<circle cx=22 cy=44 r=7.500 fill=${Y1} /><path d="M22 44V${36-te*26}" stroke=${Y1} stroke-width=6 stroke-linecap=round />`:"");
+$("i2").innerHTML=`<clipPath id=dp><path d="${DROP}"/></clipPath><g clip-path="url(#dp)"><path d="M0 0h44v58H0z" fill=#33332c />${z?`<path d="M0 ${54-hu*50}q11-5 22 0t22 0V58H0z" fill=${Y1} />`:""}</g><path d="${DROP}" fill=none stroke=#b4b5aa stroke-width=2.500 />`}
+// grid with labels, common for all charts
+function grid(G,lo,hi,lines,skip,T=10){const W=G.clientWidth,h=G.clientHeight,t1=d.now*6e4,t0=t1-H*36e5,L=6,R=W-40,Z=h-(T>10?28:22),X=t=>L+(t-t0)/(t1-t0)*(R-L),Y=q=>Z-(q-lo)/(hi-lo)*(Z-T);let s="";
 for(const q of lines)s+=`<path d="M${L} ${Y(q)}H${R}" stroke="#30302c"/>`+(skip&&Math.abs(Y(q)-Y(skip))<12?"":`<text x="${R+8}" y="${Y(q)+4}">${q}</text>`);
-const c=new Date(t0);c.setHours(H==24?Math.ceil((c.getHours()+1)/6)*6:24,0,0,0);for(;c<=t1;H==24?c.setHours(c.getHours()+6):c.setDate(c.getDate()+(H==168?2:7)))if(X(+c)<R-10)s+=`<text x="${Math.max(X(+c),22)}" y="${h-5}" text-anchor="middle">${H==24?hm(c):dm(c)}</text>`;
+const c=new Date(t0);c.setHours(H==24?Math.ceil((c.getHours()+1)/6)*6:24,0,0,0);for(;c<=t1;H==24?c.setHours(c.getHours()+6):c.setDate(c.getDate()+(H==168?W>700?1:2:7)))if(X(+c)<R-10)s+=`<text x="${Math.max(X(+c),22)}" y="${h-5}" text-anchor="middle">${H==24?hm(c):dm(c)}</text>`;
 return{W,h,t0,t1,L,R,T,Z,X,Y,s}}
-function show(C,s,n,pick,count,at){G.innerHTML=`<svg class=c tabindex=0 role=img aria-label="${n}" viewBox="0 0 ${C.W} ${C.h}">${C.s}${s}</svg>`;const c=G.firstChild;let i=count-1;
-const go=j=>{i=Math.max(0,Math.min(count-1,j));busy=1;pick(i)};rest=()=>{busy=0;i=count-1;pick(-1)};
+function show(G,C,s,n,pick,count,at){G.innerHTML=`<svg class=c tabindex=0 role=img aria-label="${n}" viewBox="0 0 ${C.W} ${C.h}">${C.s}${s}</svg>`;const c=G.firstChild;let i=count-1;
+const go=j=>{i=Math.max(0,Math.min(count-1,j));busy=1;pick(i)};const rest=()=>{busy=0;i=count-1;pick(-1)};rest();
 c.onpointermove=c.onpointerdown=e=>go(at(C.t0+(e.clientX-c.getBoundingClientRect().left-C.L)/(C.R-C.L)*(C.t1-C.t0)));c.onpointerleave=c.onpointercancel=c.onblur=()=>rest();
 c.onkeydown=e=>{const q={ArrowLeft:-1,ArrowRight:1}[e.key];if(q){e.preventDefault();go(i+(busy?q:0))}};return c}
-const none=()=>{G.innerHTML="<p>No readings from this time yet.</p>";rest=()=>{}};
-function bars(){const b=d.bars,N=b.length,mx=Math.max(...b);if(mx<=0)return none();
-const A=d.limit,far=A>2*Math.max(1000,mx),mt=far?mx:Math.max(mx,A),st=mt>10000?5000:mt>4000?2000:1000,hi=Math.max(2000,Math.ceil(mt/st)*st),g=hi==2000?G.clientHeight<170?[0,1000,2000]:[0,500,1000,2000]:Array.from({length:hi/st+1},(_,i)=>i*st),C=grid(0,hi,g,far?0:A),w=(C.R-C.L)/N,at=i=>C.t0+(C.t1-C.t0)*i/N;let s="";
+const none=G=>{G.innerHTML="<p>No readings from this time yet.</p>"};
+function bars(G,big){const b=d.bars,N=b.length,mx=Math.max(...b),head=(q="")=>{if(big)$("xl").innerHTML=AIR+"CO2, highest "+(H==24?"in each hour":H==168?"in every 6 hours":"of each day")+`<em>${q}</em>`};if(mx<=0){head();return none(G)}
+const A=d.limit,far=A>2*Math.max(1000,mx),mt=far?mx:Math.max(mx,A),st=mt>10000?5000:mt>4000?2000:1000,hi=Math.max(2000,Math.ceil(mt/st)*st),g=hi==2000?G.clientHeight<170?[0,1000,2000]:[0,500,1000,2000]:Array.from({length:hi/st+1},(_,i)=>i*st),C=grid(G,0,hi,g,far?0:A,big?30:10),w=(C.R-C.L)/N,at=i=>C.t0+(C.t1-C.t0)*i/N;let s="";const name=i=>H==24?hm(at(i))+"\u2013"+hm(at(i+1)):H==168?dm(at(i))+", "+hm(at(i))+"\u2013"+hm(at(i+1)):dm(at(i))+" \u2013 "+dm(at(i+1)),mi=b.indexOf(mx),bw=big?w*.72:w-3,
+label=(i,f)=>b[i]<0?"":`<text x="${Math.min(C.L+(i+.5)*w,C.R-f*.8)}" y="${C.Y(b[i])-8}" text-anchor=middle style="fill:${WH};font-weight:700;font-size:${f}px;paint-order:stroke;stroke:#242421;stroke-width:6px;stroke-linejoin:round">${b[i]}</text>`;
 if(H==24){const e=new Date(C.t1);e.setHours(0,0,0,0);const x=C.X(+e),x8=C.X(d.from*6e4),x20=C.X(Math.min(d.now,d.to)*6e4);
-if(x>=C.L)s+=`<path d="M${x} ${C.T}V${C.Z}" stroke="#77786e" stroke-dasharray="1 4" stroke-linecap="round"/>`+(x-C.L>62?`<text x="${x-6}" y="${C.T+3}" text-anchor="end">Yesterday</text>`:"")+(C.R-x>45?`<text x="${x+6}" y="${C.T+3}">Today</text>`:"");
+if(x>=C.L&&!big)s+=`<path d="M${x} ${C.T}V${C.Z}" stroke="#77786e" stroke-dasharray="1 4" stroke-linecap="round"/>`+(x-C.L>62?`<text x="${x-6}" y="${C.T+3}" text-anchor="end">Yesterday</text>`:"")+(C.R-x>45?`<text x="${x+6}" y="${C.T+3}">Today</text>`:"");
 if(x20-x8>4)s+=`<path d="M${x8+1.5} ${C.Z+4}H${x20-1.5}" stroke="${WH}" stroke-width="2" stroke-linecap="round"/>`}
-s+=b.map((q,i)=>`<rect x="${(C.L+i*w+1.5).toFixed(1)}" width="${(w-3).toFixed(1)}" y="${C.Y(Math.max(0,q)).toFixed(1)}" height="${(C.Z-C.Y(Math.max(0,q))).toFixed(1)}" rx="${Math.min(4,w/2-1.5).toFixed(1)}" fill="${!A?"#a89d2a":q>A?Y1:"#5e5b34"}"/>`).join("");
-if(A&&!far)s+=`<path d="M${C.L} ${C.Y(A)}H${C.R}" stroke="${WH}" stroke-dasharray="2 5" stroke-linecap="round" stroke-width="1.5"/><text x="${C.R+8}" y="${C.Y(A)+4}" style="fill:${WH};font-weight:650">${A}</text>`;
-const c=show(C,s,"Highest CO2 over time",i=>{if(i<0)state();else S.innerHTML=`<span>${H==24?hm(at(i))+"\u2013"+hm(at(i+1)):H==168?dm(at(i))+", "+hm(at(i))+"\u2013"+hm(at(i+1)):dm(at(i))+" \u2013 "+dm(at(i+1))}: ${b[i]<0?"no readings":`up to <b>${b[i]} ppm</b>`}</span>`;
+s+=b.map((q,i)=>`<rect x="${(C.L+i*w+(w-bw)/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${C.Y(Math.max(0,q)).toFixed(1)}" height="${(C.Z-C.Y(Math.max(0,q))).toFixed(1)}" rx="${Math.min(4,w/2-1.5).toFixed(1)}" fill="${!A?"#a89d2a":q>A?Y1:big?"#6b6737":"#5e5b34"}"/>`).join("");
+if(A&&!far)s+=`<path d="M${C.L} ${C.Y(A)}H${C.R}" stroke="${WH}" stroke-dasharray="${big?"5 5":"2 5"}" stroke-linecap="round" stroke-width="1.5"/><text x="${C.R+8}" y="${C.Y(A)+4}" style="fill:${WH};font-weight:650">${A}</text>`;
+if(big)s+="<g></g>";
+show(G,C,s,"Highest CO2 over time",i=>{const c=G.firstChild;if(big){head(i<0?`peak <b>${mx} ppm</b>, ${name(mi)}`:name(i)+(b[i]<0?", no readings":` <b>${b[i]} ppm</b>`));c.lastChild.innerHTML=i<0?label(mi,14)+(N-1-mi>2?label(N-1,14):""):label(i,20)}
+else if(i<0)state();else S.innerHTML=`<span>${name(i)}: ${b[i]<0?"no readings":`up to <b>${b[i]} ppm</b>`}</span>`;
 c.querySelectorAll("rect").forEach((e,j)=>e.style.opacity=i<0||i==j?1:.45)},N,t=>Math.floor((t-C.t0)/(C.t1-C.t0)*N))}
-function line(){const D=d.rows.map(r=>[r[0]*6e4,r[1],r[2]/10,r[3]]),[n,u,dec]=M[one],k=one+1,f=q=>q.toFixed(dec),s1=one==1?10:1;$("u").textContent=u;$("t").textContent=n+" now";num($("v"),z?f(z[one]):"--");$("r").innerHTML="";
-if(!D.length)return none();$("r").innerHTML=`max<em>${f(d.max[one]/s1)}</em><br>min<em>${f(d.min[one]/s1)}</em>`;
+// one: 1 temperature, 2 humidity; then the elements to fill
+function line(one,G,et,ev,eu,er){const D=d.rows.map(r=>[r[0]*6e4,r[1],r[2]/10,r[3]]),[n,u,dec]=M[one],k=one+1,f=q=>q.toFixed(dec),s1=one==1?10:1;eu.textContent=u;et.textContent=n+" now";num(ev,z?f(z[one]):"--");er.innerHTML="";
+if(!D.length)return none(G);er.innerHTML=`max<em>${f(d.max[one]/s1)}</em><br>min<em>${f(d.min[one]/s1)}</em>`;
 const v=D.map(r=>r[k]);let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<3){lo-=1.5;hi+=1.5}const st=[1,2,5,10,20,50].find(s=>(hi-lo)/s<=4)||50;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
-const g=[];for(let q=lo;q<=hi;q+=st)g.push(q);const C=grid(lo,hi,g),{X,Y,Z,T}=C;let w="",a="",f0;
+const g=[];for(let q=lo;q<=hi;q+=st)g.push(q);const C=grid(G,lo,hi,g),{X,Y,Z,T}=C;let w="",a="",f0;
 D.forEach((r,i)=>{const gap=!i||r[0]-D[i-1][0]>d.step*15e4,x=X(r[0]).toFixed(1),y=Y(r[k]).toFixed(1);if(gap){if(i)a+=`V${Z}H${f0}Z`;f0=x;a+=`M${x} ${Z}V${y}`;w+=`M${x} ${y}h.1`}else{w+=`L${x} ${y}`;a+=`L${x} ${y}`}});a+=`V${Z}H${f0}Z`;
-show(C,`<defs><linearGradient id=e x2=0 y2=1><stop stop-color=${Y1} stop-opacity=.32 /><stop offset=1 stop-color=${Y1} stop-opacity=0 /></linearGradient></defs><path d="${a}" fill="url(#e)"/><path d="${w}" fill="none" stroke="${Y1}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g id=x></g>`,n+" over time",i=>{
-const r=D[i<0?D.length-1:i];$("t").textContent=i<0?n+" now":dm(r[0])+", "+(H==720?"24 h average":hm(r[0]));num($("v"),i<0?z?f(z[one]):"--":f(r[k]));
-$("x").innerHTML=(i<0?"":`<path d="M${X(r[0])} ${T}V${Z}" stroke="#b4b5aa"/>`)+`<circle cx="${X(r[0])}" cy="${Y(r[k])}" r="10" fill="${Y1}" fill-opacity=".22"/><circle cx="${X(r[0])}" cy="${Y(r[k])}" r="5" fill="${Y1}" stroke="#1b1b19" stroke-width="2"/>`},
-D.length,t=>{let i=0;D.forEach((r,j)=>{if(Math.abs(r[0]-t)<Math.abs(D[i][0]-t))i=j});return i});rest()}
+show(G,C,`<defs><linearGradient id=${G.id}e${one} x2=0 y2=1><stop stop-color=${Y1} stop-opacity=.32 /><stop offset=1 stop-color=${Y1} stop-opacity=0 /></linearGradient></defs><path d="${a}" fill="url(#${G.id}e${one})"/><path d="${w}" fill="none" stroke="${Y1}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g></g>`,n+" over time",i=>{
+const r=D[i<0?D.length-1:i];et.textContent=i<0?n+" now":dm(r[0])+", "+(H==720?"24 h average":hm(r[0]));num(ev,i<0?z?f(z[one]):"--":f(r[k]));
+G.firstChild.lastChild.innerHTML=(i<0?"":`<path d="M${X(r[0])} ${T}V${Z}" stroke="#b4b5aa"/>`)+`<circle cx="${X(r[0])}" cy="${Y(r[k])}" r="10" fill="${Y1}" fill-opacity=".22"/><circle cx="${X(r[0])}" cy="${Y(r[k])}" r="5" fill="${Y1}" stroke="#1b1b19" stroke-width="2"/>`},
+D.length,t=>{let i=0;D.forEach((r,j)=>{if(Math.abs(r[0]-t)<Math.abs(D[i][0]-t))i=j});return i})}
 B.onclick=e=>{if(e.target.dataset.h)load(+e.target.dataset.h)};K.onclick=e=>{const q=e.target.closest("[data-i]");if(q){one=+q.dataset.i;if(d)draw()}};onresize=()=>d&&draw();
 $("d").onclick=()=>{$("n").hidden=!Q.isConnected;if(d)draw()};
 const again=()=>{if(!document.hidden&&!wait)load(H,1)},timer=setInterval(again,6e4);document.addEventListener("visibilitychange",again);
 const AGAIN="To see the data again, hold the RH% button for 5 seconds.",stop=()=>{clearInterval(timer);document.removeEventListener("visibilitychange",again);onresize=null;H=0},noAnswer=()=>{lost=1;if(d)draw()};
-load(24);
+$("xh").innerHTML=AIR+"CO2 now<em>ppm</em>";load(24);
 )html";
 
 void data_page_send(WebServer &server, bool can_disconnect) {

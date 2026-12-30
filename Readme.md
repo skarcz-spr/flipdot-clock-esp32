@@ -124,7 +124,11 @@ There are two ways to see them.
 
 ![Page with the readings: CO2 from 24 hours and 7 days, temperature, the question before disconnecting](docs/img/data_page.png)
 
-- The gauge shows CO2 now, and the white mark is the alert threshold.
+In a window at least 1000 px wide, for example on a computer, the same page shows everything at once: CO2 in a frame like the matrix, a message when it is time to open a window, the statistics and all three charts. Pointing at a bar shows its value above it.
+
+![Page with the readings on a computer: CO2 now, statistics, and charts of CO2, temperature and humidity](docs/img/data_computer.png)
+
+- The gauge (on a computer: the row of dots) shows CO2 now, and the white mark is the alert threshold.
 - The statistics are separate for 8:00–20:00 (`DATA_DAY_START` and `DATA_DAY_END` in `config.hpp`) and for the whole period: average, number of alerts and time above the threshold. They are calculated from all readings with the current threshold.
 - The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The tiles show current values and switch to charts of temperature and humidity.
 - `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`.
