@@ -117,7 +117,7 @@ int put_string_animation(screen_cursor_t *cur, const char *str, uint32_t delay_m
 }
 
 
-void flipdot_write_screen(screen_cursor_t *cur);
+void flipdot_write_screen(screen_cursor_t *cur, bool log = true);
 
 void print_screen(screen_cursor_t *cur) {
   flipdot_write_screen(cur);

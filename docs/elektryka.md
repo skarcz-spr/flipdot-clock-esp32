@@ -100,7 +100,7 @@ Stany nagrane z prawdziwego kodu sterownika, uruchomionego na komputerze, przy z
 3. **Impuls** (`~EN` w dół na 1 ms): prąd płynie przez cewkę.
 4. **Przerwa** 1 ms.
 
-Jedna kropka zajmuje ok. 3,7 ms, a cały ekran (252 kropki) ok. 0,93 s. Program pamięta poprzedni obraz i obraca tylko te kropki, które się zmieniły. Po włączeniu zasilania nie zna ich położenia, dlatego test ekranu zapala i gasi wszystkie.
+Jedna kropka zajmuje ok. 3,7 ms, a cały ekran (252 kropki) ok. 0,93 s. Program pamięta poprzedni obraz i obraca tylko te kropki, które się zmieniły. Po włączeniu zasilania nie zna ich położenia, dlatego animacja startowa najpierw zapala i gasi wszystkie.
 
 ### Tabela wyjść FP2800A
 

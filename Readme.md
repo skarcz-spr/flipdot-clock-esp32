@@ -16,6 +16,11 @@ The pinout for the peripherals is defined in the `config.hpp` file.
 Wiring, power supply and an illustrated explanation of how the flipdot is driven: [docs/elektryka.md](docs/elektryka.md) (in Polish).
 
 ## Feature details
+### Startup animation
+![Startup animation: a space invader walks in, blinks, waves, jumps and explodes, then a laser uncovers AGH](docs/img/startup_animation.gif)
+
+After power-up the clock plays an animation that takes about 15 seconds. It begins with a line that switches every dot on and off, so a dot that is stuck is easy to spot. The animation is in `startup_animation.cpp`.
+
 ### Time Source
 #### GPS
 If a GPS fix is acquired, the clock uses GPS time as the time source.
@@ -29,7 +34,7 @@ The time sources are used in the following priority:
 2. GPS
 3. Localtime
 #### No time available
-If there is no time 15 seconds after power-up, the clock shows temperature, humidity and CO2 in turns. WiFi and GPS are still tried in the background, and the time appears as soon as it is known. Without the SCD30 sensor `---` is shown instead of the values.
+If there is no time 15 seconds after the startup animation, the clock shows temperature, humidity and CO2 in turns. WiFi and GPS are still tried in the background, and the time appears as soon as it is known. Without the SCD30 sensor `---` is shown instead of the values.
 #### Time zone
 The time zone is defined in `config.hpp`. The clock ignores the NTP time zone.
 

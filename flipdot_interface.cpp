@@ -129,7 +129,7 @@ void flipdot_set_pixel_xy(uint8_t x, uint8_t y, bool state) {
   flipdot_set_pixel(x_addr, y_addr, corrected_state);
 }
 
-void flipdot_write_screen(screen_cursor_t *cur) {
+void flipdot_write_screen(screen_cursor_t *cur, bool log) {
 
   for (int y = 0; y < SCREEN_H; y += 1) {
     for (int x = 0; x < SCREEN_W; x += 1) {
@@ -146,13 +146,13 @@ void flipdot_write_screen(screen_cursor_t *cur) {
       bool difference = last_state ^ target_state;
       if (difference) {
         flipdot_set_pixel_xy(x, y, target_state);
-        slog(target_state ? ">" : "<");
+        if (log) slog(target_state ? ">" : "<");
       } else {
-        slog(" ");
+        if (log) slog(" ");
       }
 
       last_screen.scr[screen_coords] = target_state ? 1 : 0;
     }
-    slog("\n");
+    if (log) slog("\n");
   }
 }

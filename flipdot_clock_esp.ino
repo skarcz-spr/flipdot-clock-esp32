@@ -19,6 +19,7 @@
 #include "scd30_interface.hpp"
 #include "oled_display.hpp"
 #include "flipdot_interface.hpp"
+#include "startup_animation.hpp"
 #include "config.hpp"
 #include "wifi_manager.hpp"
 #include "ap_portal.hpp"
@@ -142,14 +143,10 @@ void setup() {
 
   // Init i2c bus for oled and scd30
   init_wire();
-  // test screen
-  Serial.println("[Screen test] begin");
-  for (int i = 0; i < 3; i += 1) {
-    if (check_error(put_string_animation(&screen_cursor, "||||||||||||||||||||||||||||", 30), "setup_1")) for(;;);
-    delay(100);
-    if (check_error(put_string_animation(&screen_cursor, "||||||||||||||||||||||||||||", 30, true), "setup_2")) for(;;);
-  }
-  Serial.println("[Screen test] end");
+  // startup animation, also tests the screen
+  Serial.println("[Startup animation] begin");
+  play_startup_animation();
+  Serial.println("[Startup animation] end");
 }
 
 // Holding the CO2 button opens the network for WiFi setup from a phone
@@ -405,16 +402,18 @@ void loop() {
   static bool booting = true;
   static const unsigned long boot_start_ms = millis();
   while (booting) {
+    resolve_time_data();
+    booting = !got_time_at_all && millis() - boot_start_ms < BOOT_TIME_WAIT_MS;
+    if (!booting) break;
+
+    // the startup animation has left AGH on the display, so hide it first
     int ret;
-    ret = put_string_animation(&screen_cursor, " AGH", 200);
+    ret = put_string_animation(&screen_cursor, " AGH", 200, true);
     check_error(ret, "agh_anim_1");
     resolve_time_data();
 
-    ret = put_string_animation(&screen_cursor, " AGH", 200, true);
+    ret = put_string_animation(&screen_cursor, " AGH", 200);
     check_error(ret, "agh_anim_2");
-    resolve_time_data();
-
-    booting = !got_time_at_all && millis() - boot_start_ms < BOOT_TIME_WAIT_MS;
   }
 
   SetupMessage shown_message = setup_message;
