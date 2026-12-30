@@ -22,6 +22,11 @@
 #define DATA_AP_PASSWORD "clock1234"
 // It closes when the page was not used for this long
 #define DATA_AP_IDLE_MS 300000
+// How long it stays open after "Disconnect", so that the answer gets to the phone
+#define DATA_AP_CLOSE_DELAY_MS 1000
+// The page shows separate statistics for this part of the day (full hours)
+#define DATA_DAY_START 8
+#define DATA_DAY_END 20
 // How long the network stays open
 #define AP_DURATION_MS 300000
 // How long it stays open after a successful setup

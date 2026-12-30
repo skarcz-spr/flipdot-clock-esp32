@@ -197,13 +197,26 @@ void data_log_update() {
 
 size_t data_log_count() { return n_saved + n_pending; }
 
-void data_log_for_each(LogCallback callback, void *context) {
+// True if the whole sector is older: the next one begins before that minute
+static bool sector_is_older(uint32_t index, uint32_t since) {
+  if (since <= MINUTE_2025 || index == sector) return false;
+  uint32_t next = (index + 1) % n_sectors;
+  Header header;
+  Record record;
+  if (!read_header(next, header)) return false;
+  if (esp_partition_read(partition, next * SECTOR_SZ + sizeof(Header), &record, sizeof(record)) != ESP_OK) return false;
+  uint32_t minute = record.when & 0xFFFFFF;
+  if (minute == 0xFFFFFF || record.when >> 24 != checksum(minute, record.values)) return false;
+  return minute + MINUTE_2025 <= since;
+}
+
+void data_log_for_each(LogCallback callback, void *context, uint32_t since) {
   if (partition != nullptr && sector_number != 0) {
     static Record records[64];
     for (uint32_t i = 1; i <= n_sectors; i += 1) {
       uint32_t index = (sector + i) % n_sectors; // the current one is the last
       Header header;
-      if (!read_header(index, header)) continue;
+      if (!read_header(index, header) || sector_is_older(index, since)) continue;
 
       for (uint32_t first = 0; first < SLOTS; first += 64) {
         if (esp_partition_read(partition, index * SECTOR_SZ + first * sizeof(Record), records, sizeof(records)) != ESP_OK) break;

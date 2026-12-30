@@ -285,7 +285,8 @@ static bool refuse_setup() {
 static bool refuse_data() {
   if (refuse_outsider()) return true;
   if (data_mode) {
-    started_ms = millis();
+    // an open page asks for new values by itself, that is not use
+    if (server.arg("auto").isEmpty()) started_ms = millis();
     return false;
   }
   go_to_root();
@@ -302,6 +303,14 @@ static void on_csv() {
     if (download_callback) download_callback(percent);
   });
   started_ms = millis();
+}
+
+// The button on the page. A download is always finished first, because
+// requests are handled one after another.
+static void on_disconnect() {
+  if (refuse_data()) return;
+  server.send(200, "text/plain", "OK");
+  duration_ms = DATA_AP_CLOSE_DELAY_MS;
 }
 
 static void on_root() {
@@ -449,6 +458,7 @@ static void open_network(bool for_data) {
     server.on("/co2", HTTP_POST, on_co2);
     server.on("/data", on_data);
     server.on("/clock.csv", on_csv);
+    server.on("/disconnect", HTTP_POST, on_disconnect);
     server.onNotFound(on_other);
   }
   server.begin();

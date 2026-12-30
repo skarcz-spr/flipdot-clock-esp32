@@ -24,6 +24,7 @@ void data_log_update();
 size_t data_log_count();
 
 // Calls the function for every reading, from the oldest one, until it returns false.
-// Readings without a known time are skipped.
+// Readings without a known time are skipped. With "since" (a minute) most of the
+// older readings are left out, which is much faster than reading all of them.
 typedef bool (*LogCallback)(const LogEntry &entry, void *context);
-void data_log_for_each(LogCallback callback, void *context);
+void data_log_for_each(LogCallback callback, void *context, uint32_t since = 0);
