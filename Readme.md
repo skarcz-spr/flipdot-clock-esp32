@@ -74,6 +74,8 @@ After the X and Y data is loaded into the shift registers and latched, pulling t
 ### SCD30 CO2 Sensor
 The project uses the Sensirion SCD30 CO2 sensor to take CO2, Temperature and Humidity readings. It communicates over I2C and uses the Sensirion library.
 
+When CO2 is selected with the button, the display shows the label, the value and the time in turns, 5 seconds each. The time is skipped if it is not known.
+
 ### Photodiode
 The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.
 

@@ -180,6 +180,19 @@ void print_help() {
   slogln("    Then type in: wifi SSID, enter, wifi Password, enter");
 }
 
+void write_time_text() {
+  if (timeinfo.tm_hour / 10 == 0) {
+    screen_chars[0] = '_';
+  } else {
+    screen_chars[0] = '0' + (timeinfo.tm_hour / 10);
+  }
+  screen_chars[1] = '0' + (timeinfo.tm_hour % 10);
+  screen_chars[2] = ':';
+  screen_chars[3] = '0' + (timeinfo.tm_min / 10);
+  screen_chars[4] = '0' + (timeinfo.tm_min % 10);
+  screen_chars[5] = 0;
+}
+
 void update_screen() {
   if (!wifi_is_configured()) { slogln("WiFi not configured. Type `config`."); }
 
@@ -202,16 +215,7 @@ void update_screen() {
   } else {
     switch (get_content_to_show()) {
     case TIME: {
-      if (timeinfo.tm_hour / 10 == 0) {
-        screen_chars[0] = '_';
-      } else {
-        screen_chars[0] = '0' + (timeinfo.tm_hour / 10);
-      }
-      screen_chars[1] = '0' + (timeinfo.tm_hour % 10);
-      screen_chars[2] = ':';
-      screen_chars[3] = '0' + (timeinfo.tm_min / 10);
-      screen_chars[4] = '0' + (timeinfo.tm_min % 10);
-      screen_chars[5] = 0;
+      write_time_text();
       break;
     }
     case TEMPERATURE: {
@@ -261,8 +265,13 @@ void update_screen() {
       break;
     }
     case CO2: {
-      // flip between both texts
-      if (timeinfo.tm_sec % 10 < 5 && scd30_data_valid) {
+      // 5 s each: label, value, time. Without a known time: value, label.
+      int phase = (timeinfo.tm_sec % 15) / 5;
+      bool show_value = got_time_at_all ? phase == 1 : timeinfo.tm_sec % 10 < 5;
+
+      if (got_time_at_all && phase == 2) {
+        write_time_text();
+      } else if (show_value && scd30_data_valid) {
         screen_chars[0] = '\'';
         screen_chars[1] = '\'';
         screen_chars[2] = '\'';
