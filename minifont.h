@@ -552,19 +552,20 @@ const font_char_t font_BIG_F = {
   }
 };
 
-const font_char_t font_BIG_K = {
-  .advance = 5,
-  .gap = CHAR_GAP,
+// check mark, with an empty column to separate it from the text
+const font_char_t font_check = {
+  .advance = 8,
+  .gap = 0,
   .data = (const uint8_t[]) {
-    1, 0, 0, 0, 1,
-    1, 0, 0, 1, 0,
-    1, 0, 1, 0, 0,
-    1, 1, 0, 0, 0,
-    1, 0, 0, 0, 0,
-    1, 1, 0, 0, 0,
-    1, 0, 1, 0, 0,
-    1, 0, 0, 1, 0,
-    1, 0, 0, 0, 1,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 1,
+    0, 0, 0, 0, 0, 0, 1, 0,
+    0, 1, 0, 0, 0, 1, 0, 0,
+    0, 0, 1, 0, 1, 0, 0, 0,
+    0, 0, 0, 1, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0, 0, 0,
   }
 };
 
@@ -599,7 +600,7 @@ const font_char_t* get_char_font(char c) {
     case 'W': ret = &font_BIG_W; break;
     case 'I': ret = &font_BIG_I; break;
     case 'F': ret = &font_BIG_F; break;
-    case 'K': ret = &font_BIG_K; break;
+    case 'v': ret = &font_check; break;
     case '|': ret = &font_bar; break;
     case '-': ret = &font_minus; break;
     case '%': ret = &font_percent; break;

@@ -185,7 +185,7 @@ void poll_setup_button() {
   }
 }
 
-// "WIFI" while the user is setting up the WiFi, then "OK" when it works.
+// "WIFI" while the user is setting up the WiFi, with a check mark when it works.
 // A network that opened by itself does not hide the time and the readings
 // until a phone connects to it.
 void poll_setup_message() {
@@ -296,15 +296,18 @@ void update_screen() {
   slogln(gps_got_fix == true);
 
   // Everything is centered except the time, whose digits should not move
-  // around, and the moon, which has its own position
+  // around, the moon, which has its own position, and WIFI, which leaves
+  // room for the check mark
   bool center = true;
 
   int light_level = analogRead(PHOTODIODE);
 
   if (setup_message == MESSAGE_WIFI) {
     strcpy(screen_chars, "WIFI");
+    center = false;
   } else if (setup_message == MESSAGE_OK) {
-    strcpy(screen_chars, "OK");
+    strcpy(screen_chars, "WIFIv"); // v is the check mark
+    center = false;
   } else if (light_level > 2000) { // 2.5V is high level. More than 2000 should be ok.
     slog("Light too low to update screen.");
     strcpy(screen_chars, " (Z");

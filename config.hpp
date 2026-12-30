@@ -28,7 +28,7 @@
 // Hold the CO2 button this long to open it
 #define AP_BUTTON_HOLD_MS 5000
 
-// How long the matrix shows "OK" after a successful setup
+// How long the matrix shows the check mark after a successful setup
 #define SETUP_OK_MS 10000
 
 // NTP server to use for NTP time
