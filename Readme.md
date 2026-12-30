@@ -46,6 +46,8 @@ Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.16
 
 Without WiFi and GPS, the time can be set on the same page with the `Set time from this phone` button. The clock keeps it until the power is turned off. WiFi and GPS time have priority.
 
+![Setup page: choosing a network, wrong password, connected, time set](docs/img/wifi_setup.png)
+
 ### Flipdot Matrix
 Each flipdot pixel is connected to two flipdot controllers. The contorollers pass current through a coil, which puts the pixel into the correct orientation. Because of this, the X and Y controllers have to specify opposite voltage levels, so that current can flow through the coil.
 
