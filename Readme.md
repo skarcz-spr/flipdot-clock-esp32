@@ -51,11 +51,13 @@ The clock can open its own WiFi network with a setup page:
 - hold the CO2 button for 5 seconds, or
 - wait: it opens by itself after power-up if no WiFi is configured, or if the saved one is unavailable for a minute.
 
-Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or 30 seconds after a successful setup. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
+Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or 30 seconds after a successful setup. `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
 
 Without WiFi and GPS, the time can be set on the same page with the `Set time from this phone` button. The clock keeps it until the power is turned off. WiFi and GPS time have priority.
 
-![Setup page: choosing a network, wrong password, connected, time set](docs/img/wifi_setup.png)
+![Setup page: choosing a network, wrong password, connected, time](docs/img/wifi_setup.png)
+
+The page is in `setup_page.cpp`, its requests are handled in `ap_portal.cpp`, and the look shared with the page with the readings is in `web_page.cpp`. Both pages need JavaScript.
 
 ### Flipdot Matrix
 Each flipdot pixel is connected to two flipdot controllers. The contorollers pass current through a coil, which puts the pixel into the correct orientation. Because of this, the X and Y controllers have to specify opposite voltage levels, so that current can flow through the coil.
@@ -101,15 +103,29 @@ The project uses the Sensirion SCD30 CO2 sensor to take CO2, Temperature and Hum
 When CO2 is selected with the button, the display shows the label, the value and the time in turns, 5 seconds each. The time is skipped if it is not known.
 
 #### CO2 alert
-When the clock shows the time and CO2 stays above a threshold for a minute, it shows a blinking warning triangle, the value and the time in turns, 5 seconds each. The alert ends 100 ppm below the threshold. The TIME button hides it until the air gets better and then bad again.
+When the clock shows the time and the air is worse than a threshold, it shows a blinking warning triangle, the value and the time in turns, 5 seconds each. The threshold is compared with the median of the last 10 minutes, so short peaks are ignored, and the alert starts after about 5 minutes of bad air. It ends about 5 minutes after CO2 falls 100 ppm below the threshold. The TIME button hides it until the air gets better and then bad again.
 
-The threshold is chosen on the setup page (see [Setup from a phone](#setup-from-a-phone)) and saved in flash: off, 800, 1000 (default), 1400 or 2000 ppm. This part of the page is visible only if the sensor works.
+The threshold is chosen on the setup page (see [Setup from a phone](#setup-from-a-phone)) and saved in flash: off, 800, 1000, 1400 (default) or 2000 ppm, or any own value from 400 to 10000 ppm. This is the range for which [Sensirion gives the accuracy of the SCD30](https://sensirion.com/products/catalog/SCD30). Below about 600 ppm the alert may never end, because fresh air has about 430 ppm.
 
 ![The CO2 alert part of the setup page](docs/img/co2_alert.png)
 
-The thresholds are rounded from published ventilation guidance, they are not medical limits:
+The thresholds on the list are rounded from published ventilation guidance, they are not medical limits:
 - 1000 and 2000 ppm: [German Environment Agency](https://www.umweltbundesamt.de/sites/default/files/medien/4031/bilder/dateien/0_hygienic_guide_values_20220704_en.pdf) (below 1000 harmless, above 2000 unacceptable).
 - 800, 1000 and 1400 ppm: close to the EN 16798-1 bedroom categories I, II and III (380, 550 and 950 ppm above outdoor air, [table in the REHVA Journal](https://rehva.eu/rehva-journal/chapter/new-health-comfort-promoting-cen-standard)), assuming about 420 ppm outdoors.
+
+### Saved readings
+Every minute the clock saves CO2, temperature and humidity in flash. There is space for about 4 months, then the oldest readings are overwritten. They are written in groups of 10, so a power cut can lose the last 10 minutes. Readings taken before the time is known wait in RAM for up to 2 days.
+
+Hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a small chart in the meantime. Only one phone can connect, and the network closes after 5 minutes without use or with `Disconnect`.
+
+![Page with the readings: CO2 from 24 hours and 7 days, temperature, the question before disconnecting](docs/img/data_page.png)
+
+- The gauge shows CO2 now, and the white mark is the alert threshold.
+- The statistics are separate for 8:00–20:00 (`DATA_DAY_START` and `DATA_DAY_END` in `config.hpp`) and for the whole period: average, number of alerts and time above the threshold. They are calculated from all readings with the current threshold.
+- The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The tiles show current values and switch to charts of temperature and humidity.
+- `Download CSV` gives all readings with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`.
+
+The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.
 
 ### Photodiode
 The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.
@@ -117,7 +133,7 @@ The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates lo
 ### OLED Display
 Basic status information is displayed on the ESP32 dev board's built-in oled display. If no display is present, this feature will be ignored. Pins can be configured through `config.hpp`.
 
-To avoid burn-in, the text is in a slightly different place every time the display turns on, and the display is on only for 3 minutes after power-up, after pressing any button and after connecting to a new WiFi network, and during the WiFi setup.
+To avoid burn-in, the text is in a slightly different place every time the display turns on, and the display is on only for 3 minutes after power-up, after pressing any button and after connecting to a new WiFi network, and as long as one of the two networks for the phone is open.
 
 ## Credits
 - Original firmware: [devBoi76/esp_flipdot_clock](https://github.com/devBoi76/esp_flipdot_clock). This project is based on it and keeps its full commit history.

@@ -153,8 +153,8 @@ Cztery przyciski dają różne napięcia na jednym pinie. Program porównuje sur
 |---|---|---|
 | 0–349 | godzina | 0 |
 | 350–1999 | temperatura | 1800 |
-| 2000–2699 | wilgotność | 2259 |
-| 2700–3199 | CO2 (5 s: ustawianie WiFi) | 2910 |
+| 2000–2699 | wilgotność (5 s: zapisane pomiary) | 2259 |
+| 2700–3199 | CO2 (5 s: ustawienia) | 2910 |
 | od 3200 | nic nie wciśnięte | – |
 
 Bez wciśniętego przycisku napięcie musi być bliskie 3,3 V. Napięcia w nazwach zmiennych (`volt_1_1` itd.) nie zgadzają się już z progami; liczą się wartości liczbowe.
