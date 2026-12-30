@@ -23,9 +23,9 @@ Elementy od lewej:
 | Moduł ESP32 z ekranem OLED | HW-724 | sterowanie, odpowiednik Lolin32 OLED |
 | Przyciski | TIME, TEMP, RH%, CO2 | wybór ekranu, rezystory R1–R4 obok |
 | Czujnik światła | U3, OPT101 | fotodioda ze wzmacniaczem |
-| Układ w obudowie SO-8 | U7 | prawdopodobnie komparator czujnika światła |
+| Układ w obudowie SO-8 | U7 | komparator czujnika światła |
 | Czujnik SCD30 | U6 | CO2, temperatura, wilgotność |
-| Niebieski potencjometr | | prawdopodobnie próg „ciemno / jasno” |
+| Niebieski potencjometr | | próg jasności, poniżej którego matryca przestaje się przełączać |
 | Moduł GPS z anteną | U5 | czas |
 | Złącze `OUTPUT` | J2 | te same sygnały co `INPUT` |
 
@@ -161,7 +161,7 @@ Bez wciśniętego przycisku napięcie musi być bliskie 3,3 V. Napięcia w nazwa
 
 ### Fotodioda
 
-Komparator daje ok. 2,5 V, gdy jest ciemno, i ok. 0 V, gdy jest jasno. Powyżej odczytu 2000 zegar pokazuje księżyc i „zzz” i przestaje obracać kropki.
+Komparator U7 porównuje sygnał z czujnika OPT101 z progiem ustawionym niebieskim potencjometrem. Daje ok. 2,5 V, gdy jest ciemno, i ok. 0 V, gdy jest jasno. Powyżej odczytu 2000 zegar pokazuje księżyc i „zzz” i przestaje obracać kropki.
 
 ### GPS
 
