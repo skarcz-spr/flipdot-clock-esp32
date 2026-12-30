@@ -29,12 +29,14 @@ void oled_set_power(bool on) {
 static int line_x;
 static int line_y;
 
-// Start a new screen. The text moves by up to 7 pixels in both directions
-// every 30 seconds, so that the same pixels are not used all the time.
+// Start a new screen. The text moves every 30 seconds, so that the same
+// pixels are not used all the time: 5 to 10 pixels from the left edge and
+// 3 to 8 from the top. Closer to the corner it is hard to read, and further
+// away the longest lines would not fit.
 static void begin_screen() {
   unsigned long step = millis() / 30000;
-  line_x = step % 8;
-  line_y = (step / 8 + step * 3) % 8;
+  line_x = 5 + step % 6;
+  line_y = 3 + (step / 6 + step * 3) % 6;
   oled.clearDisplay();
 }
 
