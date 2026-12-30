@@ -208,8 +208,16 @@ void poll_setup_message() {
       setup_message = MESSAGE_WIFI;
     } else if (state == TRIAL_OK) {
       setup_message = MESSAGE_OK;
+      // holding the CO2 button has also selected the CO2 screen
+      displayed_content = TIME;
       ok_since_ms = millis();
     }
+  }
+
+  // let the user see the time that was just set
+  if (ap_portal_take_time_set()) {
+    setup_message = MESSAGE_NONE;
+    displayed_content = TIME;
   }
 
   if (setup_message == MESSAGE_OK && millis() - ok_since_ms >= SETUP_OK_MS)

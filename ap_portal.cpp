@@ -4,8 +4,10 @@
 #include <DNSServer.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <sys/time.h>
 
 #include "config.hpp"
+#include "time_data.hpp"
 #include "util.h"
 #include "wifi_manager.hpp"
 
@@ -17,6 +19,7 @@ static bool scanning = false;
 static unsigned long started_ms = 0;
 static unsigned long duration_ms = 0;
 static unsigned long last_info_ms = 0;
+static bool time_set = false;
 
 struct FoundNetwork {
   String ssid;
@@ -32,6 +35,12 @@ bool ap_portal_is_active() { return active; }
 bool ap_portal_is_scanning() { return scanning; }
 bool ap_portal_has_clients() { return active && WiFi.softAPgetStationNum() > 0; }
 
+bool ap_portal_take_time_set() {
+  bool result = time_set;
+  time_set = false;
+  return result;
+}
+
 static void print_info() {
   last_info_ms = millis();
   Serial.println("==============================================");
@@ -39,6 +48,7 @@ static void print_info() {
   Serial.println(" 1. Connect to the network: " AP_SSID);
   Serial.println("    Password:               " AP_PASSWORD);
   Serial.println(" 2. Open in the browser:    http://" AP_IP);
+  Serial.println(" The time can be set there too, without any WiFi.");
   Serial.println("==============================================");
 }
 
@@ -117,7 +127,8 @@ static void send_page(const String &body, int refresh_s = 0) {
     ".t{width:100%;font:inherit;padding:11px;color:inherit;background:#2a2a27;border:1px solid #77786e;border-radius:6px}"
     ".s{display:flex;gap:8px;margin:9px 0 16px;font-size:14px}"
     "button{width:100%;font:inherit;font-weight:600;padding:12px;border:0;border-radius:6px;background:#f2e01e;color:#1b1b19}"
-    ".e{background:#4a1d16;color:#ffdcd4;padding:11px;border-radius:6px}a{color:#f2e01e}</style>";
+    ".e{background:#4a1d16;color:#ffdcd4;padding:11px;border-radius:6px}a{color:#f2e01e}"
+    "h2{font-size:18px;margin:28px 0 8px}.o{background:none;color:#f2e01e;border:1px solid #f2e01e}</style>";
   // "WIFI" on a 28 x 9 flipdot matrix
   page += "<svg viewBox='0 0 280 90' aria-hidden=true><pattern id=d width=10 height=10 patternUnits=userSpaceOnUse>"
     "<circle cx=5 cy=5 r=4.3 fill=#363632 /></pattern><path fill=url(#d) d='M0 0h280v90H0z'/>"
@@ -130,6 +141,30 @@ static void send_page(const String &body, int refresh_s = 0) {
   page += body;
   server.sendHeader("Cache-Control", "no-store");
   server.send(200, "text/html", page);
+}
+
+static String clock_time() {
+  char text[6];
+  struct tm now;
+  time_t seconds = time(nullptr);
+  localtime_r(&seconds, &now);
+  strftime(text, sizeof(text), "%H:%M", &now);
+  return text;
+}
+
+// The browser knows the time even without internet access
+static void add_time_section(String &body) {
+  body += "<h2>Time</h2><p>";
+  if (got_time_at_all) {
+    body += "The clock shows ";
+    body += clock_time();
+    body += time_source == NTP ? ", from the internet.</p>" : time_source == GPS ? ", from GPS.</p>" : ".</p>";
+  } else {
+    body += "The clock does not know the time.</p>";
+  }
+  if (time_source != LOCAL) return;
+  body += "<form method=post action=/time onsubmit='u.value=Date.now()'><input type=hidden name=ms id=u>"
+    "<button class=o>Set time from this phone</button></form>";
 }
 
 static void send_form(const char *error, const String &ssid) {
@@ -175,6 +210,7 @@ static void send_form(const char *error, const String &ssid) {
     "<button>Connect</button></form>"
     "<script>document.querySelector('.l :checked').scrollIntoView({block:'nearest'})</script>"
     "<p><a href=/scan>Scan again</a></p>";
+  add_time_section(body);
   send_page(body);
 }
 
@@ -231,6 +267,32 @@ static void on_connect() {
   }
 }
 
+static void on_time() {
+  if (refuse_outsider()) return;
+  // milliseconds since 1970, UTC; the clock applies its own time zone
+  unsigned long long ms = strtoull(server.arg("ms").c_str(), nullptr, 10);
+  if (ms < 1735689600000ULL || ms >= 4102444800000ULL) { // 2025 to 2099
+    send_page("<h1>Time not set</h1><p>The phone sent a wrong time. Check its date.</p><p><a href=/>Back</a></p>");
+    return;
+  }
+
+  // internet and GPS are more accurate
+  if (time_source == LOCAL) {
+    struct timeval tv;
+    tv.tv_sec = ms / 1000;
+    tv.tv_usec = (ms % 1000) * 1000;
+    settimeofday(&tv, NULL);
+    got_time_at_all = true;
+    time_set = true;
+    Serial.println("[AP] Time set from the phone.");
+  }
+
+  String body = "<h1>Time set</h1><p>The clock shows ";
+  body += clock_time();
+  body += ".</p><p>It will lose the time when the power is off, unless it finds WiFi or GPS.</p><p><a href=/>Back to WiFi</a></p>";
+  send_page(body);
+}
+
 static void go_to_root() {
   server.sendHeader("Location", "http://" AP_IP "/");
   server.send(302, "text/plain", "");
@@ -275,6 +337,7 @@ void ap_portal_start() {
     server.on("/", on_root);
     server.on("/connect", HTTP_POST, on_connect);
     server.on("/scan", on_scan);
+    server.on("/time", HTTP_POST, on_time);
     server.onNotFound(on_other);
   }
   server.begin();
