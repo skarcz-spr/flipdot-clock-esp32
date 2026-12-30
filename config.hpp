@@ -55,3 +55,9 @@
 // OLED display I2C settings
 #define OLED_SDA 5
 #define OLED_SCL 4
+
+// The OLED burns in, so it is on only for this long after power-up, after
+// pressing a button and after connecting to a new WiFi network
+#define OLED_ON_MS 180000
+// Brightness, 0 to 255
+#define OLED_CONTRAST 40

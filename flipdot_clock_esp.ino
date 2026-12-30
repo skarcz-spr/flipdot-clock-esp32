@@ -185,6 +185,24 @@ void poll_setup_button() {
   }
 }
 
+// The OLED is off most of the time, because it burns in
+bool oled_awake = true;
+unsigned long oled_awake_since_ms = 0;
+void wake_oled() {
+  oled_awake = true;
+  oled_awake_since_ms = millis();
+}
+
+// After a successful setup show the new IP address, not the instructions
+bool oled_shows_setup() {
+  return ap_portal_is_active() && wifi_trial_state() != TRIAL_OK;
+}
+
+bool oled_wanted() {
+  if (oled_awake && millis() - oled_awake_since_ms >= OLED_ON_MS) oled_awake = false;
+  return oled_awake || oled_shows_setup();
+}
+
 // "WIFI" while the user is setting up the WiFi, with a check mark when it works.
 // A network that opened by itself does not hide the time and the readings
 // until a phone connects to it.
@@ -199,7 +217,10 @@ void poll_setup_message() {
   bool button_pressed = analogRead(DISPLAY_CONTROL_PIN) < 3200;
 
   // a short press goes back to the normal screens
-  if (button_pressed && !button_was_pressed) setup_message = MESSAGE_NONE;
+  if (button_pressed && !button_was_pressed) {
+    setup_message = MESSAGE_NONE;
+    wake_oled();
+  }
 
   if (has_clients && !had_clients && state != TRIAL_OK) setup_message = MESSAGE_WIFI;
 
@@ -211,6 +232,7 @@ void poll_setup_message() {
       // holding the CO2 button has also selected the CO2 screen
       displayed_content = TIME;
       ok_since_ms = millis();
+      wake_oled();
     }
   }
 
@@ -375,6 +397,7 @@ void update_screen() {
 
 
 unsigned long loop_pause_time_ms = 0;
+bool oled_is_on = true;
 
 void loop() {
 
@@ -397,7 +420,7 @@ void loop() {
   SetupMessage shown_message = setup_message;
   while (millis() < loop_pause_time_ms) {
     poll_background();
-    if (setup_message != shown_message) break;
+    if (setup_message != shown_message || oled_wanted() != oled_is_on) break;
 
     // poll for screen change
     DisplayedContent new_content = get_pressed_button();
@@ -430,12 +453,22 @@ void loop() {
   }
 
   update_screen();
-  if (ap_portal_is_active()) update_oled_setup();
-  else update_oled(got_time_at_all, gps_got_fix, time_source, WiFi.localIP(), scd30_data_valid ? co2 : NAN);
+  bool oled_on = oled_wanted();
+  if (oled_on != oled_is_on) {
+    oled_set_power(oled_on);
+    oled_is_on = oled_on;
+  }
+  if (oled_on && oled_shows_setup()) update_oled_setup();
+  else if (oled_on) update_oled(got_time_at_all, gps_got_fix, time_source, WiFi.localIP(), scd30_data_valid ? co2 : NAN);
   print_help();
 
   // reset GPS fix state to detect lost signal.
-  gps_got_fix = false;
+  // GPS reports every second, so leave it time when the loop runs early.
+  static unsigned long last_fix_reset_ms = 0;
+  if (millis() - last_fix_reset_ms >= 3000) {
+    gps_got_fix = false;
+    last_fix_reset_ms = millis();
+  }
   loop_pause_time_ms = millis() + min( (5 - timeinfo.tm_sec % 5) * 1000, (int)5*1000);
 }
 

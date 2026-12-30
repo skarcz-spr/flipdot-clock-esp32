@@ -95,7 +95,9 @@ When CO2 is selected with the button, the display shows the label, the value and
 The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.
 
 ### OLED Display
-Basic status information is displayed on the ESP32 dev board's built-in oled display. If no display is present, this feature will be ignored. Pins can be configured through `config.hpp`
+Basic status information is displayed on the ESP32 dev board's built-in oled display. If no display is present, this feature will be ignored. Pins can be configured through `config.hpp`.
+
+To avoid burn-in, the display is dimmed, the text moves slightly, and the display is on only for 3 minutes after power-up, after pressing any button and after connecting to a new WiFi network, and during the WiFi setup.
 
 ## Credits
 - Original firmware: [devBoi76/esp_flipdot_clock](https://github.com/devBoi76/esp_flipdot_clock). This project is based on it and keeps its full commit history.
