@@ -9,9 +9,6 @@ bool try_init_oled(TwoWire &wire) {
   oled = Adafruit_SSD1306(OLED_W, OLED_H, &wire, OLED_RESET);
   if (!oled.begin(SSD1306_SWITCHCAPVCC, 0x3C, false, false)) return false;
   
-  oled.ssd1306_command(SSD1306_SETCONTRAST);
-  oled.ssd1306_command(OLED_CONTRAST);
-
   oled.display();
   oled.clearDisplay();
 
