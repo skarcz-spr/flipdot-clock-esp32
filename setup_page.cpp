@@ -6,7 +6,7 @@ static const char STYLES[] = R"html(.k{margin-bottom:16px}section{flex:1;display
 form{flex:1;display:flex;flex-direction:column;margin:0}.i{background:#242421;border-radius:18px;padding:2px 14px;overflow-y:auto;flex:none}.i p{margin:13px 0}.i label{display:flex;align-items:center;gap:11px;min-height:46px;border-top:1px solid #3d3d38;overflow-wrap:anywhere}.i label:first-child{border:0}.i i{margin-left:auto;font-style:normal;font-size:13px;color:#b4b5aa;text-align:right;flex:none}
 input[type=radio],input[type=checkbox]{accent-color:#f2e01e;width:18px;height:18px;margin:0;flex:none}.f{display:block;font-size:13px;color:#b4b5aa;margin:12px 0 5px}
 /* the list of networks gets the place that is left */body{height:100vh;height:100svh}#s0,#fw{min-height:0}#s0>*,#fw>*{flex:none}#s0 #fw{flex:1}#fw #nl{flex:0 1 auto;min-height:94px}#fw .y{flex:1 0 12px}
-.hm{background:#242421;border-radius:18px;padding:7px 14px 9px;margin-bottom:12px}section .hm p{margin:0;font-size:13px}.hm .v{margin:0}.hm h2{font-size:15px}.hm b{color:#f1f1ea}.o .ad{color:#f2e01e;font-size:22px}
+.hm{background:#242421;border-radius:18px;padding:7px 14px 9px;margin-bottom:12px}section .hm p{margin:0;font-size:13px}.hm .v{margin:0}.hm h2{font-size:15px}.hm b{color:#f1f1ea}#zb{padding:7px 13px;margin:3px 0;border-radius:99px;font-size:14px;white-space:nowrap;box-shadow:inset 0 0 0 1.5px #f2e01e}#zb:disabled{box-shadow:none;color:#b4b5aa;padding:7px 0;cursor:default}.o .ad{color:#f2e01e;font-size:22px}
 .x{width:100%;font:inherit;color:inherit;background:#242421;border:1.5px solid #8b8c81;border-radius:14px;padding:11px 13px}.x:focus{outline:2px solid #f1f1ea;outline-offset:1px}.x.er{border-color:#ff8a73}
 #pv{width:112px;padding:6px 10px;border-radius:10px;text-align:right;font-variant-numeric:tabular-nums;margin-right:4px;background:#1b1b19}section .nt{font-size:13px;margin:9px 0 0}section .nt.er{color:#ffb4a4}
 section .e{background:#4a1d16;color:#ffdcd4;padding:10px 13px;border-radius:14px;margin:4px 0 10px;overflow-wrap:anywhere}.w{display:flex;align-items:center;gap:9px;font-size:14px;margin-top:11px}.u{color:#f2e01e;font-size:14px;margin-top:9px;align-self:flex-start;text-decoration:underline;padding:6px 0}
@@ -19,7 +19,7 @@ static const char BODY[] = R"html(<main id=m><div class=k id=k><button data-i=0>
 <section id=s0><div class=hm id=hm hidden><div class=v><h2>Readings in home WiFi</h2><label><span id=ho></span><input type=checkbox role=switch class=sw id=hw aria-label="Readings in home WiFi"></label></div><p id=ht></p></div><h2>Choose your WiFi</h2><p class=e id=er role=alert hidden></p><form id=fw autocomplete=off><div class=i id=nl><p>Scanning for networks...</p></div><div id=on hidden><label class=f for=nm>Network name</label><input class=x id=nm maxlength=32 autocapitalize=none></div>
 <label class=f for=pw>Password</label><input class=x id=pw type=password maxlength=64 autocapitalize=none><label class=w><input type=checkbox id=sh>Show password</label><button type=button class=u id=sc>Scan again</button><div class=y></div><button class=d id=co disabled>Connect</button></form></section>
 <section id=s1 hidden><div class=v><h2>CO2 alert</h2><label><span id=so></span><input type=checkbox role=switch class=sw id=sw aria-label="CO2 alert"></label></div><p id=cn></p><form id=fc autocomplete=off><fieldset id=fs><div class=i id=cl></div><p class=nt id=nt role=status></p><div class=y></div><button class=d id=sa>Save</button></fieldset></form></section>
-<section id=s2 hidden><h2>Time</h2><p id=tk></p><div class=g id=tb></div><p id=tx></p><p class="nt er" id=te role=alert></p><div class=y></div><button class=d id=st>Set time from this phone</button></section></main><button class=d id=gt hidden>Got it</button>
+<section id=s2 hidden><h2>Time</h2><p id=tk></p><div class=g id=tb></div><p id=tx></p><div class=hm><div class=v><h2>Time zone</h2><button id=zb></button></div><p id=zt></p></div><p class="nt er" id=te role=alert></p><div class=y></div><button class=d id=st>Set time from this phone</button></section></main><button class=d id=gt hidden>Got it</button>
 )html";
 
 static const char SCRIPT[] = R"html(const TR={RUN:1,OK:2,FAIL:3,NONE:4},PRE=[[800,"early reminder"],[1000,"stricter"],[1400,"recommended"],[2000,"bad air only"]],AP="Clock-Setup",
@@ -39,7 +39,7 @@ $("c1").hidden=d.co2<0;if(d.co2<0&&cur==1)cur=0;go(cur);
 $("cn").textContent="Above this value the clock shows CO2 and not only the time. CO2 is now "+d.co2+" ppm.";if(lim!==d.limit){lim=d.limit;levels()}if(!busy){power();home()}
 $("tk").textContent=d.time?"The clock shows":"The clock does not know the time.";$("tb").innerHTML=dots(d.time||"--:--",Y1);$("st").hidden=!!d.source;
 $("tx").textContent=d.source?"It comes from "+(d.source=="gps"?"GPS.":"the internet."):"With WiFi or GPS the clock sets the time by itself. Without them you can copy it from this phone, but it is lost when the power is off.";
-trouble(t==TR.FAIL?d.ssid+": could not connect, check the password. Settings were not changed.":t==TR.NONE?d.ssid+": network not found. Settings were not changed.":"");nets()}
+zone();trouble(t==TR.FAIL?d.ssid+": could not connect, check the password. Settings were not changed.":t==TR.NONE?d.ssid+": network not found. Settings were not changed.":"");nets()}
 // drawn again only when something has changed, not to disturb typing
 function nets(){$("co").disabled=$("sc").disabled=!!d.scanning;const k=JSON.stringify([d.scanning,d.nets,d.trial,d.ssid]);if(k==key)return;key=k;
 if(d.scanning){$("nl").innerHTML="<p>Scanning for networks...</p>";return}
@@ -48,6 +48,16 @@ $("nl").innerHTML=(d.nets.length?"":"<p>No networks found.</p>")+d.nets.concat([
 $("nm").value=has?"":old;$("on").hidden=!!sel;chosen()}
 // the list may be too short for all networks
 function chosen(){const c=document.querySelector("[name=n]:checked").parentNode,l=$("nl"),y=c.offsetTop-l.offsetTop;if(y<l.scrollTop||y+c.offsetHeight>l.scrollTop+l.clientHeight)l.scrollTop=y-46}
+// Makes a POSIX rule from the offsets (minutes from UTC) in the next 6 years. Zones with
+// irregular changes, for example with Ramadan, get only the present offset.
+function rule(off,now){const m=6e4,D=864e5,end=now+6*365.25*D,ch=[[],[]],pt=(x,s="")=>{const a=Math.abs(x);return(x<0?"-":"")+s+Math.floor(a/60)+(a%60?":"+p2(a%60):"")},p2=x=>String(x).padStart(2,0),o0=off(now);let lo=o0,hi=o0;
+for(let t=now;t<end;t+=7*D){let a=t,b=Math.min(end,t+7*D),x=off(a),y=off(b);if(x==y)continue;while(b-a>m){const c=a+Math.floor((b-a)/m/2)*m;off(c)==x?a=c:b=c}lo=Math.min(lo,y);hi=Math.max(hi,y);ch[+(y<x)].push(b+x*m)}
+const fixed="STD"+pt(-o0),day=c=>{for(const s of[0,-1,1]){const q=c.map(t=>{const u=new Date(t+s*D),n=u.getUTCDate();return{mo:u.getUTCMonth()+1,wd:u.getUTCDay(),h:u.getUTCHours()*60+u.getUTCMinutes()-s*1440,w:Math.ceil(n/7),l:new Date(+u+7*D).getUTCMonth()!=u.getUTCMonth()}}),f=q[0],all=g=>q.every(g);
+if(f.h<0||!all(e=>e.mo==f.mo&&e.wd==f.wd&&e.h==f.h))continue;const w=all(e=>e.w==f.w)?f.w:all(e=>e.l)?5:0;if(w)return`,M${f.mo}.${w}.${f.wd}/${pt(f.h)}`}};
+if(ch[0].length!=6||ch[1].length!=6)return fixed;const a=day(ch[0]),b=day(ch[1]);return a&&b?`STD${pt(-lo)}DST${pt(-hi)}${a}${b}`:fixed}
+const here=t=>-new Date(t).getTimezoneOffset(),ZN=(()=>{try{return Intl.DateTimeFormat().resolvedOptions().timeZone||""}catch(e){return""}})()||"Phone",NOW=Math.floor(Date.now()/6e4)*6e4,ZR=rule(here,NOW);
+function zone(){const same=d.rule==ZR,b=$("zb"),o=here(NOW),a=Math.abs(o),city=n=>esc(n.replace(/_/g," "));b.disabled=same;b.textContent=same?"Same as this phone":"Use this phone's";
+$("zt").innerHTML=`Clock: <b>${city(d.zone)}</b>`+(same?"":`<br>Phone: <b>${city(ZN)}</b> (UTC${o<0?"\u2212":"+"}${Math.floor(a/60)}${a%60?":"+String(a%60).padStart(2,0):""})`)}
 function power(){$("sw").checked=!!d.on;$("so").textContent=d.on?"On":"Off";$("fs").disabled=!d.on;$("t1").textContent=d.on?d.limit+" ppm":"Off"}
 function athome(){return d.home&&d.co2>=0}
 function address(t,more){$("o").querySelectorAll("p")[1].innerHTML=t+`<br><b class=ad>http://${d.name}</b>`+(more||"")}
@@ -69,6 +79,7 @@ $("hw").onchange=async e=>{const v=+e.target.checked;busy=1;trouble("");if(await
 $("gt").onclick=()=>{stop();$("gt").remove();post("/disconnect",{}).catch(()=>{});view("All done",["Your phone goes back to its usual WiFi.",""],1);address("Then open in Safari or Chrome:")};
 $("fc").onsubmit=async e=>{e.preventDefault();const v=level();if(v<0)return;$("sa").disabled=true;if(await send("/co2",{ppm:v},t=>note(t,1))){lim=v;d.limit=v;power();note("Saved. To hide a warning, press the TIME button on the clock.")}$("sa").disabled=false};
 $("st").onclick=async()=>{$("te").textContent="";if(await send("/time",{ms:Date.now()},t=>$("te").textContent=t)){const b=$("st"),o="Set time from this phone";b.textContent="Time set";clearTimeout(ft);ft=setTimeout(()=>b.textContent=o,2000);get()}};
+$("zb").onclick=async()=>{$("te").textContent="";const t=NOW+182*864e5;if(await send("/zone",{rule:ZR,name:ZN,t1:NOW/1e3,o1:here(NOW),t2:t/1e3,o2:here(t)},t=>$("te").textContent=t))get()};
 const AGAIN="To change the settings again, hold the CO2 button for 5 seconds.",wake=()=>{if(!document.hidden&&(!d||d.trial!=TR.OK))get()},stop=()=>{ended=1;clearTimeout(timer)},noAnswer=()=>{$("m").hidden=0;$("o").hidden=1;go(0);trouble(LOST)};
 document.addEventListener("visibilitychange",wake);go(0);get();
 )html";

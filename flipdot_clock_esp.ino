@@ -14,6 +14,7 @@
 #include "util.h"
 
 #include "time_data.hpp"
+#include "time_zone.hpp"
 #include "clock_display.hpp"
 #include "gps_interface.hpp"
 #include "scd30_interface.hpp"
@@ -28,7 +29,6 @@
 
 const char *ntpServer = NTP_SERVER;
 
-const char *timezone_code_CET = TIMEZONE;
 
 // uart config
 const int RXD1 = 22;
@@ -145,8 +145,7 @@ void setup() {
   Serial.println("[Serial] init success.");
 
   // init time
-  setenv("TZ", timezone_code_CET, 1);
-  tzset();
+  time_zone_init();
 
   sntp_setoperatingmode(SNTP_OPMODE_POLL);
   sntp_setservername(0, ntpServer);

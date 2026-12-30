@@ -1,5 +1,10 @@
-// Clock timezone
-#define TIMEZONE "CET-1CEST,M3.5.0,M10.5.0/3"
+// Time zone used until another one is taken from a phone on the setup page.
+// POSIX TZ format; the page makes rules in the same form and compares them.
+#define TIMEZONE "STD-1DST-2,M3.5.0/2,M10.5.0/3"
+#define TIMEZONE_NAME "Europe/Warsaw"
+// Names under which they are kept in flash
+#define TIMEZONE_PREF "tz_rule"
+#define TIMEZONE_NAME_PREF "tz_name"
 
 // Names under which the wifi settings are kept in flash
 #define SSID_PREF "ssid"

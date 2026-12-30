@@ -13,6 +13,7 @@
 #include "data_page.hpp"
 #include "setup_page.hpp"
 #include "time_data.hpp"
+#include "time_zone.hpp"
 #include "util.h"
 #include "wifi_manager.hpp"
 
@@ -246,6 +247,10 @@ static void on_settings() {
   if (WiFi.isConnected()) body += WiFi.localIP().toString();
   body += "\",\"wifi\":";
   add_json_text(body, wifi_saved_ssid());
+  body += ",\"zone\":";
+  add_json_text(body, time_zone_name());
+  body += ",\"rule\":";
+  add_json_text(body, time_zone_rule());
   body += ",\"ssid\":";
   add_json_text(body, wifi_trial_ssid());
   body += ",\"nets\":[";
@@ -363,6 +368,30 @@ static void on_home() {
   send_ok();
 }
 
+// The page makes the rule from what the phone knows about its time zone. It also
+// sends two moments with their offsets, to check that the clock understands the rule.
+static void on_zone() {
+  if (refuse_setup()) return;
+  String rule = server.arg("rule");
+  String name = server.arg("name");
+  bool good = !name.isEmpty() && name.length() <= 40;
+  for (size_t i = 0; i < name.length(); i += 1) good &= isalnum((unsigned char)name[i]) || strchr("/_+-", name[i]) != nullptr;
+  good = good && time_zone_try(rule);
+  const char *moments[2][2] = {{"t1", "o1"}, {"t2", "o2"}};
+  for (auto &moment : moments) {
+    long long seconds = strtoll(server.arg(moment[0]).c_str(), nullptr, 10);
+    good = good && !server.arg(moment[1]).isEmpty() && time_zone_offset(seconds) == server.arg(moment[1]).toInt();
+  }
+  if (!good) {
+    time_zone_set(time_zone_rule(), time_zone_name()); // back to the previous one
+    send_error("The clock did not accept this time zone.");
+    return;
+  }
+  time_zone_set(rule, name);
+  back_to_time = true;
+  send_ok();
+}
+
 static void on_scan() {
   if (refuse_setup()) return;
   if (!scanning && wifi_trial_state() != TRIAL_RUNNING) start_scan();
@@ -423,6 +452,7 @@ static void run_server(bool on) {
     server.on("/settings", on_settings);
     server.on("/seen", HTTP_POST, on_seen);
     server.on("/home", HTTP_POST, on_home);
+    server.on("/zone", HTTP_POST, on_zone);
     server.on("/scan", HTTP_POST, on_scan);
     server.on("/time", HTTP_POST, on_time);
     server.on("/co2", HTTP_POST, on_co2);
