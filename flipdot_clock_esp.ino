@@ -230,11 +230,11 @@ void write_time_text() {
 }
 
 // Sensor value, or "---" if there is no sensor
-void write_reading(const char *padding, float value, const char *unit) {
+void write_reading(float value, const char *unit) {
   if (scd30_data_valid)
-    snprintf(screen_chars, sizeof(screen_chars), "%s%d%s", padding, (int)value, unit);
+    snprintf(screen_chars, sizeof(screen_chars), "%d%s", (int)value, unit);
   else
-    snprintf(screen_chars, sizeof(screen_chars), "%s---", padding);
+    strcpy(screen_chars, "---");
 }
 
 void update_screen() {
@@ -248,46 +248,34 @@ void update_screen() {
   slog("Got GPS fix?: ");
   slogln(gps_got_fix == true);
 
+  // The time fills the whole width and its digits should not move around
+  bool is_time = false;
+
   int light_level = analogRead(PHOTODIODE);
 
   if (light_level > 2000) { // 2.5V is high level. More than 2000 should be ok.
     slog("Light too low to update screen.");
-    screen_chars[0] = ' ';
-    screen_chars[1] = '(';
-    screen_chars[2] = 'Z';
-    screen_chars[3] = 0;
+    strcpy(screen_chars, "(Z");
   } else {
     switch (get_content_to_show()) {
     case TIME: {
       write_time_text();
+      is_time = true;
       break;
     }
     case TEMPERATURE: {
       if (timeinfo.tm_sec % 10 < 5) {
-        write_reading("'''''", temperature, "C");
+        write_reading(temperature, "C");
       } else {
-        screen_chars[0] = 'T';
-        screen_chars[1] = 'e';
-        screen_chars[2] = 'm';
-        screen_chars[3] = 'p';
-        screen_chars[4] = '.';
-        screen_chars[5] = 0;
+        strcpy(screen_chars, "Temp.");
       }
       break;
     }
     case HUMIDITY: {
       if (timeinfo.tm_sec % 10 < 5) {
-        write_reading("'''''", humidity, "%");
+        write_reading(humidity, "%");
       } else {
-        screen_chars[0] = '\'';
-        screen_chars[1] = '\'';
-        screen_chars[2] = '\'';
-        screen_chars[3] = '\'';
-        screen_chars[4] = '\'';
-        screen_chars[5] = 'R';
-        screen_chars[6] = 'H';
-        screen_chars[7] = '%';
-        screen_chars[8] = 0;
+        strcpy(screen_chars, "RH%");
       }
       break;
     }
@@ -298,19 +286,12 @@ void update_screen() {
 
       if (got_time_at_all && phase == 2) {
         write_time_text();
+        is_time = true;
       } else if (show_value) {
-        write_reading("'''", co2, "");
+        // five digits do not fit and would be cut to a wrong value
+        write_reading(co2 > 9999 ? 9999 : co2, "");
       } else {
-        screen_chars[0] = '\'';
-        screen_chars[1] = '\'';
-        screen_chars[2] = '\'';
-        screen_chars[3] = '\'';
-        screen_chars[4] = '\'';
-        screen_chars[5] = 'C';
-        screen_chars[6] = 'O';
-        screen_chars[7] = '2';
-        screen_chars[8] = ':';
-        screen_chars[9] = 0;
+        strcpy(screen_chars, "CO2:");
       }
       break;
     }
@@ -321,6 +302,7 @@ void update_screen() {
 
   int ret = put_string(&screen_cursor, screen_chars);
   check_error(ret, "update_screen()");
+  if (!is_time) center_screen(&screen_cursor);
 
   set_mask(&screen_cursor, 1);
   print_screen(&screen_cursor);

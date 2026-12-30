@@ -25,6 +25,28 @@ void clear_screen(screen_cursor_t *cur) {
   cur->x = 0;
 }
 
+void center_screen(screen_cursor_t *cur) {
+  int first = SCREEN_W;
+  int last = -1;
+  for (int i = 0; i < SCREEN_SZ; i += 1) {
+    if (cur->scr[i] == 0) continue;
+    int x = i % SCREEN_W;
+    if (x < first) first = x;
+    if (x > last) last = x;
+  }
+  if (last < 0) return;
+
+  int width = last - first + 1;
+  int start = (SCREEN_W - width) / 2;
+  for (int y = 0; y < SCREEN_H; y += 1) {
+    uint8_t *row = cur->scr + y * SCREEN_W;
+    uint8_t text[SCREEN_W];
+    memcpy(text, row + first, width);
+    memset(row, 0, SCREEN_W);
+    memcpy(row + start, text, width);
+  }
+}
+
 void set_mask(screen_cursor_t *cur, uint8_t val) {
   memset(cur->scr_mask, val, SCREEN_SZ);
 }

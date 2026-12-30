@@ -42,6 +42,9 @@ int put_string_animation(screen_cursor_t *cur, const char *str, uint32_t delay_m
 
 void clear_screen(screen_cursor_t *cur);
 
+// Move the text to the middle, measured by the lit dots
+void center_screen(screen_cursor_t *cur);
+
 void set_mask(screen_cursor_t *cur, uint8_t val);
 
 bool check_error(int screen_error, const char *tag);
