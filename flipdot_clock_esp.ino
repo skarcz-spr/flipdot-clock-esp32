@@ -50,6 +50,14 @@ enum DisplayedContent {
 };
 DisplayedContent displayed_content = TIME;
 
+// Messages about the WiFi setup, shown instead of everything else
+enum SetupMessage {
+  MESSAGE_NONE,
+  MESSAGE_WIFI,
+  MESSAGE_OK,
+};
+SetupMessage setup_message = MESSAGE_NONE;
+
 DisplayedContent get_pressed_button() {
   const int volt_0 = 0;      // 0
   const int volt_0_55 = 350; // 1800
@@ -173,13 +181,52 @@ void poll_setup_button() {
   } else if (armed && now - held_since_ms >= AP_BUTTON_HOLD_MS) {
     armed = false; // once per press
     ap_portal_start();
+    if (ap_portal_is_active()) setup_message = MESSAGE_WIFI;
   }
+}
+
+// "WIFI" while the user is setting up the WiFi, then "OK" when it works.
+// A network that opened by itself does not hide the time and the readings
+// until a phone connects to it.
+void poll_setup_message() {
+  static bool had_clients = false;
+  static bool button_was_pressed = false;
+  static WifiTrialState last_state = TRIAL_NONE;
+  static unsigned long ok_since_ms = 0;
+
+  WifiTrialState state = wifi_trial_state();
+  bool has_clients = ap_portal_has_clients();
+  bool button_pressed = analogRead(DISPLAY_CONTROL_PIN) < 3200;
+
+  // a short press goes back to the normal screens
+  if (button_pressed && !button_was_pressed) setup_message = MESSAGE_NONE;
+
+  if (has_clients && !had_clients && state != TRIAL_OK) setup_message = MESSAGE_WIFI;
+
+  if (state != last_state) {
+    if (state == TRIAL_RUNNING) {
+      setup_message = MESSAGE_WIFI;
+    } else if (state == TRIAL_OK) {
+      setup_message = MESSAGE_OK;
+      ok_since_ms = millis();
+    }
+  }
+
+  if (setup_message == MESSAGE_OK && millis() - ok_since_ms >= SETUP_OK_MS)
+    setup_message = MESSAGE_NONE;
+  if (setup_message == MESSAGE_WIFI && !ap_portal_is_active() && state != TRIAL_RUNNING)
+    setup_message = MESSAGE_NONE;
+
+  had_clients = has_clients;
+  button_was_pressed = button_pressed;
+  last_state = state;
 }
 
 // Quick, non-blocking work that has to be done often
 void poll_background() {
   wifi_manager_poll_serial();
   if (wifi_manager_update()) sntp_restart();
+  poll_setup_message();
   poll_setup_button();
   ap_portal_update();
 }
@@ -254,7 +301,11 @@ void update_screen() {
 
   int light_level = analogRead(PHOTODIODE);
 
-  if (light_level > 2000) { // 2.5V is high level. More than 2000 should be ok.
+  if (setup_message == MESSAGE_WIFI) {
+    strcpy(screen_chars, "WIFI");
+  } else if (setup_message == MESSAGE_OK) {
+    strcpy(screen_chars, "OK");
+  } else if (light_level > 2000) { // 2.5V is high level. More than 2000 should be ok.
     slog("Light too low to update screen.");
     strcpy(screen_chars, " (Z");
     center = false;
@@ -332,8 +383,10 @@ void loop() {
     booting = !got_time_at_all && millis() - boot_start_ms < BOOT_TIME_WAIT_MS;
   }
 
+  SetupMessage shown_message = setup_message;
   while (millis() < loop_pause_time_ms) {
     poll_background();
+    if (setup_message != shown_message) break;
 
     // poll for screen change
     DisplayedContent new_content = get_pressed_button();
