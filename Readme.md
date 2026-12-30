@@ -24,12 +24,14 @@ The time sources are used in the following priority:
 1. NTP
 2. GPS
 3. Localtime
+#### No time available
+If there is no time 15 seconds after power-up, the clock shows temperature, humidity and CO2 in turns. WiFi and GPS are still tried in the background, and the time appears as soon as it is known.
 #### Time zone
 The time zone is defined in `config.hpp`. The clock ignores the NTP time zone.
 
 ### WiFi configuration
-The default WiFi password and SSID can be configured in `config.hpp`.
-The WiFi SSID and password can be changed over serial by typing `config`, followed by the new SSID and password. If the new connection is successful, the new SSID and password will be saved to the ESP32's flash storage.
+The WiFi SSID and password can be changed over serial (115200 baud, line ending: New Line) by typing `config`, followed by the new SSID and password. There is no time limit for typing, and `cancel` leaves the settings unchanged.
+The new settings are saved to the ESP32's flash storage only after a successful connection. If it fails within 20 seconds, the clock goes back to the previous network and asks again.
 
 ### Flipdot Matrix
 Each flipdot pixel is connected to two flipdot controllers. The contorollers pass current through a coil, which puts the pixel into the correct orientation. Because of this, the X and Y controllers have to specify opposite voltage levels, so that current can flow through the coil.

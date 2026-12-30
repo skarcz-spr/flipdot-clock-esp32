@@ -1,4 +1,3 @@
-#include <Preferences.h>
 #include <Wire.h>
 #include <ctime>
 #include <stdio.h>
@@ -21,13 +20,7 @@
 #include "oled_display.hpp"
 #include "flipdot_interface.hpp"
 #include "config.hpp"
-
-bool wifi_set_correctly = false;
-String wifi_ssid;
-String wifi_password;
-bool wifi_shoud_reconnect = true;
-
-Preferences preferences;
+#include "wifi_manager.hpp"
 
 const char *ntpServer = NTP_SERVER;
 
@@ -64,19 +57,14 @@ DisplayedContent get_pressed_button() {
   const int volt_2_8 = 3200;
 
   int level = analogRead(DISPLAY_CONTROL_PIN);
-  // Serial.println(level);
 
   if (volt_0 <= level && level < volt_0_55) {
-    Serial.println(level);
     return TIME;
   } else if (volt_0_55 <= level && level < volt_1_1) { // 0,55-1,1V - button 1
-  Serial.println(level);
     return TEMPERATURE;
   } else if (volt_1_1 <= level && level < volt_2_2) { // 1,1-2,2V - button 2
-  Serial.println(level);
     return HUMIDITY;
   } else if (volt_2_2 <= level && level < volt_2_8) { // 2,2-2,8V - button 3
-  Serial.println(level);
     return CO2;
   } else {
     // keep the same
@@ -86,113 +74,10 @@ DisplayedContent get_pressed_button() {
 
 void on_gps_uart_rx();
 
-bool try_connect_wifi(const char *ssid, const char *password) {
-  if (!wifi_set_correctly) return false;
-
-  if (wifi_shoud_reconnect == false && WiFi.isConnected()) return true;
-
-  WiFi.disconnect();
-  delay(100);
-
-  Serial.print("[WiFi] SSID: ");
-  Serial.println(ssid);
-  Serial.print("[WiFi] Password: ");
-  Serial.println(password);
-
-  WiFi.begin(ssid, password);
-  Serial.println("[WiFi] Connecting...");
-
-  while (true) {
-
-    switch(WiFi.status()) {
-      case WL_CONNECTED:
-        Serial.println("[WiFi] Connected");
-        Serial.print("Local IP: ");
-        Serial.println(WiFi.localIP());
-        wifi_shoud_reconnect = false;
-        time_source = NTP;
-        return true;
-      case WL_NO_SSID_AVAIL:
-        Serial.print("[Wifi] Error: wifi SSID not found:\t`");
-        Serial.print(ssid);
-        Serial.println('`');
-        WiFi.disconnect();
-        time_source = GPS;
-        return false;
-      case WL_CONNECT_FAILED:
-      case WL_CONNECTION_LOST:
-        Serial.println("[WiFi] Connection failed. retrying");
-        WiFi.disconnect();
-        WiFi.begin(ssid, password);
-        break;
-      default:
-        Serial.print(".");
-        delay(100);
-        break;
-    }
-  }
-}
-
-enum ConfigState : unsigned char {
-  NONE,
-  SSID,
-  PASSWD,
-};
-ConfigState config_state = NONE;
-bool show_log() {
-  return config_state == NONE;
-}
-
-String new_ssid;
-String new_password;
-void on_recieve_computer_data() {
-  if (!Serial.available()) return;
-
-  String input = Serial.readStringUntil('\n');
-  input.trim();
-
-  if (input.length() == 0) {
-    config_state = NONE;
-    Serial.println("Empty input.");
-    Serial.println("Type `config` to configure wifi.");
-    return;
-  }
-
-  if (config_state == NONE) {
-    // initial command recognition
-    if (!input.startsWith("config")) {
-        Serial.println("Unknown command. Type `config` to configure wifi.");
-        return;
-    }
-
-    config_state = SSID;
-    Serial.print("Enter wifi SSID (name): ");
-  } else if (config_state == SSID) {
-    new_ssid = input;
-    config_state = PASSWD;
-    Serial.println("Enter wifi password: ");
-  } else if (config_state == PASSWD) {
-    new_password = input;
-    config_state = NONE;
-
-    wifi_ssid = new_ssid;
-    wifi_password = new_password;
-    wifi_set_correctly = true;
-
-    // save new credentials
-    preferences.begin("esp-clock", false);
-
-    preferences.putString(SSID_PREF, wifi_ssid);
-    preferences.putString(PASS_PREF, wifi_password);
-
-    preferences.end();
-
-    do_pick_time_source = true;
-    wifi_shoud_reconnect = true;
-    // } else wifi_set_correctly = false;
-  }
-
-
+// Set by the SNTP client when it receives the time
+volatile bool ntp_synced = false;
+void on_ntp_sync(struct timeval *tv) {
+  ntp_synced = true;
 }
 
 void init_wire() {
@@ -225,29 +110,15 @@ void setup() {
 
   Serial.println("ESP32 Flipdot display clock");
 
-  // init preferences
-  preferences.begin("esp-clock", false);
-
-  wifi_ssid = preferences.getString(SSID_PREF);
-  wifi_password = preferences.getString(PASS_PREF);
-
-  preferences.end();
-
-  if (!wifi_ssid.isEmpty() && !wifi_password.isEmpty())
-    wifi_set_correctly = true;
-
-  // init wifi
-  WiFi.mode(WIFI_STA);
-  WiFi.disconnect();
-  time_source = try_connect_wifi(wifi_ssid.c_str(), wifi_password.c_str()) ? NTP : LOCAL;
-  config_state = NONE;
   // disable wifi spam
   esp_log_level_set("wifi", ESP_LOG_NONE);
+
+  // init wifi, connects in the background
+  wifi_manager_init();
 
   // init gps
   GPS_UART.begin(GPS_BAUD_RATE, SERIAL_8N1, RXD2, TXD2);
   GPS_UART.onReceive(on_gps_uart_rx);
-  Serial.onReceive(on_recieve_computer_data);
 
   Serial.println("[Serial] init success.");
 
@@ -257,9 +128,8 @@ void setup() {
 
   sntp_setoperatingmode(SNTP_OPMODE_POLL);
   sntp_setservername(0, ntpServer);
+  sntp_set_time_sync_notification_cb(on_ntp_sync);
   sntp_init();
-
-  if (WiFi.isConnected()) sntp_restart();
 
   // Init i2c bus for oled and scd30
   init_wire();
@@ -273,27 +143,35 @@ void setup() {
   Serial.println("[Screen test] end");
 }
 
+// Quick, non-blocking work that has to be done often
+void poll_background() {
+  wifi_manager_poll_serial();
+  if (wifi_manager_update()) sntp_restart();
+}
+
 void resolve_time_data() {
-  do_pick_time_source |= !WiFi.isConnected();
+  poll_background();
 
-  if (do_pick_time_source) {
-    if(try_connect_wifi(wifi_ssid.c_str(), wifi_password.c_str())) {
-      time_source = NTP;
-      do_pick_time_source = false;
-      got_time_at_all = true;
-    } else if (gps_got_fix) {
-      time_source = GPS;
-    } else {
-      time_source = LOCAL;
-    }
-  }
+  if (!WiFi.isConnected()) ntp_synced = false;
 
-  // gps handling code sets the localtime, so getLocalTime is accurate
-  if (getLocalTime(&timeinfo)) {
-    got_time_at_all = true;
-  } else {
-    slogln("Failed to obtain ntp time.");
-    do_pick_time_source = true;
+  if (ntp_synced) time_source = NTP;
+  else if (gps_got_fix) time_source = GPS;
+  else time_source = LOCAL;
+
+  // NTP and GPS handling code sets the localtime, so getLocalTime is accurate.
+  // Don't wait: without any time source this has to return right away.
+  got_time_at_all = getLocalTime(&timeinfo, 0);
+}
+
+// Without a known time show the sensor readings one after another,
+// each for 10 seconds: 5 s of label, then 5 s of value.
+DisplayedContent get_content_to_show() {
+  if (displayed_content != TIME || got_time_at_all) return displayed_content;
+
+  switch (((timeinfo.tm_sec + 5) / 10) % 3) {
+    case 0: return TEMPERATURE;
+    case 1: return HUMIDITY;
+    default: return CO2;
   }
 }
 
@@ -303,7 +181,7 @@ void print_help() {
 }
 
 void update_screen() {
-  if (!wifi_set_correctly) { slogln("WiFi not configured. Type `configure`."); }
+  if (!wifi_is_configured()) { slogln("WiFi not configured. Type `config`."); }
 
   slog("Current time source: ");
   if (time_source == GPS) slog("GPS\n");
@@ -320,24 +198,20 @@ void update_screen() {
     screen_chars[0] = ' ';
     screen_chars[1] = '(';
     screen_chars[2] = 'Z';
+    screen_chars[3] = 0;
   } else {
-    switch (displayed_content) {
+    switch (get_content_to_show()) {
     case TIME: {
-      if (got_time_at_all == false) {
-        screen_chars[0] = 'A';
-        screen_chars[1] = 'G';
-        screen_chars[2] = 'H';
+      if (timeinfo.tm_hour / 10 == 0) {
+        screen_chars[0] = '_';
       } else {
-        if (timeinfo.tm_hour / 10 == 0) {
-          screen_chars[0] = '_';
-        } else {
-          screen_chars[0] = '0' + (timeinfo.tm_hour / 10);
-        }
-        screen_chars[1] = '0' + (timeinfo.tm_hour % 10);
-        screen_chars[2] = ':';
-        screen_chars[3] = '0' + (timeinfo.tm_min / 10);
-        screen_chars[4] = '0' + (timeinfo.tm_min % 10);
+        screen_chars[0] = '0' + (timeinfo.tm_hour / 10);
       }
+      screen_chars[1] = '0' + (timeinfo.tm_hour % 10);
+      screen_chars[2] = ':';
+      screen_chars[3] = '0' + (timeinfo.tm_min / 10);
+      screen_chars[4] = '0' + (timeinfo.tm_min % 10);
+      screen_chars[5] = 0;
       break;
     }
     case TEMPERATURE: {
@@ -425,19 +299,25 @@ unsigned long loop_pause_time_ms = 0;
 
 void loop() {
 
-  while (!got_time_at_all) {
+  // After power-up give WiFi and GPS a moment, then carry on without the time
+  static bool booting = true;
+  static const unsigned long boot_start_ms = millis();
+  while (booting) {
     int ret;
     ret = put_string_animation(&screen_cursor, " AGH", 200);
     check_error(ret, "agh_anim_1");
-
     resolve_time_data();
 
     ret = put_string_animation(&screen_cursor, " AGH", 200, true);
     check_error(ret, "agh_anim_2");
     resolve_time_data();
+
+    booting = !got_time_at_all && millis() - boot_start_ms < BOOT_TIME_WAIT_MS;
   }
 
   while (millis() < loop_pause_time_ms) {
+    poll_background();
+
     // poll for screen change
     DisplayedContent new_content = get_pressed_button();
     if (new_content != displayed_content) {
@@ -481,17 +361,14 @@ void on_gps_uart_rx() {
   // ignore - wifi is better
   if (time_source == NTP) return;
 
-  do_pick_time_source |= (gps_got_fix == false || gps_data.time_data_valid == false) && time_source == GPS;
-
   // no time data available
   if (gps_data.time_data_valid == false) {
-    Serial.println("[GPS] Data invalid!");
+    slogln("[GPS] Data invalid!");
     return;
   }
 
   if (gps_got_fix == false) return;
 
-  got_time_at_all = true;
   // update local time
   // TODO: Handle error?
   struct timeval tv;

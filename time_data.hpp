@@ -17,6 +17,5 @@ enum TimeSource {
 inline TimeSource time_source = LOCAL;
 inline bool gps_got_fix = false;
 inline bool got_time_at_all = false;
-inline bool do_pick_time_source = true;
 
 

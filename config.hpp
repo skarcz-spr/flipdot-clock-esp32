@@ -1,9 +1,16 @@
 // Clock timezone
 #define TIMEZONE "CET-1CEST,M3.5.0,M10.5.0/3"
 
-// Defualt wifi settings to use when no config present
+// Names under which the wifi settings are kept in flash
 #define SSID_PREF "ssid"
 #define PASS_PREF "password"
+
+// How long to try new wifi settings before asking for them again
+#define WIFI_TEST_TIMEOUT_MS 20000
+// How often to retry when the saved network is unavailable
+#define WIFI_RETRY_INTERVAL_MS 60000
+// How long to wait for the time after power-up before showing sensor readings
+#define BOOT_TIME_WAIT_MS 15000
 
 // NTP server to use for NTP time
 #define NTP_SERVER "pool.ntp.org"
