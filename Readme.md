@@ -1,6 +1,8 @@
 # ESP32 flipdot clock
 An ESP32 clock using GPS or WiFi for the time source. It also integrates the SCD30 CO2, humidity, and temperature sensor. It will display the time on a flipdot display.
 
+![Flip-Clock Matrix with the SCD30 sensor](docs/img/clock_beta.jpg)
+
 ## Building
 Build using Arduino IDE for the WEMOS Lolin32 OLED board.
 Dependencies (libraries):

@@ -1,6 +1,35 @@
 # Część elektryczna zegara flipdot
 
-Dokument powstał na podstawie kodu programu, karty katalogowej FP2800A i dokumentacji ESP32. Schematu płytki nie było, więc to, czego kod nie mówi, jest zebrane w części [Do sprawdzenia na płytce](#do-sprawdzenia-na-płytce).
+Dokument powstał na podstawie kodu programu, zdjęć płytki, karty katalogowej FP2800A i dokumentacji ESP32. Schematu płytki nie było, więc to, czego kod nie mówi, jest zebrane w części [Do sprawdzenia na płytce](#do-sprawdzenia-na-płytce).
+
+## Płytka
+
+Flip-Clock Matrix rev02, autorzy z nadruku: Tomasz Machnik, Staszek Karcz, Jan Mrzyglod, 2025.
+
+![Zegar BETA z czujnikiem SCD30](img/clock_beta.jpg)
+
+*BETA: wersja z czujnikiem SCD30.*
+
+![Zegar ALPHA bez czujnika SCD30](img/clock_alpha.jpg)
+
+*ALPHA: bez czujnika SCD30, dlatego OLED pokazuje `CO2: -100`, czyli wartość początkową z programu.*
+
+Elementy od lewej:
+
+| Element | Oznaczenie | Rola |
+|---|---|---|
+| Złącze `INPUT` | J1 | 12V, EN, LD, CLK, DAT, GND |
+| Czerwony moduł BabyBuck AP63203 | | przetwornica na 3,3 V |
+| Moduł ESP32 z ekranem OLED | HW-724 | sterowanie, odpowiednik Lolin32 OLED |
+| Przyciski | TIME, TEMP, RH%, CO2 | wybór ekranu, rezystory R1–R4 obok |
+| Czujnik światła | U3, OPT101 | fotodioda ze wzmacniaczem |
+| Układ w obudowie SO-8 | U7 | prawdopodobnie komparator czujnika światła |
+| Czujnik SCD30 | U6 | CO2, temperatura, wilgotność |
+| Niebieski potencjometr | | prawdopodobnie próg „ciemno / jasno” |
+| Moduł GPS z anteną | U5 | czas |
+| Złącze `OUTPUT` | J2 | te same sygnały co `INPUT` |
+
+Pod spodem jest zielona płytka panelu flipdot. Ma stabilizator 12 V (MC7812CT), zaciski zasilania i opisy sygnałów: `+VZ`, `EN`, `LOAD`, `CLK`, `DATA`, `GND`.
 
 ## Połączenia
 
@@ -108,7 +137,8 @@ Wartości dla FP2800A z [karty katalogowej](https://reaktor23.org/projects/flipd
 | Stan HIGH na wejściu | od 2 V |
 | Wypełnienie impulsów | maks. 50% w 25 °C, 25% w 80 °C |
 
-- Napięcie cewek zależy od panelu. Przed podłączeniem sprawdź jego tabliczkę lub dokumentację.
+- Na płytce jest szyna 12 V, a na panelu stabilizator 12 V (7812), więc cewki najpewniej pracują z 12 V. Karta podaje 26 V jako typową wartość dla układu, a nie dla tego panelu. Nie podłączaj 26 V bez sprawdzenia panelu.
+- Stabilizator 7812 potrzebuje na wejściu ok. 14,5 V lub więcej, żeby dać pełne 12 V.
 - Prąd płynie przez jedną kropkę naraz, więc zasilacz cewek nie musi być duży.
 - Program daje wypełnienie ok. 27% (1 ms z 3,7 ms). To bezpieczne w temperaturze pokojowej, ale nieco za dużo przy 80 °C.
 - Masy ESP32, logiki 5 V i zasilania cewek muszą być połączone.
@@ -150,7 +180,8 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 ## Do sprawdzenia na płytce
 
 - Typ inwertera i rejestrów przesuwnych. Kod ich nie podaje.
-- Napięcie i prąd cewek panelu.
+- Napięcie na pinie VS układów FP2800A (spodziewane 12 V) i prąd cewek.
+- Dopuszczalne napięcie na zaciskach `+VZ`.
 - Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
 - Wartości rezystorów przycisków.
 - Czy `~EN` ma rezystor podciągający i czy jest układ RC.
@@ -158,6 +189,7 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 
 ## Źródła
 
+- Zdjęcia płytek ALPHA i BETA
 - Kod: `config.hpp`, `flipdot_interface.cpp`, `flipdot_clock_esp.ino`, `gps_interface.cpp`, `scd30_interface.cpp`, `oled_display.cpp`
 - [Karta katalogowa FP2800A](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf)
 - [Espressif: Boot Mode Selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html)
