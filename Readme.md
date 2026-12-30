@@ -127,6 +127,15 @@ Hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `
 
 The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.
 
+### All screens
+The setup page (`Clock-Setup`, hold the CO2 button for 5 seconds):
+
+![Twelve screens of the setup page: WiFi, CO2 alert, time and disconnecting](docs/img/all_setup_screens.png)
+
+The page with the readings (`Clock-Data`, hold the RH% button for 5 seconds), with example data:
+
+![Twelve screens of the page with the readings: CO2, temperature, humidity, missing readings and disconnecting](docs/img/all_data_screens.png)
+
 ### Photodiode
 The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.
 
