@@ -505,6 +505,23 @@ const font_char_t font_zzz = {
   }
 };
 
+// Thin H for RH%, written as h. The H of AGH is bold.
+const font_char_t font_thin_H = {
+  .advance = 5,
+  .gap = CHAR_GAP,
+  .data = (const uint8_t[]) {
+    1, 0, 0, 0, 1,
+    1, 0, 0, 0, 1,
+    1, 0, 0, 0, 1,
+    1, 0, 0, 0, 1,
+    1, 1, 1, 1, 1,
+    1, 0, 0, 0, 1,
+    1, 0, 0, 0, 1,
+    1, 0, 0, 0, 1,
+    1, 0, 0, 0, 1,
+  }
+};
+
 const font_char_t font_minus = {
   .advance = 4,
   .gap = CHAR_GAP,
@@ -615,6 +632,7 @@ const font_char_t* get_char_font(char c) {
     case 'O': ret = &font_BIG_O; break;
     case 'T': ret = &font_BIG_T; break;
     case 'W': ret = &font_BIG_W; break;
+    case 'h': ret = &font_thin_H; break;
     case 'I': ret = &font_BIG_I; break;
     case 'F': ret = &font_BIG_F; break;
     case 'v': ret = &font_check; break;

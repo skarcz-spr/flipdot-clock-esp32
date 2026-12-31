@@ -497,7 +497,7 @@ void update_screen() {
         write_reading(humidity, "%");
         center = true;
       } else {
-        strcpy(screen_chars, "RH%");
+        strcpy(screen_chars, "Rh%"); // h is a thin H
       }
       break;
     }
