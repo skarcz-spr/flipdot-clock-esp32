@@ -143,8 +143,9 @@ Wartości dla FP2800A z [karty katalogowej](https://reaktor23.org/projects/flipd
 | Stan HIGH na wejściu | od 2 V |
 | Wypełnienie impulsów | maks. 50% w 25 °C, 25% w 80 °C |
 
-- Na płytce jest szyna 12 V, a na panelu stabilizator 12 V (7812), więc cewki najpewniej pracują z 12 V. Karta podaje 26 V jako typową wartość dla układu, a nie dla tego panelu. Nie podłączaj 26 V bez sprawdzenia panelu.
-- Stabilizator 7812 potrzebuje na wejściu ok. 14,5 V lub więcej, żeby dać pełne 12 V.
+- **Zegar jest zasilany napięciem 12 V DC.** Przed podłączeniem sprawdź biegunowość.
+- Na płytce jest szyna 12 V, a na panelu stabilizator 12 V (7812), więc cewki pracują najwyżej z 12 V. Karta podaje 26 V jako typową wartość dla układu, a nie dla tego panelu. Nie podłączaj 26 V bez sprawdzenia panelu.
+- Stabilizator 7812 potrzebuje na wejściu ok. 14,5 V lub więcej, żeby dać pełne 12 V. Jeśli zasilanie 12 V przechodzi przez niego, na cewki trafia mniej, ok. 10 V. Gdyby kropki obracały się niepewnie, zmierz najpierw to napięcie.
 - Prąd płynie przez jedną kropkę naraz, więc zasilacz cewek nie musi być duży.
 - Program daje wypełnienie ok. 27% (1 ms z 3,7 ms). To bezpieczne w temperaturze pokojowej, ale nieco za dużo przy 80 °C.
 - Masy ESP32, logiki 5 V i zasilania cewek muszą być połączone.
@@ -186,7 +187,7 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 ## Do sprawdzenia na płytce
 
 - Typ inwertera i rejestrów przesuwnych. Kod ich nie podaje.
-- Napięcie na pinie VS układów FP2800A (spodziewane 12 V) i prąd cewek.
+- Napięcie na pinie VS układów FP2800A (spodziewane od 10 do 12 V) i prąd cewek.
 - Dopuszczalne napięcie na zaciskach `+VZ`.
 - Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
 - Wartości rezystorów przycisków.

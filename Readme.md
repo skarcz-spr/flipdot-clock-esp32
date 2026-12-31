@@ -41,6 +41,8 @@ The current version was compiled with version 3.3.13 of the ESP32 core. The prog
 ## Pinout
 The pinout for the peripherals is defined in the `config.hpp` file.
 
+The clock is powered with 12 V DC. Check the polarity before connecting it.
+
 Wiring, power supply and an illustrated explanation of how the flipdot is driven: [docs/elektryka.md](docs/elektryka.md) (in Polish).
 
 ## Feature details
