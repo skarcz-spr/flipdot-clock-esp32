@@ -50,12 +50,12 @@ Wiring, power supply and an illustrated explanation of how the flipdot is driven
 ### Startup animation
 ![Startup animation: a space invader walks in, blinks, waves, jumps and explodes, then a laser uncovers AGH](docs/img/startup_animation.gif)
 
-After power-up the clock plays an animation that takes about 15 seconds. It begins with a line that switches every dot on and off, so a dot that is stuck is easy to spot. The animation is in `animations.cpp`. It can be played again with the `Invader` button on the [readings page](#buttons-on-the-page).
+After power-up the clock plays an animation that takes about 21 seconds. It begins with a line that switches every dot on and off, so a dot that is stuck is easy to spot. The animation is in `animations.cpp`. It can be played again with the `Invader` button on the [readings page](#buttons-on-the-page).
 
 ### Falling blocks
 ![Falling blocks: blocks fall from the top, fill three rows, the rows blink and disappear from the middle](docs/img/demo_tetris.gif)
 
-The `Tetris` button on the [readings page](#buttons-on-the-page) plays this animation. It takes about 14 seconds, and then the clock returns to the screen it showed before.
+The `Tetris` button on the [readings page](#buttons-on-the-page) plays this animation. It takes about 20 seconds, and then the clock returns to the screen it showed before.
 
 ### Buttons and screens
 | Button | Short press | Held for 5 seconds |

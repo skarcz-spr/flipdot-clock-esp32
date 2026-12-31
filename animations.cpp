@@ -10,7 +10,11 @@
 static const int INVADER_W = 11;
 static const int INVADER_H = 8;
 static const int INVADER_X = 8; // where it stops
-static const uint32_t STEP_MS = 260;
+// The dots shake for a moment after turning, so every step gives them time to rest
+static const uint32_t STEP_MS = 400;
+static const uint32_t FAST_STEP_MS = 280; // blinking and jumping
+static const uint32_t EXPLODE_MS = 200;
+static const uint32_t COLUMN_MS = 30;     // the line and the laser
 
 static const char *const INVADER[2][INVADER_H] = {
   {
@@ -90,7 +94,7 @@ static void test_all_dots() {
   for (int x = 0; x <= SCREEN_W; x += 1) {
     clear_screen(&screen_cursor);
     set_column(x); // the last one is outside and leaves the display empty
-    show(0);
+    show(COLUMN_MS);
   }
   pause(300);
 }
@@ -105,9 +109,9 @@ static void walk_in() {
 
 static void blink_wave_and_jump() {
   show_invader(0, INVADER_X, 0, 500);
-  show_invader(0, INVADER_X, 0, 140, true);
-  show_invader(0, INVADER_X, 0, 180);
-  show_invader(0, INVADER_X, 0, 140, true);
+  show_invader(0, INVADER_X, 0, FAST_STEP_MS, true);
+  show_invader(0, INVADER_X, 0, FAST_STEP_MS);
+  show_invader(0, INVADER_X, 0, FAST_STEP_MS, true);
   show_invader(0, INVADER_X, 0, 500);
 
   for (int i = 0; i < 3; i += 1) {
@@ -115,8 +119,8 @@ static void blink_wave_and_jump() {
     show_invader(0, INVADER_X, 0, STEP_MS);
   }
   for (int i = 0; i < 2; i += 1) {
-    show_invader(0, INVADER_X, 1, 160);
-    show_invader(0, INVADER_X, 0, 160);
+    show_invader(0, INVADER_X, 1, FAST_STEP_MS);
+    show_invader(0, INVADER_X, 0, FAST_STEP_MS);
   }
 }
 
@@ -134,7 +138,7 @@ static void explode() {
                 center_y + lroundf((row - center_y) * scale));
       }
     }
-    show(100);
+    show(EXPLODE_MS);
   }
   clear_screen(&screen_cursor);
   show(400);
@@ -157,7 +161,7 @@ static void laser_text(const char *text) {
       set_dot(x - 1, SCREEN_H - 1);
       set_dot(x + 1, SCREEN_H - 1);
     }
-    show(0);
+    show(COLUMN_MS);
   }
 }
 
@@ -205,7 +209,9 @@ static const Block BLOCKS[] = {
 static const int N_BLOCKS = sizeof(BLOCKS) / sizeof(BLOCKS[0]);
 static const int BLOCK_INTERVAL = 4; // steps between two blocks
 static const int TURN_AFTER = 3;     // steps
-static const uint32_t FALL_STEP_MS = 110;
+static const uint32_t FALL_STEP_MS = 160;
+static const uint32_t FLASH_MS = 250;
+static const uint32_t CLEAR_STEP_MS = 100;
 
 static int shape_height(uint16_t shape) {
   int height = 0;
@@ -253,13 +259,13 @@ static void play_tetris() {
 
   for (int i = 0; i < 2; i += 1) {
     clear_screen(&screen_cursor);
-    show(120);
+    show(FLASH_MS);
     draw_full_rows(0);
-    show(120);
+    show(FLASH_MS);
   }
   for (int removed = 1; removed <= SCREEN_W / 2; removed += 1) {
     draw_full_rows(removed);
-    show_step(60);
+    show_step(CLEAR_STEP_MS);
   }
   pause(500);
 }
