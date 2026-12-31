@@ -65,8 +65,11 @@ const row=(n,k,f=x=>x)=>`<tr class=n><td colspan=2>${n}<tr>`+[0,1].map(i=>`<td>$
 $("w").innerHTML=`<tr><th>${d.day[0]}\u2013${d.day[1]}<th>${H==24?"24 h":"All day"}`+row("Average","avg")+(A?row("Alerts","alerts")+row("Above alert","above",du):row("Highest","top"))}
 // the layout for computers
 const I=p=>`<svg class=i viewBox="0 0 24 24" aria-hidden=true>${p}</svg>`,AIR=I('<path d="M3 9h11a3 3 0 1 0-3-3M3 13h15a3 3 0 1 1-3 3M3 17h7"/>'),
-OPEN='<svg viewBox="0 0 58 58" fill=none stroke=currentColor stroke-width=3 stroke-linejoin=round stroke-linecap=round aria-hidden=true><path d="M30 49H5V7h31M36 7L20 14v42l16-7zM20 35l16-5M28 10.500v42M42 20h6a4 4 0 1 0-4-4M42 28h11M42 36h6a4 4 0 1 1-4 4"/></svg>',
-TICK=`<svg viewBox="0 0 58 58" fill=none stroke-linecap=round stroke-linejoin=round aria-hidden=true><circle cx=29 cy=29 r=26 fill=#3f3f33 /><path d="M18 30l8 9 15-19" stroke=${Y1} stroke-width=5 /></svg>`,
+// a window with a badge: closed with a green tick or an orange mark, open with a red mark (1 = tick)
+WIN=(p,c,bg,ok,m="#1b1b19")=>`<svg viewBox="0 0 58 58" fill=none stroke=currentColor stroke-width=3 stroke-linejoin=round stroke-linecap=round aria-hidden=true><path d="${p}"/><circle cx=43.500 cy=43 r=13 fill="${c}" stroke="${bg}"/><path d="${ok?"M38 43.500l4 4 7.500-8.500":"M43.500 36.500v7M43.500 49v.1"}" stroke="${m}" stroke-width=3.600 /></svg>`,
+SHUT="M3 7h42v44H3zM24 7v44M3 29h42",TILE="#31312a",
+GOOD=WIN(SHUT,"#4cc26a",TILE,1),FAIR=WIN(SHUT,"#f59a23",TILE,0),
+OPEN=WIN("M28 49H3V7h31M34 7L18 14v42l16-7zM18 35l16-5M26 10.500v42M41 12h7a4 4 0 1 0-4-4M41 20h12","#e5483b",Y1,0,"#fff"),
 tell=(t,p,ic="",on=0)=>{const e=$("xw");e.className=on?"on":"";e.innerHTML=ic+`<div><strong>${t}</strong><span>${p}</span></div>`};
 function left(){const A=d.limit,E=most(A),n=33,sx=v=>6+Math.max(0,Math.min(1,(v-400)/(E-400)))*348,L=d.last;let s="";
 $("xm").innerHTML=dots(z?""+z[0]:"--",Y1,1,28);
@@ -74,7 +77,7 @@ for(let i=0;i<n;i++){const v=400+(E-400)*i/(n-1);s+=`<circle cx=${sx(v)} cy=30 r
 if(A)s+=`<path d="M${sx(A)} 19v22" stroke="${WH}" stroke-width=3 stroke-linecap=round /><text x=${Math.max(30,Math.min(330,sx(A)))} y=11 text-anchor=middle style="fill:${WH};font-weight:650">alert ${A}</text>`;
 $("xs").innerHTML=`<svg viewBox="0 0 360 60" aria-hidden=true>${s}<text x=2 y=57>400</text><text x=358 y=57 text-anchor=end>${E}</text></svg>`;
 if(lost)tell("No connection",`Data from ${hm(d.now*6e4)}.`);else if(!z)L?tell("No new readings",`Since ${dm(L[0]*6e4)}, ${hm(L[0]*6e4)}.`):tell("No readings yet","");
-else if(!A)tell("CO2 alert is off","");else if(z[0]>A)tell("Open a window",`CO2 is above your ${A} ppm alert.`,OPEN,1);else tell(z[0]>1000?"Below your alert":"The air is good",`CO2 is below your ${A} ppm alert.`,TICK);
+else if(!A)tell("CO2 alert is off","");else if(z[0]>A)tell("Open a window",`CO2 is above your ${A} ppm alert.`,OPEN,1);else {const f=z[0]>1000;tell(f?"Below your alert":"The air is good",`CO2 is below your ${A} ppm alert.`,f?FAIR:GOOD)};
 const row=(i,t,k,u="",f=x=>x)=>`<tr><td><div>${I(i)}${t}</div>`+[0,1].map(j=>`<td>${d.avg[j]<0?"\u2013":f(d[k][j])+u}`).join(""),pp=" <small>ppm</small>",BELL='<path d="M6 16V10.500a6 6 0 0 1 12 0V16l1.500 2h-15zM10 21h4"/>';
 $("xt").innerHTML=`<tr><th><div>${I('<rect x=3.500 y=5 width=17 height=15.500 rx=3 /><path d="M3.500 10h17M8 2.800V6.500M16 2.800V6.500"/>')}Last ${H==24?"24 hours":H/24+" days"}</div><th><div>${I('<circle cx=12 cy=12 r=4 /><path d="M12 2.500v2M12 19.500v2M2.500 12h2M19.500 12h2M5.300 5.300l1.400 1.400M17.300 17.300l1.400 1.400M5.300 18.700l1.400-1.400M17.300 6.700l1.400-1.400"/>')}${d.day[0]}\u2013${d.day[1]}</div><th><div>${I('<circle cx=12 cy=12 r=9 /><path d="M12 3a9 9 0 0 1 0 18z" fill=currentColor />')}All day</div>`+row('<path d="M3 12h18M6 7v0M10 16v0M14 6.500v0M18 17v0"/>',"Average","avg",pp)+(A?row(BELL,"Alerts","alerts")+row('<circle cx=12 cy=12 r=9 /><path d="M12 7v5l3.500 2"/>',"Above alert","above","",du):row('<path d="M12 20V5M6 11l6-6 6 6"/>',"Highest","top",pp));
 // the icons show the values

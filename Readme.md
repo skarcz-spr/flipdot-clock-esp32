@@ -200,7 +200,7 @@ There are two ways to see them.
 
 ![Page with the readings: CO2 from 24 hours and 7 days, temperature, the question before disconnecting](docs/img/data_page.png)
 
-In a window at least 1000 px wide, for example on a computer, the same page shows everything at once: CO2 in a frame like the matrix, a message (`Open a window` above the alert threshold, `The air is good` up to 1000 ppm, `Below your alert` in between), the statistics and all three charts. Pointing at a bar shows its value above it.
+In a window at least 1000 px wide, for example on a computer, the same page shows everything at once: CO2 in a frame like the matrix, a message with a window icon (`The air is good` with a green tick up to 1000 ppm, `Below your alert` with an orange mark from there to the alert threshold, `Open a window` with a red mark above it), the statistics and all three charts. Pointing at a bar shows its value above it.
 
 ![Page with the readings on a computer: the buttons of the clock, CO2 now, statistics, and charts of CO2, temperature and humidity](docs/img/data_computer.png)
 
