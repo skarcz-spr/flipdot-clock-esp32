@@ -418,6 +418,23 @@ const font_char_t font_bar = {
   }
 };
 
+// Simpler percent sign for the progress of a download, written as /
+const font_char_t font_percent_progress = {
+  .advance = 5,
+  .gap = 1,
+  .data = (const uint8_t[]) {
+    1, 1, 0, 0, 1,
+    1, 1, 0, 0, 1,
+    0, 0, 0, 1, 0,
+    0, 0, 0, 1, 0,
+    0, 0, 1, 0, 0,
+    0, 1, 0, 0, 0,
+    0, 1, 0, 0, 0,
+    1, 0, 0, 1, 1,
+    1, 0, 0, 1, 1,
+  }
+};
+
 const font_char_t font_percent = {
   .advance = 5,
   .gap = 1,
@@ -604,6 +621,7 @@ const font_char_t* get_char_font(char c) {
     case '|': ret = &font_bar; break;
     case '-': ret = &font_minus; break;
     case '%': ret = &font_percent; break;
+    case '/': ret = &font_percent_progress; break;
     case '.': ret = &font_dot; break;
     case '(': ret = &font_moon; break;
     case 'Z': ret = &font_zzz; break;

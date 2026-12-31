@@ -355,37 +355,69 @@ void write_co2_reading() {
   write_reading(co2 > 9999 ? 9999 : co2, "");
 }
 
-const int CHART_POINTS = 16;
-
-// Shown while the network with the saved readings is open
-void draw_chart(int n_points) {
-  static const uint8_t line[CHART_POINTS] = {6, 5, 4, 4, 5, 6, 5, 4, 3, 2, 2, 3, 2, 1, 0, 0};
-  const int left = 5;
-  const int right = 22;
+// An arrow pointing into a tray, like on the download button of the page. Shown
+// while the network with the saved readings is open.
+void draw_download_icon() {
+  static const char *const picture[SCREEN_H] = {
+    "......#......",
+    "......#......",
+    "......#......",
+    "....#####....",
+    ".....###.....",
+    "#.....#.....#",
+    "#...........#",
+    "#...........#",
+    "#############",
+  };
+  const int left = 7;
 
   clear_screen(&screen_cursor);
   set_mask(&screen_cursor, 1);
-  for (int y = 0; y < SCREEN_H; y += 1) screen_cursor.scr[y * SCREEN_W + left] = 1;
-  for (int x = left; x <= right; x += 1) screen_cursor.scr[(SCREEN_H - 1) * SCREEN_W + x] = 1;
-  for (int i = 0; i < n_points; i += 1) screen_cursor.scr[line[i] * SCREEN_W + left + 2 + i] = 1;
+  for (int y = 0; y < SCREEN_H; y += 1) {
+    for (int x = 0; picture[y][x] != 0; x += 1) {
+      if (picture[y][x] == '#') screen_cursor.scr[y * SCREEN_W + left + x] = 1;
+    }
+  }
 }
 
-// The line of the chart is drawn again while the file is being downloaded
+// How much of the file has been downloaded, 0 = no download
+int download_percent = 0;
+unsigned long download_done_ms = 0;
+
+// The number has been on the matrix long enough, back to the arrow
+bool download_number_is_old() {
+  return setup_message == MESSAGE_DATA && download_percent > 0 && millis() - download_done_ms >= DOWNLOAD_DONE_MS;
+}
+
+void draw_download() {
+  if (download_percent == 100 && millis() - download_done_ms < DOWNLOAD_DONE_MS) {
+    clear_screen(&screen_cursor);
+    put_string(&screen_cursor, "100/"); // the slash is drawn as a percent sign
+    center_screen(&screen_cursor);
+    set_mask(&screen_cursor, 1);
+    return;
+  }
+  // also after a download that was broken off
+  download_percent = 0;
+  draw_download_icon();
+}
+
+// Called during the download, the main loop waits then. The number changes
+// every 10%, because every change turns dots and makes noise.
 void show_download(int percent) {
-  static int shown = 0;
+  if (percent == 0) download_percent = 0;
+  percent = percent / 10 * 10;
+  if (percent <= download_percent) return;
+  download_percent = percent;
+  download_done_ms = millis();
   if (setup_message != MESSAGE_DATA) return;
 
-  if (percent == 0) {
-    shown = 0;
-    draw_chart(0);
-    flipdot_write_screen(&screen_cursor, false);
-  }
-  while (shown < percent * CHART_POINTS / 100) {
-    shown += 1;
-    draw_chart(shown);
-    flipdot_write_screen(&screen_cursor, false);
-    delay(60);
-  }
+  clear_screen(&screen_cursor);
+  snprintf(screen_chars, sizeof(screen_chars), "%d/", percent);
+  put_string(&screen_cursor, screen_chars);
+  center_screen(&screen_cursor);
+  set_mask(&screen_cursor, 1);
+  flipdot_write_screen(&screen_cursor, false);
 }
 
 void update_screen() {
@@ -415,7 +447,7 @@ void update_screen() {
     strcpy(screen_chars, "WIFIv"); // v is the check mark
     center = false;
   } else if (setup_message == MESSAGE_DATA) {
-    draw_chart(CHART_POINTS);
+    draw_download();
     print_screen(&screen_cursor);
     return;
   } else if (light_level > 2000) { // 2.5V is high level. More than 2000 should be ok.
@@ -535,6 +567,7 @@ void loop() {
     poll_background();
     if (setup_message != shown_message || oled_wanted() != oled_is_on) break;
     if (co2_alert_is_active() != shown_alert) break;
+    if (download_number_is_old()) break;
 
     // poll for screen change
     DisplayedContent new_content = get_pressed_button();

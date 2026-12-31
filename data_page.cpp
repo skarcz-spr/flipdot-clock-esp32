@@ -332,6 +332,7 @@ struct CsvWriter {
   char buffer[2048];
   size_t length;
   size_t n_done, n_all;
+  bool broken_off;
   uint32_t since; // minute
   // Converting the time is slow, so it is done once for every 15 minutes
   uint32_t quarter;
@@ -341,7 +342,10 @@ struct CsvWriter {
 
 static bool send_buffer(CsvWriter &csv) {
   // the phone may have disconnected
-  if (!csv.server->client().connected()) return false;
+  if (!csv.server->client().connected()) {
+    csv.broken_off = true;
+    return false;
+  }
   csv.server->sendContent(csv.buffer, csv.length);
   csv.length = 0;
   if (csv.n_all > 0) csv.on_progress(csv.n_done >= csv.n_all ? 100 : csv.n_done * 100 / csv.n_all);
@@ -387,7 +391,7 @@ void data_page_send_csv(WebServer &server, void (*on_progress)(int percent)) {
   server.send(200, "text/csv", "");
   csv.length = snprintf(csv.buffer, sizeof(csv.buffer), "time,co2_ppm,temperature_c,humidity_percent\r\n");
   data_log_for_each(add_csv_line, &csv, csv.since);
-  if (csv.length > 0) send_buffer(csv);
+  if (csv.broken_off || (csv.length > 0 && !send_buffer(csv))) return;
   server.sendContent("");
   on_progress(100);
 }
