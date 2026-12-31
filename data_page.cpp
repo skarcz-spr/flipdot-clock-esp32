@@ -127,8 +127,8 @@ const paint=()=>{const p=s&&s.play,t=s===0?["No answer from the clock.","No answ
 Y.querySelectorAll("[data-on]").forEach(e=>e.setAttribute("aria-pressed",!!s&&e.dataset.on==s.on));
 Y.querySelectorAll("[data-play]").forEach((e,i)=>{const on=p==i+1;e.disabled=!s||p||s.dark||s.busy;e.className=on?"on":"";e.lastChild.textContent=on?"Playing":PL[i][0]})};
 // asks what the clock shows, or presses a button; a late answer to an earlier question does not count
-const ask=async q=>{clearTimeout(tm);const me=++no;let a=0;try{const r=await fetch(q?"/press":"/buttons",q?{method:"POST",body:new URLSearchParams(q)}:{});if(r.ok)a=await r.json()}catch(e){}if(me!=no)return;s=a;paint();if(seen())tm=setTimeout(ask,s&&s.play?1000:3000)},
-wake=()=>{clearTimeout(tm);if(seen())ask()},open=on=>{Y.classList.toggle("up",on);$("c").setAttribute("aria-expanded",on);wake()};
+const ask=async q=>{clearTimeout(tm);const me=++no;let a=0;try{const r=await fetch(q?"/press":"/buttons",q?{method:"POST",body:new URLSearchParams(q)}:{});if(r.ok)a=await r.json()}catch(e){}if(me!=no)return;s=a;paint();tm=setTimeout(wake,s&&s.play?1000:3000)},
+wake=()=>{clearTimeout(tm);if(seen())ask();else tm=setTimeout(wake,3000)},open=on=>{Y.classList.toggle("up",on);$("c").setAttribute("aria-expanded",on);wake()};
 Y.onclick=e=>{const q=e.target.closest("[data-on],[data-play]");if(q)ask({...q.dataset})};$("c").onclick=()=>open(!up());$("yx").onclick=()=>{open(false);$("c").focus()};Y.onkeydown=e=>{if(e.key=="Escape"&&up())$("yx").click()};
 document.addEventListener("visibilitychange",wake);BIG.addEventListener("change",wake);paint();wake()}
 )html";
