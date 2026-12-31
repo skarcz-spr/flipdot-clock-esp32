@@ -61,7 +61,7 @@ The screens change every 5 seconds. The chosen one stays until another button is
 
 ![All screens of the matrix: time, readings, no sensor, dark, CO2 alert, WiFi setup and the download of the saved readings](docs/img/matrix_screens.png)
 
-The time and the readings start in the first column on the left. The digit 1 has an empty first column in the font, so it looks shifted by one dot. The dashes shown without the sensor, the download icon and its progress are centered.
+The time, the labels and the CO2 value start in the first column on the left. The digit 1 has an empty first column in the font, so it looks shifted by one dot. The temperature, the humidity, the dashes shown without the sensor, the download icon and its progress are centered.
 
 In `minifont.h` a few characters stand for pictures: `(` is the moon, `Z` is "zzz", `v` is the check mark and `/` is the percent sign of the download progress.
 

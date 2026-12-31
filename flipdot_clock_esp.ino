@@ -449,6 +449,10 @@ void update_screen() {
   slog("Got GPS fix?: ");
   slogln(gps_got_fix == true);
 
+  // Texts start in the first column, only the temperature, the humidity and
+  // the dashes are centered
+  bool center = false;
+
   if (download_is_old()) download_on_screen = false;
   alert_on_screen = false;
   alert_picture_on_screen = false;
@@ -482,6 +486,7 @@ void update_screen() {
     case TEMPERATURE: {
       if (timeinfo.tm_sec % 10 < 5) {
         write_reading(temperature, "C");
+        center = true;
       } else {
         strcpy(screen_chars, "Temp.");
       }
@@ -490,6 +495,7 @@ void update_screen() {
     case HUMIDITY: {
       if (timeinfo.tm_sec % 10 < 5) {
         write_reading(humidity, "%");
+        center = true;
       } else {
         strcpy(screen_chars, "RH%");
       }
@@ -516,10 +522,9 @@ void update_screen() {
     co2_alert_draw(true);
   } else {
     clear_screen(&screen_cursor);
-    // all texts start in the first column, only the dashes are centered
     int ret = put_string(&screen_cursor, screen_chars);
     check_error(ret, "update_screen()");
-    if (strcmp(screen_chars, NO_READING) == 0) center_screen(&screen_cursor);
+    if (center || strcmp(screen_chars, NO_READING) == 0) center_screen(&screen_cursor);
   }
 
   set_mask(&screen_cursor, 1);
