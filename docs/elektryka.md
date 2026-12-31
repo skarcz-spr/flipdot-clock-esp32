@@ -121,7 +121,13 @@ Wiersze mają osobne wyjście do zapalania i do gaszenia:
 | zapal | 3A | 1G | 1F | 1E | 1D | 1C | 1B | 1A | 3E |
 | zgaś | 3B | 2G | 2F | 2E | 2D | 2C | 2B | 2A | 3F |
 
-Osobne linie sugerują, że na matrycy są diody, które rozdzielają oba kierunki prądu i nie wpuszczają go do sąsiednich cewek. Kod tego nie potwierdza.
+### Schemat matrycy
+
+![Schemat matrycy 28 × 9: wyjścia i nóżki obu układów FP2800A, cewka i dwie diody każdej kropki, prąd przy zapalaniu i gaszeniu](img/schemat_matrycy.svg)
+
+Ten sam schemat: [PNG](img/schemat_matrycy.png), po angielsku [SVG](img/matrix_schematic.svg) i [PNG](img/matrix_schematic.png).
+
+Osobne linie wierszy sugerują, że przy każdej kropce są dwie diody. Rozdzielają one oba kierunki prądu i nie wpuszczają go do sąsiednich cewek. Tak są opisane podobne panele ([Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)), ale na tym panelu trzeba to sprawdzić.
 
 Jeśli na innym panelu kolumny lub wiersze są pomieszane, trzeba zmienić `x_to_fp_addr()` i `y_to_fp_addr()` w `flipdot_interface.cpp`.
 
@@ -185,11 +191,12 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 - Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
 - Wartości rezystorów przycisków.
 - Czy `~EN` ma rezystor podciągający i czy jest układ RC.
-- Czy płytka ma diody przy matrycy.
+- Czy przy każdej kropce są dwie diody i czy ich kierunek zgadza się ze [schematem](#schemat-matrycy).
 
 ## Źródła
 
 - Zdjęcia płytek ALPHA i BETA
 - Kod: `config.hpp`, `flipdot_interface.cpp`, `flipdot_clock_esp.ino`, `gps_interface.cpp`, `scd30_interface.cpp`, `oled_display.cpp`
 - [Karta katalogowa FP2800A](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf)
+- Opisy podobnych paneli: [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)
 - [Espressif: Boot Mode Selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html)

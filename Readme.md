@@ -136,6 +136,10 @@ The flipdot matrix is controlled by shifting in two 8-bit words into shift regis
 
 After the X and Y data is loaded into the shift registers and latched, pulling the EN pin low will enable the flipdot controllers and flip a single pixel.
 
+![Schematic of the 28 × 9 matrix: outputs and pins of both FP2800A chips, the coil and two diodes of every dot, current for set and reset](docs/img/matrix_schematic.svg)
+
+The schematic ([PNG](docs/img/matrix_schematic.png)) is made from the tables in `flipdot_interface.cpp` and the [FP2800A datasheet](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf). The two diodes per dot come from descriptions of similar panels ([Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)) and have not been checked on this one.
+
 > [!NOTE]
 > the X and Y coordinate addresses might not be in order on some flipdot displays. Check this if your lines/columns are out of order. The mapping for the flipdot display can be found in `flipdot_interface.cpp` under `x_to_fp_addr()` and `y_to_fp_addr()`.
 
