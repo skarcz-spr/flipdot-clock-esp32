@@ -10,10 +10,12 @@
 
 #include "co2_alert.hpp"
 #include "config.hpp"
+#include "data_log.hpp"
 #include "data_page.hpp"
 #include "setup_page.hpp"
 #include "time_data.hpp"
 #include "time_zone.hpp"
+#include "update_page.hpp"
 #include "util.h"
 #include "wifi_manager.hpp"
 
@@ -23,6 +25,7 @@ static DNSServer dns;
 static bool active = false;
 static bool data_mode = false; // the page with the readings, not the setup
 static void (*download_callback)(int percent) = nullptr;
+static void (*update_callback)(int percent) = nullptr;
 static void (*press_callback)(int button) = nullptr;
 static void (*play_callback)(int animation) = nullptr;
 static ClockButtons (*buttons_state)() = nullptr;
@@ -55,6 +58,7 @@ bool ap_portal_is_in_use() { return active && WiFi.softAPgetStationNum() > 0; }
 bool ap_portal_home_in_use() { return last_home_ms != 0 && millis() - last_home_ms < 60000; }
 bool ap_portal_has_clients() { return !data_mode && ap_portal_is_in_use(); }
 void ap_portal_on_download(void (*callback)(int percent)) { download_callback = callback; }
+void ap_portal_on_update(void (*callback)(int percent)) { update_callback = callback; }
 void ap_portal_on_buttons(void (*press)(int button), void (*play)(int animation), ClockButtons (*state)()) {
   press_callback = press;
   play_callback = play;
@@ -288,19 +292,19 @@ static void send_buttons() {
   server.send(200, "application/json", text);
 }
 
-// The buttons of the clock are only on the page in the home network
-static bool refuse_buttons() {
+// The buttons of the clock and the update are only in the home network
+static bool refuse_not_home() {
   if (is_from_home()) return false;
   server.send(403, "text/plain", "Forbidden");
   return true;
 }
 
 static void on_buttons() {
-  if (!refuse_buttons()) send_buttons();
+  if (!refuse_not_home()) send_buttons();
 }
 
 static void on_press() {
-  if (refuse_buttons()) return;
+  if (refuse_not_home()) return;
   String button = server.arg("on"), animation = server.arg("play");
   if (press_callback && button.length() == 1 && button[0] >= '0' && button[0] <= '3') {
     press_callback(button[0] - '0');
@@ -311,6 +315,30 @@ static void on_press() {
     return;
   }
   send_buttons();
+}
+
+static void on_update_page() {
+  if (!refuse_not_home()) update_page_send(server);
+}
+
+static void on_update_info() {
+  if (!refuse_not_home()) update_page_send_info(server);
+}
+
+static void on_update_unlock() {
+  if (!refuse_not_home()) update_page_unlock(server);
+}
+
+// Everything else waits until the whole file is here, like during a download
+static void on_update_part() {
+  // not while somebody is standing at the clock and using one of its networks
+  update_page_receive(server, is_from_home() && !active, [](int percent) {
+    if (update_callback) update_callback(percent);
+  });
+}
+
+static void on_update_end() {
+  if (!refuse_not_home()) update_page_finish(server);
 }
 
 static void send_ok() { server.send(200, "text/plain", "OK"); }
@@ -508,6 +536,12 @@ static void run_server(bool on) {
     server.on("/disconnect", HTTP_POST, on_disconnect);
     server.on("/buttons", on_buttons);
     server.on("/press", HTTP_POST, on_press);
+    static const char *headers[] = {UPDATE_HEADER};
+    server.collectHeaders(headers, 1);
+    server.on("/update", HTTP_GET, on_update_page);
+    server.on("/update", HTTP_POST, on_update_end, on_update_part);
+    server.on("/update/info", on_update_info);
+    server.on("/update/unlock", HTTP_POST, on_update_unlock);
     server.onNotFound(on_other);
   }
   server.begin();
@@ -566,6 +600,11 @@ void ap_portal_update() {
   run_server(active || at_home);
   if (at_home || !home_page) run_name(at_home);
   if (server_runs) server.handleClient();
+  if (update_page_wants_restart()) {
+    data_log_save();
+    ESP.restart();
+  }
+  if (WiFi.isConnected() && millis() >= UPDATE_CONFIRM_MS) update_page_confirm();
   if (!active) return;
 
   dns.processNextRequest();

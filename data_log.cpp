@@ -197,6 +197,8 @@ void data_log_update() {
   if (n_pending >= SAVE_TOGETHER) save_pending();
 }
 
+void data_log_save() { save_pending(); }
+
 size_t data_log_count() { return n_saved + n_pending; }
 
 // True if the whole sector is older: the next one begins before that minute

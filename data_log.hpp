@@ -19,6 +19,8 @@ void data_log_init();
 void data_log_add_reading(float co2, float temperature, float humidity);
 // Call often.
 void data_log_update();
+// Call before a restart: saves the readings still waiting for it.
+void data_log_save();
 
 // How many readings there are, also those waiting to be saved
 size_t data_log_count();

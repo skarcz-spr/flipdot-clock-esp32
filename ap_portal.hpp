@@ -13,6 +13,8 @@ void ap_portal_start_data();
 bool ap_portal_data_is_active();
 // The function is called while the CSV file is being sent, with the progress in percent
 void ap_portal_on_download(void (*callback)(int percent));
+// The same while a new program is being received, before the clock restarts with it
+void ap_portal_on_update(void (*callback)(int percent));
 
 // Call often.
 void ap_portal_update();
@@ -24,7 +26,8 @@ void ap_portal_finish();
 bool ap_portal_take_back_to_time();
 
 // The page with the readings can also be opened from the home network, by many
-// devices. From there only the buttons of the clock can be pressed.
+// devices. From there only the buttons of the clock can be pressed, and with the
+// password of the WiFi the program can be changed.
 bool ap_portal_home_page_is_enabled();
 
 struct ClockButtons {

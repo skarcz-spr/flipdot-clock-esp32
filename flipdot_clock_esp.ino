@@ -85,7 +85,7 @@ int address_step() {
   return min((unsigned long)5, 1 + (elapsed - ADDRESS_MESSAGE_MS) / ADDRESS_NUMBER_MS);
 }
 
-// Progress of a CSV download, shown on the matrix
+// Progress of a CSV download or of an update of the program, shown on the matrix
 bool download_on_screen = false;
 int download_percent = 0;
 unsigned long download_progress_ms = 0;
@@ -171,6 +171,7 @@ void setup() {
   data_log_init();
   ap_portal_init();
   ap_portal_on_download(show_download);
+  ap_portal_on_update(show_update);
   ap_portal_on_buttons(press_from_page, play_from_page, buttons_for_page);
 
   // init gps
@@ -514,8 +515,9 @@ void write_co2_reading() {
 
 // An arrow pointing into a tray, like on the download button of the page. Shown
 // while the network with the saved readings is open.
-void draw_download_icon() {
-  static const char *const picture[SCREEN_H] = {
+// For an update of the program the arrow points up.
+void draw_download_icon(bool up = false) {
+  static const char *const down_picture[SCREEN_H] = {
     "......#......",
     "......#......",
     "......#......",
@@ -526,6 +528,18 @@ void draw_download_icon() {
     "#...........#",
     "#############",
   };
+  static const char *const up_picture[SCREEN_H] = {
+    "......#......",
+    ".....###.....",
+    "....#####....",
+    "......#......",
+    "......#......",
+    "#.....#.....#",
+    "#...........#",
+    "#...........#",
+    "#############",
+  };
+  const char *const *picture = up ? up_picture : down_picture;
   const int left = 7;
 
   clear_screen(&screen_cursor);
@@ -553,7 +567,7 @@ void draw_download() {
 
 // Called during the download, the main loop waits then. The number changes
 // every 10%, because every change turns dots and makes noise.
-void show_download(int percent) {
+void show_progress(int percent, bool up) {
   bool starting = percent == 0;
   percent = percent / 10 * 10;
   if (starting) {
@@ -572,7 +586,7 @@ void show_download(int percent) {
   alert_on_screen = false;
   alert_picture_on_screen = false;
   if (percent == 0) {
-    draw_download_icon();
+    draw_download_icon(up);
   } else {
     snprintf(screen_chars, sizeof(screen_chars), "%d/", percent);
     put_centered(&screen_cursor, screen_chars);
@@ -580,6 +594,9 @@ void show_download(int percent) {
   }
   flipdot_write_screen(&screen_cursor, false);
 }
+
+void show_download(int percent) { show_progress(percent, false); }
+void show_update(int percent) { show_progress(percent, true); }
 
 void update_screen() {
   if (!wifi_is_configured()) { slogln("WiFi not configured. Type `config`."); }

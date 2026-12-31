@@ -4,6 +4,7 @@
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
+#include <mbedtls/md.h>
 
 #include "ap_portal.hpp"
 #include "config.hpp"
@@ -70,6 +71,21 @@ void wifi_trial_reset() {
   if (trial_state == TRIAL_RUNNING) return;
   trial_state = TRIAL_NONE;
   if (config_state == NONE) new_ssid = "";
+}
+
+bool wifi_has_password() { return !saved_password.isEmpty(); }
+
+bool wifi_password_proves(const String &message, const String &code) {
+  uint8_t mac[32];
+  if (!wifi_has_password() || code.length() != 64) return false;
+  if (mbedtls_md_hmac(mbedtls_md_info_from_type(MBEDTLS_MD_SHA256), (const uint8_t *)saved_password.c_str(), saved_password.length(),
+                      (const uint8_t *)message.c_str(), message.length(), mac) != 0) return false;
+  char text[65];
+  for (int i = 0; i < 32; i += 1) snprintf(text + 2 * i, 3, "%02x", mac[i]);
+  // always the whole text, so that the time tells nothing
+  int different = 0;
+  for (int i = 0; i < 64; i += 1) different |= text[i] ^ code[i];
+  return different == 0;
 }
 
 bool wifi_password_is_valid(const String &password) {

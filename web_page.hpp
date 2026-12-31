@@ -5,7 +5,7 @@
 // The common look of the two pages opened on a phone: styles, text made of dots
 // and the Disconnect button.
 //
-// name: the title in dots, only letters from "DATA" and "SETUP"
+// name: the title in dots, only letters from "DATA", "SETUP" and "UPDATE"
 // styles: more styles, "</style>" and <title>
 // body: <main id=m> ... </main>
 // script: has to define

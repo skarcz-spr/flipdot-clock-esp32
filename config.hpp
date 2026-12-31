@@ -58,6 +58,17 @@
 #define HOME_NAME "clock"
 // Key in flash: 0 = not there
 #define HOME_PAGE_PREF "home_page"
+// The program, shown on the page for updating it. Change it with every release.
+#define FIRMWARE_VERSION "31 Dec 2026, 17:00"
+// After this many wrong passwords on that page nobody can try for a while
+#define UPDATE_MAX_WRONG 5
+#define UPDATE_BLOCK_MS 60000
+// The page gets the answer first, then the clock restarts
+#define UPDATE_RESTART_DELAY_MS 1500
+// A new program is kept when it has worked for this long and is connected to WiFi.
+// Before that a restart brings back the previous one.
+#define UPDATE_CONFIRM_MS 60000
+
 // How often to repeat the instructions on serial
 #define AP_INFO_INTERVAL_MS 30000
 // Open it if there is no WiFi connection this long after power-up
