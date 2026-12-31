@@ -313,9 +313,23 @@ void poll_setup_message() {
 
   // The first connection after power-up, later ones do not disturb
   static bool was_connected = false;
+  static bool address_is_good = false;
+  static IPAddress first_address;
   if (!was_connected && WiFi.isConnected()) {
     was_connected = true;
+    first_address = WiFi.localIP();
     if (state == TRIAL_NONE && setup_message == MESSAGE_NONE && !is_dark()) {
+      setup_message = MESSAGE_OK;
+      ok_since_ms = millis();
+      show_address(WiFi.localIP());
+    }
+  }
+
+  // The first address did not work and the clock got another one
+  if (was_connected && !address_is_good && ntp_synced && WiFi.isConnected()) {
+    address_is_good = true;
+    bool free_screen = setup_message == MESSAGE_NONE || (setup_message == MESSAGE_OK && address_on_screen);
+    if (state == TRIAL_NONE && free_screen && !is_dark() && WiFi.localIP() != first_address) {
       setup_message = MESSAGE_OK;
       ok_since_ms = millis();
       show_address(WiFi.localIP());
@@ -354,9 +368,33 @@ void poll_setup_message() {
 }
 
 // Quick, non-blocking work that has to be done often
+// Connected, but no time comes: maybe the address is from a router without
+// internet, so ask for another one
+void poll_time_from_wifi() {
+  static bool was_connected = false;
+  static unsigned long waiting_since_ms = 0;
+  static int tries = 0;
+
+  bool connected = WiFi.isConnected();
+  if (!connected) ntp_synced = false;
+  if (ntp_synced) tries = 0;
+
+  bool in_use = ap_portal_is_active() || ap_portal_data_is_active() || ap_portal_home_in_use();
+  if (!connected || !was_connected || ntp_synced || in_use) waiting_since_ms = millis();
+  was_connected = connected;
+
+  unsigned long wait_ms = tries < TIME_RETRY_COUNT ? TIME_RETRY_MS : TIME_RETRY_SLOW_MS;
+  if (millis() - waiting_since_ms < wait_ms) return;
+  waiting_since_ms = millis();
+  if (!wifi_manager_reconnect()) return;
+  if (tries < TIME_RETRY_COUNT) tries += 1;
+  slogln("[WiFi] No time from this network, asking for a new address.");
+}
+
 void poll_background() {
   wifi_manager_poll_serial();
   if (wifi_manager_update()) sntp_restart();
+  poll_time_from_wifi();
   poll_setup_message();
   poll_setup_button();
   ap_portal_update();

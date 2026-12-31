@@ -42,3 +42,5 @@ bool ap_portal_is_scanning();
 bool ap_portal_has_clients();
 // Somebody is connected to any of the two networks
 bool ap_portal_is_in_use();
+// The page with the readings was used in the home network in the last minute
+bool ap_portal_home_in_use();

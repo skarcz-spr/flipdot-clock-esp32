@@ -35,6 +35,7 @@ static bool back_to_time = false;
 // the page with the readings in the home network
 static bool home_page = true;
 static bool server_runs = false;
+static unsigned long last_home_ms = 0;
 static bool name_works = false; // clock.local
 
 struct FoundNetwork {
@@ -51,6 +52,7 @@ bool ap_portal_is_active() { return active && !data_mode; }
 bool ap_portal_data_is_active() { return active && data_mode; }
 bool ap_portal_is_scanning() { return scanning; }
 bool ap_portal_is_in_use() { return active && WiFi.softAPgetStationNum() > 0; }
+bool ap_portal_home_in_use() { return last_home_ms != 0 && millis() - last_home_ms < 60000; }
 bool ap_portal_has_clients() { return !data_mode && ap_portal_is_in_use(); }
 void ap_portal_on_download(void (*callback)(int percent)) { download_callback = callback; }
 void ap_portal_on_buttons(void (*press)(int button), void (*play)(int animation), ClockButtons (*state)()) {
@@ -161,7 +163,9 @@ static String clock_time() {
 }
 
 static bool is_from_home() {
-  return home_page && WiFi.isConnected() && server.client().localIP() == WiFi.localIP();
+  bool from_home = home_page && WiFi.isConnected() && server.client().localIP() == WiFi.localIP();
+  if (from_home) last_home_ms = millis();
+  return from_home;
 }
 
 // Everything except the readings is only for the clock's own networks

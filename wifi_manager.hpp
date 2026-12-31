@@ -9,6 +9,10 @@ void wifi_manager_init();
 // Returns true once for every newly established connection.
 bool wifi_manager_update();
 
+// Drops the connection and asks the saved network for an address again.
+// Returns false if new settings are just being entered or tried out.
+bool wifi_manager_reconnect();
+
 // Reads the `config` dialog from the serial port. Never waits for input.
 void wifi_manager_poll_serial();
 

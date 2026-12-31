@@ -108,6 +108,12 @@ void wifi_manager_init() {
   if (wifi_is_configured()) start_connecting(saved_ssid, saved_password);
 }
 
+bool wifi_manager_reconnect() {
+  if (config_state != NONE || !wifi_is_configured()) return false;
+  start_connecting(saved_ssid, saved_password);
+  return true;
+}
+
 bool wifi_manager_update() {
   bool connected = WiFi.isConnected();
 
@@ -162,7 +168,9 @@ bool wifi_manager_update() {
   was_connected = connected;
   if (just_connected) {
     slog("[WiFi] Local IP: ");
-    slogln(WiFi.localIP());
+    slog(WiFi.localIP());
+    slog(", router: ");
+    slogln(WiFi.gatewayIP());
   }
   return just_connected;
 }

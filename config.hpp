@@ -14,6 +14,12 @@
 #define WIFI_TEST_TIMEOUT_MS 20000
 // How often to retry when the saved network is unavailable
 #define WIFI_RETRY_INTERVAL_MS 60000
+// Some networks have two routers that give out addresses, and one of them may
+// have no internet. When no time comes, connect again to get another address:
+// this many times quickly, later only now and then.
+#define TIME_RETRY_MS 15000
+#define TIME_RETRY_COUNT 12
+#define TIME_RETRY_SLOW_MS 600000
 // How long to wait for the time after power-up before showing sensor readings
 #define BOOT_TIME_WAIT_MS 15000
 

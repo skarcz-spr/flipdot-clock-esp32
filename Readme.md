@@ -87,6 +87,8 @@ A short press of any button ends it. In the dark it is shown only if the network
 If a GPS fix is acquired, the clock uses GPS time as the time source.
 #### NTP
 If the clock is connected to a WiFi network, it uses NTP time to get the UTC time.
+
+If the clock is connected but gets no time for 15 seconds, it connects again and asks for a new address, 12 times and then every 10 minutes. This helps when two routers give out addresses in one network and one of them has no internet. The better fix is to turn off the DHCP server in one of them. It does not reconnect while one of its own networks is open or somebody is using the page with the readings.
 #### Localtime
 If GPS or NTP time has been acquired once, but it is no longer available, then the clock uses the ESP32's local time as the time source. This might drift over time.
 #### Priority
