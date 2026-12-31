@@ -119,28 +119,30 @@ void co2_alert_update(bool reading_valid, float ppm) {
   }
 }
 
-static const int TRIANGLE_SZ = 9;
-static const char *const TRIANGLE[TRIANGLE_SZ] = {
-  "....#....",
-  "...###...",
-  "...#.#...",
-  "..##.##..",
-  "..##.##..",
-  ".###.###.",
-  ".#######.",
-  "####.####",
-  "#########",
+// The first and the last column of the display stay free
+static const int TRIANGLE_X = 1;
+static const int TRIANGLE_W = 7;
+static const char *const TRIANGLE[SCREEN_H] = {
+  "...#...",
+  "..###..",
+  "..#.#..",
+  "..#.#..",
+  ".##.##.",
+  ".##.##.",
+  ".#####.",
+  "###.###",
+  "#######",
 };
 
 void co2_alert_draw(bool triangle_visible) {
   clear_screen(&screen_cursor);
   if (triangle_visible) {
-    for (int y = 0; y < TRIANGLE_SZ; y += 1) {
-      for (int x = 0; x < TRIANGLE_SZ; x += 1) {
-        screen_cursor.scr[y * SCREEN_W + x] = TRIANGLE[y][x] == '#';
+    for (int y = 0; y < SCREEN_H; y += 1) {
+      for (int x = 0; x < TRIANGLE_W; x += 1) {
+        screen_cursor.scr[y * SCREEN_W + TRIANGLE_X + x] = TRIANGLE[y][x] == '#';
       }
     }
   }
-  screen_cursor.x = TRIANGLE_SZ + 2;
+  screen_cursor.x = TRIANGLE_X + TRIANGLE_W + 2;
   check_error(put_string(&screen_cursor, "CO2"), "co2_alert_draw()");
 }

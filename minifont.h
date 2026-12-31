@@ -175,19 +175,20 @@ const font_char_t font_nine = {
   }
 };
 
+// narrow, so that the time leaves the first and the last column free
 const font_char_t font_colon = {
-  .advance = 3,
+  .advance = 2,
   .gap = CHAR_GAP,
   .data = (const uint8_t[]){
-    0, 0, 0,
-    0, 1, 0,
-    0, 1, 0,
-    0, 1, 0,
-    0, 0, 0,
-    0, 1, 0,
-    0, 1, 0,
-    0, 1, 0,
-    0, 0, 0,
+    0, 0,
+    0, 1,
+    0, 1,
+    0, 1,
+    0, 0,
+    0, 1,
+    0, 1,
+    0, 1,
+    0, 0,
   }
 };
 
@@ -586,20 +587,20 @@ const font_char_t font_BIG_F = {
   }
 };
 
-// check mark, with an empty column to separate it from the text
+// check mark
 const font_char_t font_check = {
-  .advance = 8,
+  .advance = 6,
   .gap = 0,
   .data = (const uint8_t[]) {
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 1,
-    0, 0, 0, 0, 0, 0, 1, 0,
-    0, 1, 0, 0, 0, 1, 0, 0,
-    0, 0, 1, 0, 1, 0, 0, 0,
-    0, 0, 0, 1, 0, 0, 0, 0,
-    0, 0, 0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
+    0, 0, 0, 0, 0, 1,
+    1, 0, 0, 0, 1, 0,
+    0, 1, 0, 1, 0, 0,
+    0, 0, 1, 0, 0, 0,
+    0, 0, 0, 0, 0, 0,
   }
 };
 

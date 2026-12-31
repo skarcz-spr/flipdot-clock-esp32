@@ -437,16 +437,7 @@ void print_help() {
 }
 
 void write_time_text() {
-  if (timeinfo.tm_hour / 10 == 0) {
-    screen_chars[0] = '_';
-  } else {
-    screen_chars[0] = '0' + (timeinfo.tm_hour / 10);
-  }
-  screen_chars[1] = '0' + (timeinfo.tm_hour % 10);
-  screen_chars[2] = ':';
-  screen_chars[3] = '0' + (timeinfo.tm_min / 10);
-  screen_chars[4] = '0' + (timeinfo.tm_min % 10);
-  screen_chars[5] = 0;
+  snprintf(screen_chars, sizeof(screen_chars), "%d:%02d", timeinfo.tm_hour, timeinfo.tm_min);
 }
 
 const char *const NO_READING = "---";
@@ -499,9 +490,7 @@ void draw_download() {
     draw_download_icon();
     return;
   }
-  clear_screen(&screen_cursor);
-  put_string(&screen_cursor, "100/"); // the slash is drawn as a percent sign
-  center_screen(&screen_cursor);
+  put_centered(&screen_cursor, "100/"); // the slash is drawn as a percent sign
   set_mask(&screen_cursor, 1);
 }
 
@@ -528,10 +517,8 @@ void show_download(int percent) {
   if (percent == 0) {
     draw_download_icon();
   } else {
-    clear_screen(&screen_cursor);
     snprintf(screen_chars, sizeof(screen_chars), "%d/", percent);
-    put_string(&screen_cursor, screen_chars);
-    center_screen(&screen_cursor);
+    put_centered(&screen_cursor, screen_chars);
     set_mask(&screen_cursor, 1);
   }
   flipdot_write_screen(&screen_cursor, false);
@@ -548,9 +535,7 @@ void update_screen() {
   slog("Got GPS fix?: ");
   slogln(gps_got_fix == true);
 
-  // Texts start in the first column, only the temperature, the humidity and
-  // the dashes are centered
-  bool center = false;
+  bool show_moon = false;
 
   if (download_is_old()) download_on_screen = false;
   alert_on_screen = false;
@@ -570,7 +555,7 @@ void update_screen() {
     return;
   } else if (is_dark()) {
     slog("Light too low to update screen.");
-    strcpy(screen_chars, " (Z");
+    show_moon = true;
   } else {
     switch (get_content_to_show()) {
     case TIME: {
@@ -589,7 +574,6 @@ void update_screen() {
     case TEMPERATURE: {
       if (timeinfo.tm_sec % 10 < 5) {
         write_reading(temperature, "C");
-        center = true;
       } else {
         strcpy(screen_chars, "Temp.");
       }
@@ -598,7 +582,6 @@ void update_screen() {
     case HUMIDITY: {
       if (timeinfo.tm_sec % 10 < 5) {
         write_reading(humidity, "%");
-        center = true;
       } else {
         strcpy(screen_chars, "Rh%"); // h is a thin H
       }
@@ -624,10 +607,15 @@ void update_screen() {
   if (alert_picture_on_screen) {
     co2_alert_draw(true);
   } else {
-    clear_screen(&screen_cursor);
-    int ret = put_string(&screen_cursor, screen_chars);
+    int ret;
+    if (show_moon) {
+      // the moon has its own place
+      clear_screen(&screen_cursor);
+      ret = put_string(&screen_cursor, " (Z");
+    } else {
+      ret = put_centered(&screen_cursor, screen_chars);
+    }
     check_error(ret, "update_screen()");
-    if (center || strcmp(screen_chars, NO_READING) == 0) center_screen(&screen_cursor);
   }
 
   set_mask(&screen_cursor, 1);

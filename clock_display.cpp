@@ -3,6 +3,7 @@
 #include "util.h"
 
 #include <memory.h>
+#include <string.h>
 #include <Arduino.h>
 
 bool check_error(int screen_error, const char *tag) {
@@ -81,6 +82,24 @@ int put_string(screen_cursor_t *cur, const char *str) {
     str += 1;
   }
   return 0;
+}
+
+int put_centered(screen_cursor_t *cur, const char *str) {
+  clear_screen(cur);
+  bool is_time = str[0] >= '0' && str[0] <= '9' && strchr(str, ':') != nullptr;
+  if (is_time) {
+    // Measured by the width of the characters and not by the dots, so that the
+    // digits do not move when a narrow 1 comes or goes
+    int width = 0;
+    for (const char *c = str; *c != 0; c += 1) {
+      const font_char_t *fnt = get_char_font(*c);
+      if (fnt != nullptr) width += fnt->advance + (c[1] != 0 ? fnt->gap : 0);
+    }
+    if (width < SCREEN_W) cur->x = (SCREEN_W - width) / 2;
+  }
+  int ret = put_string(cur, str);
+  if (!is_time) center_screen(cur);
+  return ret;
 }
 
 int put_string_animation(screen_cursor_t *cur, const char *str, uint32_t delay_ms_per_segment, bool reverse) {

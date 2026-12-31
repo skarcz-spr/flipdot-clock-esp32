@@ -45,6 +45,10 @@ void clear_screen(screen_cursor_t *cur);
 // Move the text to the middle, measured by the lit dots
 void center_screen(screen_cursor_t *cur);
 
+// Clears the screen and puts the text in the middle. Texts of the clock have at
+// most 26 columns, so the first and the last one stay free.
+int put_centered(screen_cursor_t *cur, const char *str);
+
 void set_mask(screen_cursor_t *cur, uint8_t val);
 
 bool check_error(int screen_error, const char *tag);
