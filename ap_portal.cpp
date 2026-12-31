@@ -462,7 +462,7 @@ static void open_network(bool for_data) {
   // Constant reconnecting changes channels and would throw phones out
   WiFi.setAutoReconnect(false);
   WiFi.softAPConfig(ip, ip, IPAddress(255, 255, 255, 0));
-  bool started = for_data ? WiFi.softAP(DATA_AP_SSID, DATA_AP_PASSWORD, 1, 0, 1) // one phone
+  bool started = for_data ? WiFi.softAP(DATA_AP_SSID, DATA_AP_PASSWORD, 1, 0, DATA_AP_MAX_CLIENTS)
                           : WiFi.softAP(AP_SSID, AP_PASSWORD);
   if (!started) {
     Serial.println("[AP] Could not start the network.");

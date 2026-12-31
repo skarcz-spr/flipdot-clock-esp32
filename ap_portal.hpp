@@ -7,7 +7,7 @@ void ap_portal_init();
 
 // Opens the network, or extends the time if it is already open.
 void ap_portal_start();
-// Opens another network with a page with the saved readings, for one phone.
+// Opens another network with a page with the saved readings, for DATA_AP_MAX_CLIENTS devices.
 // Nothing can be changed there, the page can only close the network. Only one of the two networks can be open.
 void ap_portal_start_data();
 bool ap_portal_data_is_active();

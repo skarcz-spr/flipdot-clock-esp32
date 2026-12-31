@@ -183,7 +183,7 @@ There are two ways to see them.
 
 **In the home network:** open http://clock.local (mDNS, `HOME_NAME` in `config.hpp`) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. From there only the [buttons of the clock](#buttons-on-the-page) can be pressed, the settings cannot be changed: all other requests are refused. The switch turns off the buttons too. Some networks, for example for guests, do not let devices see each other.
 
-**Without a home network:** hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a download icon in the meantime. Only one phone can connect, and the network closes after 5 minutes without use or with `Disconnect`.
+**Without a home network:** hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a download icon in the meantime. Two devices can connect at once, for example a phone and a computer (`DATA_AP_MAX_CLIENTS`). The network closes for both after 5 minutes without use or with `Disconnect`. The clock answers one of them at a time, so during a download the other one waits.
 
 ![Page with the readings: CO2 from 24 hours and 7 days, temperature, the question before disconnecting](docs/img/data_page.png)
 

@@ -25,6 +25,8 @@
 // The same for the page with the saved readings
 #define DATA_AP_SSID "Clock-Data"
 #define DATA_AP_PASSWORD "clock1234"
+// How many devices can connect at once, for example a phone and a computer
+#define DATA_AP_MAX_CLIENTS 2
 // It closes when the page was not used for this long
 #define DATA_AP_IDLE_MS 300000
 // How long it stays open after "Disconnect", so that the answer gets to the phone
