@@ -447,21 +447,14 @@ void update_screen() {
   slog("Got GPS fix?: ");
   slogln(gps_got_fix == true);
 
-  // Everything is centered except the time, whose digits should not move
-  // around, the moon, which has its own position, and WIFI, which leaves
-  // room for the check mark
-  bool center = true;
-
   if (download_is_old()) download_on_screen = false;
   alert_on_screen = false;
   alert_picture_on_screen = false;
 
   if (setup_message == MESSAGE_WIFI) {
     strcpy(screen_chars, "WIFI");
-    center = false;
   } else if (setup_message == MESSAGE_OK) {
     strcpy(screen_chars, "WIFIv"); // v is the check mark
-    center = false;
   } else if (setup_message == MESSAGE_DATA || (download_on_screen && download_percent == 100)) {
     draw_download();
     print_screen(&screen_cursor);
@@ -469,7 +462,6 @@ void update_screen() {
   } else if (is_dark()) {
     slog("Light too low to update screen.");
     strcpy(screen_chars, " (Z");
-    center = false;
   } else {
     switch (get_content_to_show()) {
     case TIME: {
@@ -482,7 +474,6 @@ void update_screen() {
         write_co2_reading();
       } else {
         write_time_text();
-        center = false;
       }
       break;
     }
@@ -509,7 +500,6 @@ void update_screen() {
 
       if (got_time_at_all && phase == 2) {
         write_time_text();
-        center = false;
       } else if (show_value) {
         write_co2_reading();
       } else {
@@ -524,9 +514,9 @@ void update_screen() {
     co2_alert_draw(true);
   } else {
     clear_screen(&screen_cursor);
+    // all texts start in the first column
     int ret = put_string(&screen_cursor, screen_chars);
     check_error(ret, "update_screen()");
-    if (center) center_screen(&screen_cursor);
   }
 
   set_mask(&screen_cursor, 1);
