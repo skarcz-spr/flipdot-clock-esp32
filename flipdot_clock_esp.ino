@@ -62,6 +62,11 @@ enum SetupMessage {
 };
 SetupMessage setup_message = MESSAGE_NONE;
 
+// Progress of a CSV download, shown on the matrix
+bool download_on_screen = false;
+int download_percent = 0;
+unsigned long download_progress_ms = 0;
+
 // The CO2 alert is being shown in place of the time
 bool alert_on_screen = false;
 // ... and it is the turn of the picture with the blinking triangle
@@ -245,6 +250,7 @@ void poll_setup_message() {
   // a short press goes back to the normal screens
   if (button_pressed && !button_was_pressed) {
     setup_message = MESSAGE_NONE;
+    download_on_screen = false;
     wake_oled();
     // the TIME button hides the CO2 alert, but only if the user can see it
     if (alert_on_screen && get_pressed_button() == TIME) co2_alert_dismiss();
@@ -355,6 +361,9 @@ void write_co2_reading() {
   write_reading(co2 > 9999 ? 9999 : co2, "");
 }
 
+// 2.5V is high level. More than 2000 should be ok.
+bool is_dark() { return analogRead(PHOTODIODE) > 2000; }
+
 // An arrow pointing into a tray, like on the download button of the page. Shown
 // while the network with the saved readings is open.
 void draw_download_icon() {
@@ -380,43 +389,50 @@ void draw_download_icon() {
   }
 }
 
-// How much of the file has been downloaded, 0 = no download
-int download_percent = 0;
-unsigned long download_done_ms = 0;
-
-// The number has been on the matrix long enough, back to the arrow
-bool download_number_is_old() {
-  return setup_message == MESSAGE_DATA && download_percent > 0 && millis() - download_done_ms >= DOWNLOAD_DONE_MS;
+// The number has been on the matrix long enough
+bool download_is_old() {
+  return download_on_screen && millis() - download_progress_ms >= DOWNLOAD_DONE_MS;
 }
 
 void draw_download() {
-  if (download_percent == 100 && millis() - download_done_ms < DOWNLOAD_DONE_MS) {
-    clear_screen(&screen_cursor);
-    put_string(&screen_cursor, "100/"); // the slash is drawn as a percent sign
-    center_screen(&screen_cursor);
-    set_mask(&screen_cursor, 1);
+  if (!download_on_screen || download_percent != 100) {
+    draw_download_icon();
     return;
   }
-  // also after a download that was broken off
-  download_percent = 0;
-  draw_download_icon();
+  clear_screen(&screen_cursor);
+  put_string(&screen_cursor, "100/"); // the slash is drawn as a percent sign
+  center_screen(&screen_cursor);
+  set_mask(&screen_cursor, 1);
 }
 
 // Called during the download, the main loop waits then. The number changes
 // every 10%, because every change turns dots and makes noise.
 void show_download(int percent) {
-  if (percent == 0) download_percent = 0;
+  bool starting = percent == 0;
   percent = percent / 10 * 10;
-  if (percent <= download_percent) return;
+  if (starting) {
+    // In the home network this replaces the normal screen, but not in the dark,
+    // when the matrix is quiet
+    download_on_screen = setup_message == MESSAGE_DATA || (setup_message == MESSAGE_NONE && !is_dark());
+  } else if (percent <= download_percent) {
+    return;
+  }
   download_percent = percent;
-  download_done_ms = millis();
-  if (setup_message != MESSAGE_DATA) return;
+  download_progress_ms = millis();
+  if (!download_on_screen) return;
 
-  clear_screen(&screen_cursor);
-  snprintf(screen_chars, sizeof(screen_chars), "%d/", percent);
-  put_string(&screen_cursor, screen_chars);
-  center_screen(&screen_cursor);
-  set_mask(&screen_cursor, 1);
+  // the picture of the alert is no longer there to blink
+  alert_on_screen = false;
+  alert_picture_on_screen = false;
+  if (percent == 0) {
+    draw_download_icon();
+  } else {
+    clear_screen(&screen_cursor);
+    snprintf(screen_chars, sizeof(screen_chars), "%d/", percent);
+    put_string(&screen_cursor, screen_chars);
+    center_screen(&screen_cursor);
+    set_mask(&screen_cursor, 1);
+  }
   flipdot_write_screen(&screen_cursor, false);
 }
 
@@ -436,7 +452,7 @@ void update_screen() {
   // room for the check mark
   bool center = true;
 
-  int light_level = analogRead(PHOTODIODE);
+  if (download_is_old()) download_on_screen = false;
   alert_on_screen = false;
   alert_picture_on_screen = false;
 
@@ -446,11 +462,11 @@ void update_screen() {
   } else if (setup_message == MESSAGE_OK) {
     strcpy(screen_chars, "WIFIv"); // v is the check mark
     center = false;
-  } else if (setup_message == MESSAGE_DATA) {
+  } else if (setup_message == MESSAGE_DATA || (download_on_screen && download_percent == 100)) {
     draw_download();
     print_screen(&screen_cursor);
     return;
-  } else if (light_level > 2000) { // 2.5V is high level. More than 2000 should be ok.
+  } else if (is_dark()) {
     slog("Light too low to update screen.");
     strcpy(screen_chars, " (Z");
     center = false;
@@ -562,19 +578,21 @@ void loop() {
 
   SetupMessage shown_message = setup_message;
   bool shown_alert = co2_alert_is_active();
+  bool shown_download = download_on_screen;
   blink_alert(true);
   while (millis() < loop_pause_time_ms) {
     poll_background();
-    if (setup_message != shown_message || oled_wanted() != oled_is_on) break;
-    if (co2_alert_is_active() != shown_alert) break;
-    if (download_number_is_old()) break;
 
-    // poll for screen change
+    // poll for screen change, first, so that a short press is not lost
     DisplayedContent new_content = get_pressed_button();
     if (new_content != displayed_content) {
       displayed_content = new_content;
       break;
     }
+
+    if (setup_message != shown_message || oled_wanted() != oled_is_on) break;
+    if (co2_alert_is_active() != shown_alert) break;
+    if (download_on_screen != shown_download || download_is_old()) break;
 
     if (alert_picture_on_screen) blink_alert(false);
     delay(50);

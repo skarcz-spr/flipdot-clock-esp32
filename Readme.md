@@ -146,7 +146,7 @@ There are two ways to see them.
 
 **In the home network:** open http://clock.local (mDNS, `HOME_NAME` in `config.hpp`) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. Nothing can be changed from there: all other requests are refused. Some networks, for example for guests, do not let devices see each other.
 
-**Without a home network:** hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a download icon in the meantime. While the file is being downloaded, it shows the progress in steps of 10%, and `100%` stays for 3 seconds (`DOWNLOAD_DONE_MS`). Only one phone can connect, and the network closes after 5 minutes without use or with `Disconnect`.
+**Without a home network:** hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a download icon in the meantime. Only one phone can connect, and the network closes after 5 minutes without use or with `Disconnect`.
 
 ![Page with the readings: CO2 from 24 hours and 7 days, temperature, the question before disconnecting](docs/img/data_page.png)
 
@@ -157,7 +157,7 @@ In a window at least 1000 px wide, for example on a computer, the same page show
 - The gauge (on a computer: the row of dots) shows CO2 now, and the white mark is the alert threshold.
 - The statistics are separate for 8:00–20:00 (`DATA_DAY_START` and `DATA_DAY_END` in `config.hpp`) and for the whole period: average, number of alerts and time above the threshold. They are calculated from all readings with the current threshold.
 - The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The tiles show current values and switch to charts of temperature and humidity.
-- `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`.
+- `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`. In both networks the matrix shows the progress: the download icon, then steps of 10%, and `100%` for 3 seconds (`DOWNLOAD_DONE_MS`). Then it goes back to what it showed before. In the dark a download from the home network does not move the dots.
 - The hours under the charts are in the time zone of the phone or computer. The 8:00–20:00 statistics and the CSV file use the time zone of the clock.
 
 The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.

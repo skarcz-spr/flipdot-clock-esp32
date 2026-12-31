@@ -195,15 +195,12 @@ static void on_data() {
 
 static void on_csv() {
   if (refuse_data()) return;
-  if (is_from_home()) {
-    // the matrix goes on showing the time
-    data_page_send_csv(server, [](int percent) {});
-    return;
-  }
+  bool from_home = is_from_home();
   data_page_send_csv(server, [](int percent) {
     if (download_callback) download_callback(percent);
   });
-  started_ms = millis();
+  // the home network does not keep Clock-Data open
+  if (!from_home) started_ms = millis();
 }
 
 // The button on both pages. A download is always finished first, because
