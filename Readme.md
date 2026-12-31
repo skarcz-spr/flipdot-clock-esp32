@@ -28,7 +28,7 @@ The current version was compiled with version 3.3.13 of the ESP32 core. The prog
 | `config.hpp` | pins, times, names and passwords of the networks, defaults |
 | `clock_display.cpp`, `minifont.h` | drawing texts for the matrix, letters and digits |
 | `flipdot_interface.cpp` | driver of the matrix |
-| `startup_animation.cpp` | startup animation |
+| `animations.cpp` | startup animation and falling blocks |
 | `oled_display.cpp` | small OLED display |
 | `scd30_interface.cpp`, `gps_interface.cpp` | CO2 sensor, GPS |
 | `co2_alert.cpp` | CO2 alert and its settings |
@@ -49,12 +49,12 @@ Wiring, power supply and an illustrated explanation of how the flipdot is driven
 ### Startup animation
 ![Startup animation: a space invader walks in, blinks, waves, jumps and explodes, then a laser uncovers AGH](docs/img/startup_animation.gif)
 
-After power-up the clock plays an animation that takes about 15 seconds. It begins with a line that switches every dot on and off, so a dot that is stuck is easy to spot. The animation is in `startup_animation.cpp`.
+After power-up the clock plays an animation that takes about 15 seconds. It begins with a line that switches every dot on and off, so a dot that is stuck is easy to spot. The animation is in `animations.cpp`. It can be played again with the `Invader` button on the [readings page](#buttons-on-the-page).
 
-### Demo: falling blocks
-![Demo: blocks fall from the top, fill three rows, the rows blink and disappear from the middle](docs/img/demo_tetris.gif)
+### Falling blocks
+![Falling blocks: blocks fall from the top, fill three rows, the rows blink and disappear from the middle](docs/img/demo_tetris.gif)
 
-*Planned, not in the program yet.* The `Demo` button on the readings page in the home WiFi will play this animation. It takes about 13 seconds, and then the clock returns to the screen it showed before.
+The `Tetris` button on the [readings page](#buttons-on-the-page) plays this animation. It takes about 14 seconds, and then the clock returns to the screen it showed before.
 
 ### Buttons and screens
 | Button | Short press | Held for 5 seconds |
@@ -181,7 +181,7 @@ Every minute the clock saves CO2, temperature and humidity in flash. The last 30
 
 There are two ways to see them.
 
-**In the home network:** open http://clock.local (mDNS, `HOME_NAME` in `config.hpp`) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. Nothing can be changed from there: all other requests are refused. Some networks, for example for guests, do not let devices see each other.
+**In the home network:** open http://clock.local (mDNS, `HOME_NAME` in `config.hpp`) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. From there only the [buttons of the clock](#buttons-on-the-page) can be pressed, the settings cannot be changed: all other requests are refused. The switch turns off the buttons too. Some networks, for example for guests, do not let devices see each other.
 
 **Without a home network:** hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a download icon in the meantime. Only one phone can connect, and the network closes after 5 minutes without use or with `Disconnect`.
 
@@ -196,6 +196,13 @@ In a window at least 1000 px wide, for example on a computer, the same page show
 - The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The tiles show current values and switch to charts of temperature and humidity.
 - `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`. In both networks the matrix shows the progress: the download icon, then steps of 10%, and `100%` for 3 seconds (`DOWNLOAD_DONE_MS`). Then it goes back to what it showed before, and a short press of a button ends it sooner. In the dark a download from the home network does not move the dots.
 - The hours under the charts are in the time zone of the phone or computer. The 8:00–20:00 statistics and the CSV file use the time zone of the clock.
+
+#### Buttons on the page
+In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, `RH%` and `CO2`, on a phone after tapping `Clock`, on a computer at the top. They work like a short press of the real buttons and change only what the clock shows, the page always shows CO2. `TIME` hides a visible CO2 alert too. The yellow one is chosen on the clock.
+
+`Invader` and `Tetris` play an animation on the matrix. Any button on the page or on the clock ends it sooner. Nothing is played in the dark, because the matrix is loud, or when the clock shows something about its own networks.
+
+Everyone in the home network can press these buttons. The page opened from `Clock-Data` does not have them.
 
 The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.
 

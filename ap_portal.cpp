@@ -23,6 +23,9 @@ static DNSServer dns;
 static bool active = false;
 static bool data_mode = false; // the page with the readings, not the setup
 static void (*download_callback)(int percent) = nullptr;
+static void (*press_callback)(int button) = nullptr;
+static void (*play_callback)(int animation) = nullptr;
+static ClockButtons (*buttons_state)() = nullptr;
 static bool scanning = false;
 static unsigned long started_ms = 0;
 static unsigned long duration_ms = 0;
@@ -50,6 +53,11 @@ bool ap_portal_is_scanning() { return scanning; }
 bool ap_portal_is_in_use() { return active && WiFi.softAPgetStationNum() > 0; }
 bool ap_portal_has_clients() { return !data_mode && ap_portal_is_in_use(); }
 void ap_portal_on_download(void (*callback)(int percent)) { download_callback = callback; }
+void ap_portal_on_buttons(void (*press)(int button), void (*play)(int animation), ClockButtons (*state)()) {
+  press_callback = press;
+  play_callback = play;
+  buttons_state = state;
+}
 
 bool ap_portal_home_page_is_enabled() { return home_page; }
 
@@ -263,6 +271,44 @@ static void on_settings() {
   server.send(200, "application/json", body);
 }
 
+// What the buttons on the page show
+static void send_buttons() {
+  if (buttons_state == nullptr) {
+    server.send(404, "text/plain", "");
+    return;
+  }
+  ClockButtons state = buttons_state();
+  char text[64];
+  snprintf(text, sizeof(text), "{\"on\":%d,\"play\":%d,\"dark\":%d,\"busy\":%d}", state.selected, state.animation, state.dark, state.busy);
+  server.sendHeader("Cache-Control", "no-store");
+  server.send(200, "application/json", text);
+}
+
+// The buttons of the clock are only on the page in the home network
+static bool refuse_buttons() {
+  if (is_from_home()) return false;
+  server.send(403, "text/plain", "Forbidden");
+  return true;
+}
+
+static void on_buttons() {
+  if (!refuse_buttons()) send_buttons();
+}
+
+static void on_press() {
+  if (refuse_buttons()) return;
+  String button = server.arg("on"), animation = server.arg("play");
+  if (press_callback && button.length() == 1 && button[0] >= '0' && button[0] <= '3') {
+    press_callback(button[0] - '0');
+  } else if (play_callback && (animation == "1" || animation == "2")) {
+    play_callback(animation[0] - '0');
+  } else {
+    server.send(400, "text/plain", "Wrong value.");
+    return;
+  }
+  send_buttons();
+}
+
 static void send_ok() { server.send(200, "text/plain", "OK"); }
 static void send_error(const char *text) { server.send(400, "text/plain", text); }
 
@@ -456,6 +502,8 @@ static void run_server(bool on) {
     server.on("/data", on_data);
     server.on("/clock.csv", on_csv);
     server.on("/disconnect", HTTP_POST, on_disconnect);
+    server.on("/buttons", on_buttons);
+    server.on("/press", HTTP_POST, on_press);
     server.onNotFound(on_other);
   }
   server.begin();

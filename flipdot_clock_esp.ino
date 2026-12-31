@@ -20,7 +20,7 @@
 #include "scd30_interface.hpp"
 #include "oled_display.hpp"
 #include "flipdot_interface.hpp"
-#include "startup_animation.hpp"
+#include "animations.hpp"
 #include "config.hpp"
 #include "wifi_manager.hpp"
 #include "ap_portal.hpp"
@@ -88,6 +88,9 @@ int address_step() {
 bool download_on_screen = false;
 int download_percent = 0;
 unsigned long download_progress_ms = 0;
+
+// Started from the page in the home network
+Animation animation = Animation::NONE;
 
 // The CO2 alert is being shown in place of the time
 bool alert_on_screen = false;
@@ -167,6 +170,7 @@ void setup() {
   data_log_init();
   ap_portal_init();
   ap_portal_on_download(show_download);
+  ap_portal_on_buttons(press_from_page, play_from_page, buttons_for_page);
 
   // init gps
   GPS_UART.begin(GPS_BAUD_RATE, SERIAL_8N1, RXD2, TXD2);
@@ -186,7 +190,7 @@ void setup() {
   init_wire();
   // startup animation, also tests the screen
   Serial.println("[Startup animation] begin");
-  play_startup_animation();
+  play_animation(Animation::INVADER);
   Serial.println("[Startup animation] end");
 }
 
@@ -284,6 +288,7 @@ void poll_setup_message() {
   if (button_pressed && !button_was_pressed) {
     setup_message = MESSAGE_NONE;
     download_on_screen = false;
+    animation = Animation::NONE;
     wake_oled();
     // the TIME button hides the CO2 alert, but only if the user can see it
     if (alert_on_screen && get_pressed_button() == TIME) co2_alert_dismiss();
@@ -355,6 +360,47 @@ void poll_background() {
   poll_setup_message();
   poll_setup_button();
   ap_portal_update();
+}
+
+// Like a short press of a button of the clock, but the messages about the
+// networks stay: somebody may be standing there and setting up the WiFi
+void press_from_page(int button) {
+  download_on_screen = false;
+  animation = Animation::NONE;
+  if (alert_on_screen && button == TIME) co2_alert_dismiss();
+  displayed_content = (DisplayedContent)button;
+}
+
+// The matrix is needed for something more important than an animation
+bool screen_is_busy() { return setup_message != MESSAGE_NONE || download_on_screen; }
+
+void play_from_page(int number) {
+  // turning the dots is loud, so the matrix is quiet in the dark
+  if (!screen_is_busy() && !is_dark()) animation = (Animation)number;
+}
+
+ClockButtons buttons_for_page() {
+  return {displayed_content, (int)animation, is_dark(), screen_is_busy()};
+}
+
+// The clock works normally during an animation, and any button breaks it off
+Animation played_animation = Animation::NONE;
+bool animation_may_continue() {
+  poll_background();
+  displayed_content = get_pressed_button();
+  if (screen_is_busy()) animation = Animation::NONE;
+  return animation == played_animation;
+}
+
+void play_wanted_animation() {
+  while (animation != Animation::NONE) {
+    alert_on_screen = false;
+    alert_picture_on_screen = false;
+    played_animation = animation;
+    play_animation(played_animation, animation_may_continue);
+    // unless another one was started in the meantime
+    if (animation == played_animation) animation = Animation::NONE;
+  }
 }
 
 void resolve_time_data() {
@@ -632,6 +678,7 @@ void loop() {
   }
 
   SetupMessage shown_message = setup_message;
+  DisplayedContent shown_content = displayed_content;
   bool shown_alert = co2_alert_is_active();
   bool shown_download = download_on_screen;
   blink_alert(true);
@@ -640,10 +687,11 @@ void loop() {
 
     // poll for screen change, first, so that a short press is not lost
     DisplayedContent new_content = get_pressed_button();
-    if (new_content != displayed_content) {
+    if (new_content != shown_content) {
       displayed_content = new_content;
       break;
     }
+    if (animation != Animation::NONE) break;
 
     if (setup_message != shown_message || oled_wanted() != oled_is_on) break;
     if (co2_alert_is_active() != shown_alert) break;
@@ -654,6 +702,7 @@ void loop() {
     delay(50);
   }
 
+  play_wanted_animation();
   resolve_time_data();
 
   // The sensor has new data every 2 s, keep the last reading in between

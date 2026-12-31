@@ -24,8 +24,17 @@ void ap_portal_finish();
 bool ap_portal_take_back_to_time();
 
 // The page with the readings can also be opened from the home network, by many
-// devices. Nothing can be changed from there.
+// devices. From there only the buttons of the clock can be pressed.
 bool ap_portal_home_page_is_enabled();
+
+struct ClockButtons {
+  int selected;  // TIME, TEMP, RH%, CO2
+  int animation; // that is being played, 0 = none
+  bool dark;     // the clock shows the moon
+  bool busy;     // the clock shows something about its networks
+};
+// The functions work like a short press of a button, or start an animation
+void ap_portal_on_buttons(void (*press)(int button), void (*play)(int animation), ClockButtons (*state)());
 
 // These are only about the setup network
 bool ap_portal_is_active();
