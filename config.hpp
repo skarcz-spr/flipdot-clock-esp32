@@ -59,7 +59,7 @@
 // Key in flash: 0 = not there
 #define HOME_PAGE_PREF "home_page"
 // The program, shown on the page for updating it. Change it with every release.
-#define FIRMWARE_VERSION "31 Dec 2026, 17:18"
+#define FIRMWARE_VERSION "31 Dec 2026, 17:33"
 // After this many wrong passwords on that page nobody can try for a while
 #define UPDATE_MAX_WRONG 5
 #define UPDATE_BLOCK_MS 60000

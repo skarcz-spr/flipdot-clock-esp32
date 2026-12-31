@@ -16,6 +16,7 @@
 #include "time_data.hpp"
 #include "time_zone.hpp"
 #include "update_page.hpp"
+#include "web_page.hpp"
 #include "util.h"
 #include "wifi_manager.hpp"
 
@@ -344,6 +345,10 @@ static void on_update_end() {
 static void send_ok() { server.send(200, "text/plain", "OK"); }
 static void send_error(const char *text) { server.send(400, "text/plain", text); }
 
+static void on_icon() {
+  if (is_from_home() || !refuse_outsider()) web_send_icon(server);
+}
+
 static void on_root() {
   if (is_from_home()) {
     data_page_send(server, false);
@@ -523,6 +528,7 @@ static void run_server(bool on) {
   if (!routes_added) {
     routes_added = true;
     server.on("/", on_root);
+    server.on("/icon.png", on_icon);
     server.on("/connect", HTTP_POST, on_connect);
     server.on("/settings", on_settings);
     server.on("/seen", HTTP_POST, on_seen);

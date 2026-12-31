@@ -15,3 +15,6 @@
 //   noAnswer()  called when the clock did not answer
 void web_send_page(WebServer &server, const char *name, const char *styles, const char *body, const char *script,
                    bool can_disconnect = true);
+
+// The icon of all pages, /icon.png
+void web_send_icon(WebServer &server);
