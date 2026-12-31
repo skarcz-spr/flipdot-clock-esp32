@@ -143,7 +143,7 @@ Wartości dla FP2800A z [karty katalogowej](https://reaktor23.org/projects/flipd
 | Stan HIGH na wejściu | od 2 V |
 | Wypełnienie impulsów | maks. 50% w 25 °C, 25% w 80 °C |
 
-- **Zegar jest zasilany napięciem 12 V DC.** Przed podłączeniem sprawdź biegunowość.
+- **Zegar jest zasilany napięciem 12 V DC, wystarczy zasilacz 1,5 A.** Przed podłączeniem sprawdź biegunowość.
 - Na płytce jest szyna 12 V, a na panelu stabilizator 12 V (7812), więc cewki pracują najwyżej z 12 V. Karta podaje 26 V jako typową wartość dla układu, a nie dla tego panelu. Nie podłączaj 26 V bez sprawdzenia panelu.
 - Stabilizator 7812 potrzebuje na wejściu ok. 14,5 V lub więcej, żeby dać pełne 12 V. Jeśli zasilanie 12 V przechodzi przez niego, na cewki trafia mniej, ok. 10 V. Gdyby kropki obracały się niepewnie, zmierz najpierw to napięcie.
 - Prąd płynie przez jedną kropkę naraz, więc zasilacz cewek nie musi być duży.
