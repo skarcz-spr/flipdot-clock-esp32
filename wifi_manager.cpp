@@ -1,3 +1,4 @@
+#include "dhcp_filter.hpp"
 #include "wifi_manager.hpp"
 
 #include <Arduino.h>
@@ -77,6 +78,7 @@ bool wifi_password_is_valid(const String &password) {
 }
 
 void wifi_start_trial(const String &ssid, const String &password, bool from_portal) {
+  dhcp_filter_refuse(0); // it can be a different network
   new_ssid = ssid;
   new_password = password;
   config_state = TESTING;
@@ -104,6 +106,7 @@ void wifi_manager_init() {
   saved_password = preferences.getString(PASS_PREF);
   preferences.end();
 
+  dhcp_filter_init();
   WiFi.mode(WIFI_STA);
   if (wifi_is_configured()) start_connecting(saved_ssid, saved_password);
 }

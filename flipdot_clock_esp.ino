@@ -5,6 +5,7 @@
 #include <memory.h>
 #include <WiFi.h>
 #include <Arduino.h>
+#include "dhcp_filter.hpp"
 #include "esp_log.h"
 #include <time.h>
 
@@ -369,26 +370,44 @@ void poll_setup_message() {
 
 // Quick, non-blocking work that has to be done often
 // Connected, but no time comes: maybe the address is from a router without
-// internet, so ask for another one
+// internet, so refuse that router and ask for an address from another one
 void poll_time_from_wifi() {
   static bool was_connected = false;
+  static bool was_synced = false;
   static unsigned long waiting_since_ms = 0;
   static int tries = 0;
+  static uint32_t only_server = 0; // there is no other one in this network
 
   bool connected = WiFi.isConnected();
   if (!connected) ntp_synced = false;
   if (ntp_synced) tries = 0;
+  if (ntp_synced && !was_synced) dhcp_filter_save();
+  was_synced = ntp_synced;
 
   bool in_use = ap_portal_is_active() || ap_portal_data_is_active() || ap_portal_home_in_use();
-  if (!connected || !was_connected || ntp_synced || in_use) waiting_since_ms = millis();
+  // in the network, but still without an address
+  bool no_address = !connected && WiFi.STA.connected() && dhcp_filter_refused() != 0;
+  if (connected != was_connected || ntp_synced || in_use || (!connected && !no_address)) waiting_since_ms = millis();
   was_connected = connected;
 
   unsigned long wait_ms = tries < TIME_RETRY_COUNT ? TIME_RETRY_MS : TIME_RETRY_SLOW_MS;
+  if (no_address) wait_ms = ADDRESS_WAIT_MS;
   if (millis() - waiting_since_ms < wait_ms) return;
   waiting_since_ms = millis();
+
+  uint32_t server = dhcp_filter_last_server();
+  if (server == 0) server = (uint32_t)WiFi.gatewayIP();
   if (!wifi_manager_reconnect()) return;
+  if (no_address) {
+    only_server = dhcp_filter_refused();
+    dhcp_filter_refuse(0);
+    slogln("[WiFi] No other router gives an address, taking the previous one.");
+    return;
+  }
   if (tries < TIME_RETRY_COUNT) tries += 1;
-  slogln("[WiFi] No time from this network, asking for a new address.");
+  if (server != only_server) dhcp_filter_refuse(server);
+  slog("[WiFi] No time from this network, asking for a new address. Refused router: ");
+  slogln(IPAddress(dhcp_filter_refused()));
 }
 
 void poll_background() {

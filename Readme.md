@@ -35,6 +35,7 @@ The current version was compiled with version 3.3.13 of the ESP32 core. The prog
 | `data_log.cpp` | readings from the last 30 days in flash |
 | `time_zone.cpp` | time zone and its settings |
 | `wifi_manager.cpp` | connecting to WiFi, `config` over serial |
+| `dhcp_filter` | refuses addresses from a router without internet |
 | `ap_portal.cpp` | networks for the phone, web server, `clock.local` |
 | `web_page.cpp`, `setup_page.cpp`, `data_page.cpp` | common look, setup page, page with the readings |
 
@@ -88,7 +89,7 @@ If a GPS fix is acquired, the clock uses GPS time as the time source.
 #### NTP
 If the clock is connected to a WiFi network, it uses NTP time to get the UTC time.
 
-If the clock is connected but gets no time for 15 seconds, it connects again and asks for a new address, 12 times and then every 10 minutes. This helps when two routers give out addresses in one network and one of them has no internet. The better fix is to turn off the DHCP server in one of them. It does not reconnect while one of its own networks is open or somebody is using the page with the readings.
+If the clock is connected but gets no time for 15 seconds, it connects again and refuses the address from the router that gave the last one. This helps when two routers give out addresses in one network and one of them has no internet. The refused router is remembered after power-off. If no other router answers for 30 seconds, the clock takes the previous address again. The better fix is to turn off the DHCP server in one of the routers. The clock does not reconnect while one of its own networks is open or somebody is using the page with the readings.
 #### Localtime
 If GPS or NTP time has been acquired once, but it is no longer available, then the clock uses the ESP32's local time as the time source. This might drift over time.
 #### Priority
