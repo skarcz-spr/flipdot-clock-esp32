@@ -62,6 +62,28 @@ enum SetupMessage {
 };
 SetupMessage setup_message = MESSAGE_NONE;
 
+// The IP address is being shown together with the message: its four numbers in turns
+bool address_on_screen = false;
+IPAddress address;
+unsigned long address_since_ms = 0;
+int drawn_address_step = -1;
+// The user opened the network with a button, so they are looking at the clock
+bool network_opened_by_button = false;
+
+void show_address(IPAddress ip) {
+  address = ip;
+  address_since_ms = millis();
+  address_on_screen = true;
+}
+
+// 0 = the message, 1 to 4 = numbers of the address, 5 = all was shown, -1 = no address
+int address_step() {
+  if (!address_on_screen) return -1;
+  unsigned long elapsed = millis() - address_since_ms;
+  if (elapsed < ADDRESS_MESSAGE_MS) return 0;
+  return min((unsigned long)5, 1 + (elapsed - ADDRESS_MESSAGE_MS) / ADDRESS_NUMBER_MS);
+}
+
 // Progress of a CSV download, shown on the matrix
 bool download_on_screen = false;
 int download_percent = 0;
@@ -71,6 +93,9 @@ unsigned long download_progress_ms = 0;
 bool alert_on_screen = false;
 // ... and it is the turn of the picture with the blinking triangle
 bool alert_picture_on_screen = false;
+
+// 2.5V is high level. More than 2000 should be ok.
+bool is_dark() { return analogRead(PHOTODIODE) > 2000; }
 
 DisplayedContent get_pressed_button() {
   const int volt_0 = 0;      // 0
@@ -208,11 +233,19 @@ void poll_setup_button() {
   int level = analogRead(DISPLAY_CONTROL_PIN);
   if (co2_button.poll(level)) {
     ap_portal_start();
-    if (ap_portal_is_active()) setup_message = MESSAGE_WIFI;
+    if (ap_portal_is_active()) {
+      setup_message = MESSAGE_WIFI;
+      network_opened_by_button = true;
+      show_address(WiFi.softAPIP());
+    }
   }
   if (humidity_button.poll(level) && (scd30_data_valid || data_log_count() > 0)) {
     ap_portal_start_data();
-    if (ap_portal_data_is_active()) setup_message = MESSAGE_DATA;
+    if (ap_portal_data_is_active()) {
+      setup_message = MESSAGE_DATA;
+      network_opened_by_button = true;
+      show_address(WiFi.softAPIP());
+    }
   }
 }
 
@@ -261,23 +294,42 @@ void poll_setup_message() {
   if (state != last_state) {
     if (state == TRIAL_RUNNING) {
       setup_message = MESSAGE_WIFI;
+      address_on_screen = false;
     } else if (state == TRIAL_OK) {
       setup_message = MESSAGE_OK;
       // holding the CO2 button has also selected the CO2 screen
       displayed_content = TIME;
       ok_since_ms = millis();
+      address_on_screen = false;
+      if (network_opened_by_button || !is_dark()) show_address(WiFi.localIP());
       wake_oled();
+    }
+  }
+
+  // The first connection after power-up, later ones do not disturb
+  static bool was_connected = false;
+  if (!was_connected && WiFi.isConnected()) {
+    was_connected = true;
+    if (state == TRIAL_NONE && setup_message == MESSAGE_NONE && !is_dark()) {
+      setup_message = MESSAGE_OK;
+      ok_since_ms = millis();
+      show_address(WiFi.localIP());
     }
   }
 
   // Let the user see the time that was just set. The CO2 alert needs this too:
   // it works with the time, and holding the CO2 button has selected CO2.
   if (ap_portal_take_back_to_time()) {
-    setup_message = MESSAGE_NONE;
+    // "Got it" on the phone does not cut the address short
+    if (setup_message != MESSAGE_OK || !address_on_screen) setup_message = MESSAGE_NONE;
     displayed_content = TIME;
   }
 
-  if (setup_message == MESSAGE_OK && millis() - ok_since_ms >= SETUP_OK_MS)
+  if (address_step() == 5) {
+    address_on_screen = false;
+    if (setup_message == MESSAGE_OK) setup_message = MESSAGE_NONE;
+  }
+  if (setup_message == MESSAGE_OK && !address_on_screen && millis() - ok_since_ms >= SETUP_OK_MS)
     setup_message = MESSAGE_NONE;
   if (setup_message == MESSAGE_WIFI && !ap_portal_is_active() && state != TRIAL_RUNNING)
     setup_message = MESSAGE_NONE;
@@ -287,6 +339,9 @@ void poll_setup_message() {
     // holding the RH% button has also selected the RH% screen
     displayed_content = TIME;
   }
+
+  if (setup_message == MESSAGE_NONE) address_on_screen = false;
+  if (!ap_portal_is_active() && !ap_portal_data_is_active()) network_opened_by_button = false;
 
   had_clients = has_clients;
   button_was_pressed = button_pressed;
@@ -363,9 +418,6 @@ void write_co2_reading() {
   write_reading(co2 > 9999 ? 9999 : co2, "");
 }
 
-// 2.5V is high level. More than 2000 should be ok.
-bool is_dark() { return analogRead(PHOTODIODE) > 2000; }
-
 // An arrow pointing into a tray, like on the download button of the page. Shown
 // while the network with the saved readings is open.
 void draw_download_icon() {
@@ -423,6 +475,7 @@ void show_download(int percent) {
   download_progress_ms = millis();
   if (!download_on_screen) return;
 
+  address_on_screen = false;
   // the picture of the alert is no longer there to blink
   alert_on_screen = false;
   alert_picture_on_screen = false;
@@ -457,7 +510,11 @@ void update_screen() {
   alert_on_screen = false;
   alert_picture_on_screen = false;
 
-  if (setup_message == MESSAGE_WIFI) {
+  drawn_address_step = address_step();
+  if (drawn_address_step >= 1 && drawn_address_step <= 4) {
+    // a dot means that more numbers follow
+    snprintf(screen_chars, sizeof(screen_chars), drawn_address_step < 4 ? "%d." : "%d", address[drawn_address_step - 1]);
+  } else if (setup_message == MESSAGE_WIFI) {
     strcpy(screen_chars, "WIFI");
   } else if (setup_message == MESSAGE_OK) {
     strcpy(screen_chars, "WIFIv"); // v is the check mark
@@ -590,6 +647,7 @@ void loop() {
 
     if (setup_message != shown_message || oled_wanted() != oled_is_on) break;
     if (co2_alert_is_active() != shown_alert) break;
+    if (address_step() != drawn_address_step) break;
     if (download_on_screen != shown_download || download_is_old()) break;
 
     if (alert_picture_on_screen) blink_alert(false);

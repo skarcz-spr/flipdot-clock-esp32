@@ -61,11 +61,18 @@ After power-up the clock plays an animation that takes about 15 seconds. It begi
 
 The screens change every 5 seconds. The chosen one stays until another button is pressed, and after power-up the clock starts with the time. A short press also turns on the OLED display.
 
-![All screens of the matrix: time, readings, no sensor, dark, CO2 alert, WiFi setup and the download of the saved readings](docs/img/matrix_screens.png)
+![All screens of the matrix: time, readings, no sensor, dark, CO2 alert, WiFi setup, the download of the saved readings and the IP address](docs/img/matrix_screens.png)
 
 The time, the labels and the CO2 value start in the first column on the left. The digit 1 has an empty first column in the font, so it looks shifted by one dot. The temperature, the humidity, the dashes shown without the sensor, the download icon and its progress are centered.
 
 In `minifont.h` a few characters stand for pictures: `(` is the moon, `Z` is "zzz", `v` is the check mark, `h` is the thin H of `RH%` and `/` is the percent sign of the download progress.
+
+#### IP address on the matrix
+The address is shown as four numbers in turns, 2 seconds each. A dot after a number means that more follow: `192.` `168.` `88.` `2`.
+- After connecting to the home network, from the setup or for the first time after power-up: `WIFI ✓` for 3 seconds, the address, then the normal screen. It is not shown again when the connection comes back after a break.
+- After opening `Clock-Setup` or `Clock-Data` with a button: `WIFI` or the download icon for 3 seconds, the address `192.168.4.1`, then `WIFI` or the icon stays.
+
+A short press of any button ends it. In the dark it is shown only if the network was opened with a button. The times are `ADDRESS_MESSAGE_MS` and `ADDRESS_NUMBER_MS` in `config.hpp`.
 
 ### Time Source
 #### GPS
@@ -95,7 +102,7 @@ The clock can open its own WiFi network with a setup page:
 - hold the CO2 button for 5 seconds, or
 - wait: it opens by itself after power-up if no WiFi is configured, or if the saved one is unavailable for a minute.
 
-Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time with the time zone. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off or the sensor does not work, no address is shown and the network closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
+Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time with the time zone. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. After that the matrix shows the [IP address](#ip-address-on-the-matrix). A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off or the sensor does not work, no address is shown and the network closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
 
 Without WiFi and GPS, the time can be set on the same page with the `Set time from this phone` button. The clock keeps it until the power is turned off. WiFi and GPS time have priority.
 

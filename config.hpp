@@ -55,8 +55,12 @@
 // Hold the CO2 button this long to open it, or the RH% button for the readings
 #define AP_BUTTON_HOLD_MS 5000
 
-// How long the matrix shows the check mark after a successful setup
+// How long the matrix shows the check mark after a successful setup, if the
+// address is not shown
 #define SETUP_OK_MS 10000
+// The IP address on the matrix: first the message, then four numbers in turns
+#define ADDRESS_MESSAGE_MS 3000
+#define ADDRESS_NUMBER_MS 2000
 
 // NTP server to use for NTP time
 #define NTP_SERVER "pool.ntp.org"
