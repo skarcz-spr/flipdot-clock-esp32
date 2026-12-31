@@ -19,7 +19,9 @@ The same with `arduino-cli`, in the folder of the project (it must be named `fli
 arduino-cli compile --fqbn esp32:esp32:lolin32 .
 arduino-cli upload --fqbn esp32:esp32:lolin32 -p PORT .
 ```
-The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 87% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
+The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 88% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
+
+Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file. Not tested on a real clock yet: the CO2 alert, `Clock-Data` with two devices and a run of many days.
 
 ### Files
 | File | What it does |
@@ -78,7 +80,7 @@ The address is shown as four numbers in turns, 2 seconds each. A dot after a num
 
 ![The IP address on the matrix after connecting to the home WiFi and after opening Clock-Setup](docs/img/ip_address.png)
 
-- After connecting to the home network, from the setup or for the first time after power-up: `WIFI ✓` for 3 seconds, the address, then the normal screen. It is not shown again when the connection comes back after a break.
+- After connecting to the home network, from the setup or for the first time after power-up: `WIFI ✓` for 3 seconds, the address, then the normal screen. It is not shown again when the connection comes back after a break, only when the first address gave no time and the clock got [another one](#ntp).
 - After opening `Clock-Setup` or `Clock-Data` with a button: `WIFI` or the download icon for 3 seconds, the address `192.168.4.1`, then `WIFI` or the icon stays.
 
 A short press of any button ends it. In the dark it is shown only if the network was opened with a button. The times are `ADDRESS_MESSAGE_MS` and `ADDRESS_NUMBER_MS` in `config.hpp`.
@@ -158,7 +160,7 @@ After the X and Y data is loaded into the shift registers and latched, pulling t
 
 ![Schematic of the 28 × 9 matrix: outputs and pins of both FP2800A chips, the coil and two diodes of every dot, current for set and reset](docs/img/matrix_schematic.svg)
 
-The schematic ([PNG](docs/img/matrix_schematic.png)) is made from the tables in `flipdot_interface.cpp` and the [FP2800A datasheet](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf). The two diodes per dot come from descriptions of similar panels ([Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)) and have not been checked on this one.
+The schematic ([PNG](docs/img/matrix_schematic.png)) is made from the tables in `flipdot_interface.cpp` and the [FP2800A datasheet](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf). The two diodes per dot come from descriptions of similar panels ([Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)). The matrix works with these addresses and current directions on a real clock, but the diodes themselves have not been looked at.
 
 > [!NOTE]
 > the X and Y coordinate addresses might not be in order on some flipdot displays. Check this if your lines/columns are out of order. The mapping for the flipdot display can be found in `flipdot_interface.cpp` under `x_to_fp_addr()` and `y_to_fp_addr()`.

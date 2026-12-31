@@ -127,7 +127,7 @@ Wiersze mają osobne wyjście do zapalania i do gaszenia:
 
 Ten sam schemat: [PNG](img/schemat_matrycy.png), po angielsku [SVG](img/matrix_schematic.svg) i [PNG](img/matrix_schematic.png).
 
-Osobne linie wierszy sugerują, że przy każdej kropce są dwie diody. Rozdzielają one oba kierunki prądu i nie wpuszczają go do sąsiednich cewek. Tak są opisane podobne panele ([Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)), ale na tym panelu trzeba to sprawdzić.
+Osobne linie wierszy sugerują, że przy każdej kropce są dwie diody. Rozdzielają one oba kierunki prądu i nie wpuszczają go do sąsiednich cewek. Tak są opisane podobne panele ([Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)), a matryca prawdziwego zegara działa z takimi kierunkami prądu, jakie wynikają z kodu. Samych diod na tym panelu nikt jeszcze nie oglądał.
 
 Jeśli na innym panelu kolumny lub wiersze są pomieszane, trzeba zmienić `x_to_fp_addr()` i `y_to_fp_addr()` w `flipdot_interface.cpp`.
 
@@ -183,6 +183,7 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 | **GPS blokuje start.** Stan LOW na GPIO0 przy starcie włącza tryb wgrywania. | Nie podłączać przewodu GPIO0 → RX modułu GPS. Program go nie używa. |
 | **Za niskie sygnały dla logiki 5 V.** ESP32 daje 3,3 V. | Inwerter z wejściami TTL, np. z rodziny HCT, zasilany z 5 V. |
 | **Za wysokie napięcie na pinach.** ESP32 nie toleruje 5 V. | Sygnały z GPS, SCD30, przycisków i komparatora najwyżej 3,3 V. |
+| **Za słabe zasilanie.** Zegar restartuje się w kółko, a na porcie szeregowym jest `Brownout detector was triggered`. WiFi pobiera najwięcej prądu przy włączaniu. | Zasilacz co najmniej 1,5 A. Przy USB krótki kabel prosto do komputera, bez huba. Sprawdzić, czy nic nie zwiera. |
 
 ## Do sprawdzenia na płytce
 
@@ -192,7 +193,7 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 - Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
 - Wartości rezystorów przycisków.
 - Czy `~EN` ma rezystor podciągający i czy jest układ RC.
-- Czy przy każdej kropce są dwie diody i czy ich kierunek zgadza się ze [schematem](#schemat-matrycy).
+- Czy przy każdej kropce są dwie diody, jak na [schemacie](#schemat-matrycy). Kierunki prądu są już potwierdzone działaniem matrycy.
 
 ## Źródła
 
