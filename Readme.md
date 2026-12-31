@@ -218,7 +218,7 @@ The message up to 1000 ppm, from there to the alert threshold, and above it:
 - The hours under the charts are in the time zone of the phone or computer. The 8:00–20:00 statistics and the CSV file use the time zone of the clock.
 
 #### Buttons on the page
-In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, `RH%` and `CO2`, on a phone after tapping `Clock`, on a computer at the top. They work like a short press of the real buttons and change only what the clock shows, the page always shows CO2. `TIME` hides a visible CO2 alert too. The yellow one is chosen on the clock.
+In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, `RH%` and `CO2`, on a phone after tapping `Clock`, on a computer at the top. They work like a short press of the real buttons and change only what the clock shows, the page always shows CO2. `TIME` hides a visible CO2 alert too. The yellow one is chosen on the clock. The sun means that it is light and the matrix works, the moon that it is dark and the matrix rests. Neither is shown when the clock is busy with its own network or does not answer.
 
 ![The buttons of the clock on a phone: the Clock button, the panel, and an animation being played](docs/img/clock_buttons.png)
 
