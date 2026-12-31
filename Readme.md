@@ -189,7 +189,7 @@ There are two ways to see them.
 
 In a window at least 1000 px wide, for example on a computer, the same page shows everything at once: CO2 in a frame like the matrix, a message (`Open a window` above the alert threshold, `The air is good` up to 1000 ppm, `Below your alert` in between), the statistics and all three charts. Pointing at a bar shows its value above it.
 
-![Page with the readings on a computer: CO2 now, statistics, and charts of CO2, temperature and humidity](docs/img/data_computer.png)
+![Page with the readings on a computer: the buttons of the clock, CO2 now, statistics, and charts of CO2, temperature and humidity](docs/img/data_computer.png)
 
 - The gauge (on a computer: the row of dots) shows CO2 now, and the white mark is the alert threshold.
 - The statistics are separate for 8:00–20:00 (`DATA_DAY_START` and `DATA_DAY_END` in `config.hpp`) and for the whole period: average, number of alerts and time above the threshold. They are calculated from all readings with the current threshold.
@@ -199,6 +199,8 @@ In a window at least 1000 px wide, for example on a computer, the same page show
 
 #### Buttons on the page
 In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, `RH%` and `CO2`, on a phone after tapping `Clock`, on a computer at the top. They work like a short press of the real buttons and change only what the clock shows, the page always shows CO2. `TIME` hides a visible CO2 alert too. The yellow one is chosen on the clock.
+
+![The buttons of the clock on a phone: the Clock button, the panel, and an animation being played](docs/img/clock_buttons.png)
 
 `Invader` and `Tetris` play an animation on the matrix. Any button on the page or on the clock ends it sooner. Nothing is played in the dark, because the matrix is loud, or when the clock shows something about its own networks.
 
@@ -211,9 +213,9 @@ The setup page (`Clock-Setup`, hold the CO2 button for 5 seconds):
 
 ![Fifteen screens of the setup page: WiFi, readings in home WiFi, CO2 alert, time and disconnecting](docs/img/all_setup_screens.png)
 
-The page with the readings, with example data: 1–3 in the home network, 4–15 in `Clock-Data` (hold the RH% button for 5 seconds):
+The page with the readings, with example data: 1–4 in the home network, 5–15 in `Clock-Data` (hold the RH% button for 5 seconds):
 
-![Fifteen screens of the page with the readings: CO2, temperature, humidity, missing readings and disconnecting](docs/img/all_data_screens.png)
+![Fifteen screens of the page with the readings: CO2, the buttons of the clock, temperature, humidity, missing readings and disconnecting](docs/img/all_data_screens.png)
 
 ### Photodiode
 The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.
