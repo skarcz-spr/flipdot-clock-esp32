@@ -72,7 +72,7 @@ The `Tetris` button on the [readings page](#buttons-on-the-page) plays this anim
 
 The screens change every 5 seconds. The chosen one stays until another button is pressed, and after power-up the clock starts with the time. A short press also turns on the OLED display.
 
-![All screens of the matrix: time, readings, no sensor, dark, CO2 alert, WiFi setup, the download of the saved readings and the IP address](docs/img/matrix_screens.png)
+![All screens of the matrix: time, readings, no sensor, dark, CO2 alert, WiFi setup, the download of the saved readings, the IP address and the update of the program](docs/img/matrix_screens.png)
 
 All texts are centered, and the first and the last column of the matrix stay free. The digits of the time keep their places when a narrow 1 comes or goes. The moon has its own place, and the animations use the whole matrix.
 
@@ -224,6 +224,8 @@ In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, 
 
 `Invader` and `Tetris` play an animation on the matrix. Any button on the page or on the clock ends it sooner. Nothing is played in the dark, because the matrix is loud, or when the clock shows something about its own networks.
 
+`Update`, on a computer the round button with an arrow, opens the page for [updating the program](#updating-over-wifi).
+
 Everyone in the home network can press these buttons. The page opened from `Clock-Data` does not have them.
 
 The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.
@@ -239,9 +241,11 @@ A new program can be sent from a browser in the home network, without the USB ca
    In Arduino IDE: `Sketch` → `Export Compiled Binary`.
 3. Open http://clock.local/update, or use the `Update` button next to the [buttons of the clock](#buttons-on-the-page).
 4. Enter the password of the home WiFi and choose `flipdot_clock_esp.ino.bin` (not `.merged.bin` or `.bootloader.bin`).
-5. Press `Update` and keep the page open. The matrix shows an arrow pointing up and the progress. Then the clock restarts by itself. Do not unplug it for 2 minutes.
+5. Press `Update` and keep the page open. The matrix shows an arrow pointing up and the progress, but not in the dark. Then the clock restarts by itself. Do not unplug it for 2 minutes.
 
 The saved readings and the settings stay on the clock.
+
+![The update page: the WiFi password, the chosen file, sending the program and the end of the update](docs/img/update_page.png)
 
 - The page works only in the home network, with the `Readings in home WiFi` switch on and while `Clock-Setup` and `Clock-Data` are closed. If the WiFi has no password, updating is not available.
 - The WiFi password is not sent: the browser uses it to answer a random question from the clock (HMAC-SHA256). The answer also covers the checksum of the file, so the file cannot be swapped on the way. The file itself is not encrypted. After 5 wrong passwords the page is blocked for a minute (`UPDATE_MAX_WRONG`, `UPDATE_BLOCK_MS`).
