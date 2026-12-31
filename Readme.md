@@ -24,10 +24,10 @@ The current version was compiled with version 3.3.13 of the ESP32 core. The prog
 ### Files
 | File | What it does |
 |---|---|
-| `flipdot_clock_esp.ino` | start, main loop, buttons, time sources |
+| `flipdot_clock_esp.ino` | start, main loop, buttons, time sources, what the matrix shows and when |
 | `config.hpp` | pins, times, names and passwords of the networks, defaults |
-| `clock_display.cpp` | what the matrix shows and when |
-| `flipdot_interface.cpp`, `minifont.h` | driver of the matrix, letters and digits |
+| `clock_display.cpp`, `minifont.h` | drawing texts for the matrix, letters and digits |
+| `flipdot_interface.cpp` | driver of the matrix |
 | `startup_animation.cpp` | startup animation |
 | `oled_display.cpp` | small OLED display |
 | `scd30_interface.cpp`, `gps_interface.cpp` | CO2 sensor, GPS |
@@ -48,6 +48,22 @@ Wiring, power supply and an illustrated explanation of how the flipdot is driven
 ![Startup animation: a space invader walks in, blinks, waves, jumps and explodes, then a laser uncovers AGH](docs/img/startup_animation.gif)
 
 After power-up the clock plays an animation that takes about 15 seconds. It begins with a line that switches every dot on and off, so a dot that is stuck is easy to spot. The animation is in `startup_animation.cpp`.
+
+### Buttons and screens
+| Button | Short press | Held for 5 seconds |
+|---|---|---|
+| TIME | the time; also hides the CO2 alert | – |
+| TEMP | `Temp.` and the temperature in turns | – |
+| RH% | `RH%` and the humidity in turns | opens `Clock-Data`, the network with the [saved readings](#saved-readings) |
+| CO2 | `CO2:`, the value and the time in turns | opens `Clock-Setup`, the network with the [settings](#setup-from-a-phone) |
+
+The screens change every 5 seconds. The chosen one stays until another button is pressed, and after power-up the clock starts with the time. A short press also turns on the OLED display.
+
+![All screens of the matrix: time, readings, no sensor, dark, CO2 alert, WiFi setup and the download of the saved readings](docs/img/matrix_screens.png)
+
+The time and the readings start in the first column on the left. The digit 1 has an empty first column in the font, so it looks shifted by one dot. The download icon and its progress are centered.
+
+In `minifont.h` a few characters stand for pictures: `(` is the moon, `Z` is "zzz", `v` is the check mark and `/` is the percent sign of the download progress.
 
 ### Time Source
 #### GPS
@@ -157,7 +173,7 @@ In a window at least 1000 px wide, for example on a computer, the same page show
 - The gauge (on a computer: the row of dots) shows CO2 now, and the white mark is the alert threshold.
 - The statistics are separate for 8:00–20:00 (`DATA_DAY_START` and `DATA_DAY_END` in `config.hpp`) and for the whole period: average, number of alerts and time above the threshold. They are calculated from all readings with the current threshold.
 - The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The tiles show current values and switch to charts of temperature and humidity.
-- `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`. In both networks the matrix shows the progress: the download icon, then steps of 10%, and `100%` for 3 seconds (`DOWNLOAD_DONE_MS`). Then it goes back to what it showed before. In the dark a download from the home network does not move the dots.
+- `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`. In both networks the matrix shows the progress: the download icon, then steps of 10%, and `100%` for 3 seconds (`DOWNLOAD_DONE_MS`). Then it goes back to what it showed before, and a short press of a button ends it sooner. In the dark a download from the home network does not move the dots.
 - The hours under the charts are in the time zone of the phone or computer. The 8:00–20:00 statistics and the CSV file use the time zone of the clock.
 
 The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.
