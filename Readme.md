@@ -14,6 +14,30 @@ Dependencies (libraries):
 - Adafruit GFX
 - Adafruit SSD1306
 
+The same with `arduino-cli`, in the folder of the project (it must be named `flipdot_clock_esp`, like the `.ino` file):
+```
+arduino-cli compile --fqbn esp32:esp32:lolin32 .
+arduino-cli upload --fqbn esp32:esp32:lolin32 -p PORT .
+```
+The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 87% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
+
+### Files
+| File | What it does |
+|---|---|
+| `flipdot_clock_esp.ino` | start, main loop, buttons, time sources |
+| `config.hpp` | pins, times, names and passwords of the networks, defaults |
+| `clock_display.cpp` | what the matrix shows and when |
+| `flipdot_interface.cpp`, `minifont.h` | driver of the matrix, letters and digits |
+| `startup_animation.cpp` | startup animation |
+| `oled_display.cpp` | small OLED display |
+| `scd30_interface.cpp`, `gps_interface.cpp` | CO2 sensor, GPS |
+| `co2_alert.cpp` | CO2 alert and its settings |
+| `data_log.cpp` | readings from the last 30 days in flash |
+| `time_zone.cpp` | time zone and its settings |
+| `wifi_manager.cpp` | connecting to WiFi, `config` over serial |
+| `ap_portal.cpp` | networks for the phone, web server, `clock.local` |
+| `web_page.cpp`, `setup_page.cpp`, `data_page.cpp` | common look, setup page, page with the readings |
+
 ## Pinout
 The pinout for the peripherals is defined in the `config.hpp` file.
 
@@ -53,7 +77,7 @@ The clock can open its own WiFi network with a setup page:
 - hold the CO2 button for 5 seconds, or
 - wait: it opens by itself after power-up if no WiFi is configured, or if the saved one is unavailable for a minute.
 
-Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off, it closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
+Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time with the time zone. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off or the sensor does not work, no address is shown and the network closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
 
 Without WiFi and GPS, the time can be set on the same page with the `Set time from this phone` button. The clock keeps it until the power is turned off. WiFi and GPS time have priority.
 
@@ -126,7 +150,7 @@ There are two ways to see them.
 
 ![Page with the readings: CO2 from 24 hours and 7 days, temperature, the question before disconnecting](docs/img/data_page.png)
 
-In a window at least 1000 px wide, for example on a computer, the same page shows everything at once: CO2 in a frame like the matrix, a message when it is time to open a window, the statistics and all three charts. Pointing at a bar shows its value above it.
+In a window at least 1000 px wide, for example on a computer, the same page shows everything at once: CO2 in a frame like the matrix, a message (`Open a window` above the alert threshold, `The air is good` up to 1000 ppm, `Below your alert` in between), the statistics and all three charts. Pointing at a bar shows its value above it.
 
 ![Page with the readings on a computer: CO2 now, statistics, and charts of CO2, temperature and humidity](docs/img/data_computer.png)
 
@@ -134,6 +158,7 @@ In a window at least 1000 px wide, for example on a computer, the same page show
 - The statistics are separate for 8:00–20:00 (`DATA_DAY_START` and `DATA_DAY_END` in `config.hpp`) and for the whole period: average, number of alerts and time above the threshold. They are calculated from all readings with the current threshold.
 - The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The tiles show current values and switch to charts of temperature and humidity.
 - `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`.
+- The hours under the charts are in the time zone of the phone or computer. The 8:00–20:00 statistics and the CSV file use the time zone of the clock.
 
 The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.
 
