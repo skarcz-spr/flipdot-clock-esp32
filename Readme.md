@@ -19,7 +19,9 @@ The same with `arduino-cli`, in the folder of the project (it must be named `fli
 arduino-cli compile --fqbn esp32:esp32:lolin32 .
 arduino-cli upload --fqbn esp32:esp32:lolin32 -p PORT .
 ```
-The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 88% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
+The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 89% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
+
+A clock that already has a version with the update page can be updated [without the cable](#updating-over-wifi).
 
 Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file. Not tested on a real clock yet: the CO2 alert, `Clock-Data` with two devices and a run of many days.
 
@@ -40,6 +42,7 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 | `dhcp_filter` | refuses addresses from a router without internet |
 | `ap_portal.cpp` | networks for the phone, web server, `clock.local` |
 | `web_page.cpp`, `setup_page.cpp`, `data_page.cpp` | common look, setup page, page with the readings |
+| `update_page.cpp` | updating the program over WiFi |
 
 ## Pinout
 The pinout for the peripherals is defined in the `config.hpp` file.
@@ -194,7 +197,7 @@ Every minute the clock saves CO2, temperature and humidity in flash. The last 30
 
 There are two ways to see them.
 
-**In the home network:** open http://clock.local (mDNS, `HOME_NAME` in `config.hpp`) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. From there only the [buttons of the clock](#buttons-on-the-page) can be pressed, the settings cannot be changed: all other requests are refused. The switch turns off the buttons too. Some networks, for example for guests, do not let devices see each other.
+**In the home network:** open http://clock.local (mDNS, `HOME_NAME` in `config.hpp`) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. From there only the [buttons of the clock](#buttons-on-the-page) can be pressed and, with the WiFi password, the [program updated](#updating-over-wifi). The settings cannot be changed: all other requests are refused. The switch turns off the buttons and the update too. Some networks, for example for guests, do not let devices see each other.
 
 **Without a home network:** hold the RH% button for 5 seconds, connect the phone to `Clock-Data` (password `clock1234`) and open http://192.168.4.1. The matrix shows a download icon in the meantime. Two devices can connect at once, for example a phone and a computer (`DATA_AP_MAX_CLIENTS`). The network closes for both after 5 minutes without use or with `Disconnect`. The clock answers one of them at a time, so during a download the other one waits.
 
@@ -224,6 +227,28 @@ In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, 
 Everyone in the home network can press these buttons. The page opened from `Clock-Data` does not have them.
 
 The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file system. The default partition scheme of the board has it. The page is in `data_page.cpp`.
+
+### Updating over WiFi
+A new program can be sent from a browser in the home network, without the USB cable. The first version with this page has to be uploaded with the cable.
+
+1. Change `FIRMWARE_VERSION` in `config.hpp`, so that the page shows which version is installed and which one is in the file.
+2. Compile the program to a file:
+   ```
+   arduino-cli compile --fqbn esp32:esp32:lolin32 --output-dir ../flipdot_build .
+   ```
+   In Arduino IDE: `Sketch` → `Export Compiled Binary`.
+3. Open http://clock.local/update, or use the `Update` button next to the [buttons of the clock](#buttons-on-the-page).
+4. Enter the password of the home WiFi and choose `flipdot_clock_esp.ino.bin` (not `.merged.bin` or `.bootloader.bin`).
+5. Press `Update` and keep the page open. The matrix shows an arrow pointing up and the progress. Then the clock restarts by itself. Do not unplug it for 2 minutes.
+
+The saved readings and the settings stay on the clock.
+
+- The page works only in the home network, with the `Readings in home WiFi` switch on and while `Clock-Setup` and `Clock-Data` are closed. If the WiFi has no password, updating is not available.
+- The WiFi password is not sent: the browser uses it to answer a random question from the clock (HMAC-SHA256). The answer also covers the checksum of the file, so the file cannot be swapped on the way. The file itself is not encrypted. After 5 wrong passwords the page is blocked for a minute (`UPDATE_MAX_WRONG`, `UPDATE_BLOCK_MS`).
+- The new program goes to the free one of two places in flash. If the sending is broken off or the checksum is wrong, the clock keeps the present program.
+- The new program is accepted when at least a minute has passed since the start and the clock is connected to WiFi (`UPDATE_CONFIRM_MS`). If it restarts before that, the previous one comes back. If the new program runs but does not connect to WiFi, turn the power off and on to bring back the previous one.
+
+This is not ArduinoOTA: the clock does not appear as a network port in Arduino IDE.
 
 ### All screens
 The setup page (`Clock-Setup`, hold the CO2 button for 5 seconds):
