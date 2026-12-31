@@ -51,6 +51,11 @@ Wiring, power supply and an illustrated explanation of how the flipdot is driven
 
 After power-up the clock plays an animation that takes about 15 seconds. It begins with a line that switches every dot on and off, so a dot that is stuck is easy to spot. The animation is in `startup_animation.cpp`.
 
+### Demo: falling blocks
+![Demo: blocks fall from the top, fill three rows, the rows blink and disappear from the middle](docs/img/demo_tetris.gif)
+
+*Planned, not in the program yet.* The `Demo` button on the readings page in the home WiFi will play this animation. It takes about 13 seconds, and then the clock returns to the screen it showed before.
+
 ### Buttons and screens
 | Button | Short press | Held for 5 seconds |
 |---|---|---|
