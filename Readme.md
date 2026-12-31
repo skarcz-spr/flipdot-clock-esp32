@@ -4,8 +4,8 @@ An ESP32 clock using GPS or WiFi for the time source. It also integrates the SCD
 ![Flip-Clock Matrix with the SCD30 sensor](docs/img/clock_beta.jpg)
 
 ## User manual
-- English: [PDF](docs/user_manual.pdf), [Word](docs/user_manual.docx)
-- Polish: [PDF](docs/instrukcja_obslugi.pdf), [Word](docs/instrukcja_obslugi.docx)
+- English: [PDF](docs/user_manual.pdf)
+- Polish: [PDF](docs/instrukcja_obslugi.pdf)
 
 ## Building
 Build using Arduino IDE for the WEMOS Lolin32 OLED board.
@@ -61,7 +61,7 @@ The screens change every 5 seconds. The chosen one stays until another button is
 
 ![All screens of the matrix: time, readings, no sensor, dark, CO2 alert, WiFi setup and the download of the saved readings](docs/img/matrix_screens.png)
 
-The time and the readings start in the first column on the left. The digit 1 has an empty first column in the font, so it looks shifted by one dot. The download icon and its progress are centered.
+The time and the readings start in the first column on the left. The digit 1 has an empty first column in the font, so it looks shifted by one dot. The dashes shown without the sensor, the download icon and its progress are centered.
 
 In `minifont.h` a few characters stand for pictures: `(` is the moon, `Z` is "zzz", `v` is the check mark and `/` is the percent sign of the download progress.
 

@@ -348,12 +348,14 @@ void write_time_text() {
   screen_chars[5] = 0;
 }
 
-// Sensor value, or "---" if there is no sensor
+const char *const NO_READING = "---";
+
+// Sensor value, or dashes if there is no sensor
 void write_reading(float value, const char *unit) {
   if (scd30_data_valid)
     snprintf(screen_chars, sizeof(screen_chars), "%d%s", (int)value, unit);
   else
-    strcpy(screen_chars, "---");
+    strcpy(screen_chars, NO_READING);
 }
 
 void write_co2_reading() {
@@ -514,9 +516,10 @@ void update_screen() {
     co2_alert_draw(true);
   } else {
     clear_screen(&screen_cursor);
-    // all texts start in the first column
+    // all texts start in the first column, only the dashes are centered
     int ret = put_string(&screen_cursor, screen_chars);
     check_error(ret, "update_screen()");
+    if (strcmp(screen_chars, NO_READING) == 0) center_screen(&screen_cursor);
   }
 
   set_mask(&screen_cursor, 1);
