@@ -69,6 +69,9 @@ In `minifont.h` a few characters stand for pictures: `(` is the moon, `Z` is "zz
 
 #### IP address on the matrix
 The address is shown as four numbers in turns, 2 seconds each. A dot after a number means that more follow: `192.` `168.` `88.` `2`.
+
+![The IP address on the matrix after connecting to the home WiFi and after opening Clock-Setup](docs/img/ip_address.png)
+
 - After connecting to the home network, from the setup or for the first time after power-up: `WIFI ✓` for 3 seconds, the address, then the normal screen. It is not shown again when the connection comes back after a break.
 - After opening `Clock-Setup` or `Clock-Data` with a button: `WIFI` or the download icon for 3 seconds, the address `192.168.4.1`, then `WIFI` or the icon stays.
 
