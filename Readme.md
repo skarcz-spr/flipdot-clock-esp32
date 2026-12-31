@@ -160,7 +160,13 @@ After the X and Y data is loaded into the shift registers and latched, pulling t
 
 ![Schematic of the 28 × 9 matrix: outputs and pins of both FP2800A chips, the coil and two diodes of every dot, current for set and reset](docs/img/matrix_schematic.svg)
 
-The schematic ([PNG](docs/img/matrix_schematic.png)) is made from the tables in `flipdot_interface.cpp` and the [FP2800A datasheet](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf). The two diodes per dot come from descriptions of similar panels ([Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)). The matrix works with these addresses and current directions on a real clock, but the diodes themselves have not been looked at.
+The schematic ([PNG](docs/img/matrix_schematic.png)) is made from the tables in `flipdot_interface.cpp` and the [FP2800A datasheet](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf). Every dot has two diodes in opposite directions, as the photo of the back shows. Similar panels are described by [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots) and [RevSpace](https://revspace.nl/Flipdot). The panel uses two FP2800A drivers, two 74HC595 shift registers and two 74HC14 inverters.
+
+![Front of the panel: the 28 × 9 matrix and the driver chips](docs/img/panel_front.jpg)
+
+*Photo taken with the original program, before the texts were centered.*
+
+![Back of the panel: two diodes at every dot](docs/img/panel_back.jpg)
 
 > [!NOTE]
 > the X and Y coordinate addresses might not be in order on some flipdot displays. Check this if your lines/columns are out of order. The mapping for the flipdot display can be found in `flipdot_interface.cpp` under `x_to_fp_addr()` and `y_to_fp_addr()`.

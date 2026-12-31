@@ -29,7 +29,27 @@ Elementy od lewej:
 | Moduł GPS z anteną | U5 | czas |
 | Złącze `OUTPUT` | J2 | te same sygnały co `INPUT` |
 
-Pod spodem jest zielona płytka panelu flipdot. Ma stabilizator 12 V (MC7812CT), zaciski zasilania i opisy sygnałów: `+VZ`, `EN`, `LOAD`, `CLK`, `DATA`, `GND`.
+### Panel flipdot
+
+Pod płytką zegara jest zielona płytka panelu flipdot, oznaczona `FP-2.7"`.
+
+![Panel z przodu: matryca 28 × 9 i układy sterujące](img/panel_front.jpg)
+
+*Zdjęcie z oryginalnym programem, sprzed wyśrodkowania tekstów. Na tym egzemplarzu brakuje trzech klapek w górnym rzędzie.*
+
+![Panel z tyłu: po dwie diody przy każdej kropce](img/panel_back.jpg)
+
+| Element | Oznaczenie | Rola |
+|---|---|---|
+| FP2800A | U2, U4 | sterowniki cewek |
+| MC74HC595AN | U3, U5 | rejestry przesuwne |
+| CD74HC14E | U1, U6 | inwertery z wejściami Schmitta |
+| MC7812CT | | stabilizator 12 V, przykręcony do blaszki |
+| Dwa złącza 14-stykowe | | sygnały `+VZ`, `EN`, `LOAD`, `CLK`, `DATA`, `GND` |
+| Zaciski śrubowe | | zasilanie |
+| Diody | po 2 na kropkę, 504 razem | rozdzielają prąd zapalania i gaszenia |
+
+Napisy z tyłu numerują kolumny od `K1` do `K28`, a wiersze od góry: `G`, od `7` do `1`, `D`. Program liczy je inaczej: x od 0 do 27 i y od 0 do 8.
 
 ## Połączenia
 
@@ -127,7 +147,9 @@ Wiersze mają osobne wyjście do zapalania i do gaszenia:
 
 Ten sam schemat: [PNG](img/schemat_matrycy.png), po angielsku [SVG](img/matrix_schematic.svg) i [PNG](img/matrix_schematic.png).
 
-Osobne linie wierszy sugerują, że przy każdej kropce są dwie diody. Rozdzielają one oba kierunki prądu i nie wpuszczają go do sąsiednich cewek. Tak są opisane podobne panele ([Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)), a matryca prawdziwego zegara działa z takimi kierunkami prądu, jakie wynikają z kodu. Samych diod na tym panelu nikt jeszcze nie oglądał.
+Przy każdej kropce są dwie diody, włączone w przeciwnych kierunkach. Mają wspólny punkt z jednej strony, a z drugiej osobne połączenia. Widać to na zdjęciu tylnej strony panelu, gdzie czarny pasek (katoda) jest raz na górze, raz na dole. Diody rozdzielają prąd „zapal” i „zgaś” i nie wpuszczają go do sąsiednich cewek. Podobne panele opisują [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots) i [RevSpace](https://revspace.nl/Flipdot).
+
+![Zbliżenie tylnej strony panelu: dwie przeciwnie włączone diody przy każdej kropce i pary linii wierszy](img/panel_diodes.jpg)
 
 Jeśli na innym panelu kolumny lub wiersze są pomieszane, trzeba zmienić `x_to_fp_addr()` i `y_to_fp_addr()` w `flipdot_interface.cpp`.
 
@@ -181,23 +203,22 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 | **Cewka pod stałym prądem.** Podczas startu i wgrywania programu GPIO16 nie jest jeszcze wyjściem. Jeśli wejście inwertera ściągnie się wtedy do LOW, `EN` się włączy i cewka może się przegrzać. | Rezystor ok. 10 kΩ z `~EN` do 3,3 V. Karta FP2800A zaleca też układ RC ograniczający czas impulsu. |
 | **ESP32 nie startuje.** Stan HIGH na GPIO12 przy starcie przełącza zasilanie pamięci na 1,8 V, a linia SDA zwykle jest podciągnięta do góry. | Jeśli problem wystąpi, przenieść SDA czujnika na inny pin, np. GPIO27, i zmienić `SCD30_SDA`. |
 | **GPS blokuje start.** Stan LOW na GPIO0 przy starcie włącza tryb wgrywania. | Nie podłączać przewodu GPIO0 → RX modułu GPS. Program go nie używa. |
-| **Za niskie sygnały dla logiki 5 V.** ESP32 daje 3,3 V. | Inwerter z wejściami TTL, np. z rodziny HCT, zasilany z 5 V. |
+| **Za niskie sygnały dla logiki 5 V.** ESP32 daje 3,3 V. | Na panelu są inwertery CD74HC14E, czyli HC, a nie HCT. Przy zasilaniu z 5 V próg może być blisko 3,3 V. Zegar działa, ale gdyby gubił sygnały, pomoże zamiana na 74HCT14. |
 | **Za wysokie napięcie na pinach.** ESP32 nie toleruje 5 V. | Sygnały z GPS, SCD30, przycisków i komparatora najwyżej 3,3 V. |
 | **Za słabe zasilanie.** Zegar restartuje się w kółko, a na porcie szeregowym jest `Brownout detector was triggered`. WiFi pobiera najwięcej prądu przy włączaniu. | Zasilacz co najmniej 1,5 A. Przy USB krótki kabel prosto do komputera, bez huba. Sprawdzić, czy nic nie zwiera. |
 
 ## Do sprawdzenia na płytce
 
-- Typ inwertera i rejestrów przesuwnych. Kod ich nie podaje.
+- Napięcie zasilania inwerterów i rejestrów (U1, U3, U5, U6).
 - Napięcie na pinie VS układów FP2800A (spodziewane od 10 do 12 V) i prąd cewek.
 - Dopuszczalne napięcie na zaciskach `+VZ`.
 - Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
 - Wartości rezystorów przycisków.
 - Czy `~EN` ma rezystor podciągający i czy jest układ RC.
-- Czy przy każdej kropce są dwie diody, jak na [schemacie](#schemat-matrycy). Kierunki prądu są już potwierdzone działaniem matrycy.
 
 ## Źródła
 
-- Zdjęcia płytek ALPHA i BETA
+- Zdjęcia płytek ALPHA i BETA oraz panelu z obu stron
 - Kod: `config.hpp`, `flipdot_interface.cpp`, `flipdot_clock_esp.ino`, `gps_interface.cpp`, `scd30_interface.cpp`, `oled_display.cpp`
 - [Karta katalogowa FP2800A](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf)
 - Opisy podobnych paneli: [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)
