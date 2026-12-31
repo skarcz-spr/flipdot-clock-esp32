@@ -652,8 +652,15 @@ void loop() {
   static const unsigned long boot_start_ms = millis();
   while (booting) {
     resolve_time_data();
-    booting = !got_time_at_all && millis() - boot_start_ms < BOOT_TIME_WAIT_MS;
-    if (!booting) break;
+    // the WiFi message and the address go first, AGH must not cover them
+    booting = !got_time_at_all && !address_on_screen && millis() - boot_start_ms < BOOT_TIME_WAIT_MS;
+    if (!booting) {
+      if (address_on_screen) {
+        // connected during the animation of AGH: show everything from the beginning
+        show_address(address);
+      }
+      break;
+    }
 
     // the startup animation has left AGH on the display, so hide it first
     int ret;
