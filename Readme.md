@@ -234,13 +234,13 @@ The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file sy
 A new program can be sent from a browser in the home network, without the USB cable. The first version with this page has to be uploaded with the cable.
 
 1. Change `FIRMWARE_VERSION` in `config.hpp`, so that the page shows which version is installed and which one is in the file.
-2. Compile the program to a file:
+2. Compile the program to a file, in Arduino IDE with `Sketch` → `Export Compiled Binary`, or:
    ```
-   arduino-cli compile --fqbn esp32:esp32:lolin32 --output-dir ../flipdot_build .
+   arduino-cli compile --fqbn esp32:esp32:lolin32 --export-binaries .
    ```
-   In Arduino IDE: `Sketch` → `Export Compiled Binary`.
+   Both replace [`build/esp32.esp32.lolin32/flipdot_clock_esp.ino.bin`](build/esp32.esp32.lolin32/flipdot_clock_esp.ino.bin). This file is in the repository, so without changes in the program it is enough to download it and skip steps 1 and 2.
 3. Open http://clock.local/update, or use the `Update` button next to the [buttons of the clock](#buttons-on-the-page).
-4. Enter the password of the home WiFi and choose `flipdot_clock_esp.ino.bin` (not `.merged.bin` or `.bootloader.bin`).
+4. Enter the password of the home WiFi and choose `flipdot_clock_esp.ino.bin` from that folder (not `.merged.bin` or `.bootloader.bin`).
 5. Press `Update` and keep the page open. The matrix shows an arrow pointing up and the progress, but not in the dark. Then the clock restarts by itself. Do not unplug it for 2 minutes.
 
 The saved readings and the settings stay on the clock.
