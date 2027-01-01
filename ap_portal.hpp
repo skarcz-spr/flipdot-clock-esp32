@@ -1,5 +1,7 @@
 #pragma once
 
+#include <Arduino.h>
+
 // WiFi setup from a phone: the clock opens its own network with a setup page.
 
 // Loads the settings from flash.
@@ -43,6 +45,8 @@ void ap_portal_on_buttons(void (*press)(int button), void (*play)(int animation)
 // These are only about the setup network
 bool ap_portal_is_active();
 bool ap_portal_is_scanning();
+// Name of the network that is open
+const String &ap_portal_network_name();
 bool ap_portal_has_clients();
 // Somebody is connected to any of the two networks
 bool ap_portal_is_in_use();

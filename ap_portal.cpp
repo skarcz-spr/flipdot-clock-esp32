@@ -8,6 +8,7 @@
 #include <WiFi.h>
 #include <sys/time.h>
 
+#include "clock_name.hpp"
 #include "co2_alert.hpp"
 #include "config.hpp"
 #include "data_log.hpp"
@@ -43,6 +44,9 @@ static bool home_page = true;
 static bool server_runs = false;
 static unsigned long last_home_ms = 0;
 static bool name_works = false; // clock.local
+static unsigned long last_name_try_ms = 0;
+// of the network that is open; a new name of the clock is used from the next time
+static String network_name;
 
 struct FoundNetwork {
   String ssid;
@@ -56,6 +60,7 @@ static int n_networks = 0;
 
 bool ap_portal_is_active() { return active && !data_mode; }
 bool ap_portal_data_is_active() { return active && data_mode; }
+const String &ap_portal_network_name() { return network_name; }
 bool ap_portal_is_scanning() { return scanning; }
 bool ap_portal_is_in_use() { return active && WiFi.softAPgetStationNum() > 0; }
 bool ap_portal_home_in_use() { return last_home_ms != 0 && millis() - last_home_ms < 60000; }
@@ -88,7 +93,7 @@ static void print_info() {
   if (data_mode) {
     Serial.println("==============================================");
     Serial.println(" SAVED READINGS");
-    Serial.println(" 1. Connect to the network: " DATA_AP_SSID);
+    Serial.println(" 1. Connect to the network: " + network_name);
     Serial.println("    Password:               " DATA_AP_PASSWORD);
     Serial.println(" 2. Open in the browser:    http://" AP_IP);
     Serial.println("==============================================");
@@ -96,7 +101,7 @@ static void print_info() {
   }
   Serial.println("==============================================");
   Serial.println(" WIFI SETUP FROM A PHONE");
-  Serial.println(" 1. Connect to the network: " AP_SSID);
+  Serial.println(" 1. Connect to the network: " + network_name);
   Serial.println("    Password:               " AP_PASSWORD);
   Serial.println(" 2. Open in the browser:    http://" AP_IP);
   Serial.println(" The time can be set there too, without any WiFi.");
@@ -257,7 +262,7 @@ static void on_settings() {
     time_source == NTP ? "ntp" : time_source == GPS ? "gps" : "");
   String body = text;
   if (got_time_at_all) body += clock_time();
-  body += "\",\"name\":\"" HOME_NAME ".local\",\"home\":";
+  body += "\",\"name\":\"" + clock_name() + "\",\"ap\":\"" + network_name + "\",\"home\":";
   body += home_page ? "1" : "0";
   body += ",\"ip\":\"";
   if (WiFi.isConnected()) body += WiFi.localIP().toString();
@@ -492,6 +497,23 @@ static void on_server() {
   send_ok();
 }
 
+// The new address in the home network works right away, the clock's own networks
+// get the new name when they open the next time
+static void on_name() {
+  if (refuse_setup()) return;
+  String old_name = clock_name();
+  if (!clock_name_set(server.arg("name"))) {
+    send_error("The clock did not accept this name.");
+    return;
+  }
+  if (name_works && clock_name() != old_name) {
+    MDNS.end();
+    name_works = false;
+  }
+  last_name_try_ms = 0;
+  send_ok();
+}
+
 static void on_scan() {
   if (refuse_setup()) return;
   if (!scanning && wifi_trial_state() != TRIAL_RUNNING) start_scan();
@@ -519,8 +541,9 @@ static void open_network(bool for_data) {
   // Constant reconnecting changes channels and would throw phones out
   WiFi.setAutoReconnect(false);
   WiFi.softAPConfig(ip, ip, IPAddress(255, 255, 255, 0));
-  bool started = for_data ? WiFi.softAP(DATA_AP_SSID, DATA_AP_PASSWORD, 1, 0, DATA_AP_MAX_CLIENTS)
-                          : WiFi.softAP(AP_SSID, AP_PASSWORD);
+  network_name = clock_name_network(for_data);
+  bool started = for_data ? WiFi.softAP(network_name, DATA_AP_PASSWORD, 1, 0, DATA_AP_MAX_CLIENTS)
+                          : WiFi.softAP(network_name, AP_PASSWORD);
   if (!started) {
     Serial.println("[AP] Could not start the network.");
     WiFi.mode(WIFI_STA);
@@ -555,6 +578,7 @@ static void run_server(bool on) {
     server.on("/home", HTTP_POST, on_home);
     server.on("/zone", HTTP_POST, on_zone);
     server.on("/server", HTTP_POST, on_server);
+    server.on("/name", HTTP_POST, on_name);
     server.on("/scan", HTTP_POST, on_scan);
     server.on("/time", HTTP_POST, on_time);
     server.on("/co2", HTTP_POST, on_co2);
@@ -576,22 +600,21 @@ static void run_server(bool on) {
 
 // The name follows changes of the connection by itself
 static void run_name(bool on) {
-  static unsigned long last_try_ms = 0;
   if (on == name_works) return;
   if (!on) {
     MDNS.end();
     name_works = false;
-    last_try_ms = 0;
+    last_name_try_ms = 0;
     return;
   }
-  if (last_try_ms != 0 && millis() - last_try_ms < 60000) return;
-  last_try_ms = millis();
-  name_works = MDNS.begin(HOME_NAME) && MDNS.addService("http", "tcp", 80);
+  if (last_name_try_ms != 0 && millis() - last_name_try_ms < 60000) return;
+  last_name_try_ms = millis();
+  name_works = MDNS.begin(clock_name()) && MDNS.addService("http", "tcp", 80);
   if (!name_works) {
     MDNS.end();
     return;
   }
-  slog("[Web] Saved readings: http://" HOME_NAME ".local or http://");
+  slog("[Web] Saved readings: http://" + clock_name() + ".local or http://");
   slogln(WiFi.localIP());
 }
 
@@ -610,7 +633,7 @@ void ap_portal_finish() {
   if (!ap_portal_is_active()) return;
   started_ms = millis();
   duration_ms = home_page ? AP_CLOSE_ADDRESS_MS : AP_CLOSE_MAX_MS;
-  Serial.println("[AP] The " AP_SSID " network will close in a moment.");
+  Serial.println("[AP] The " + network_name + " network will close in a moment.");
 }
 
 static void stop() {

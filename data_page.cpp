@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <time.h>
 
+#include "clock_name.hpp"
 #include "co2_alert.hpp"
 #include "config.hpp"
 #include "data_log.hpp"
@@ -16,7 +17,7 @@ static const char STYLES[] = R"html(.h{display:flex;align-items:flex-end;justify
 .s b,table,.r{font-variant-numeric:tabular-nums}table{flex:1;border-collapse:collapse}th{font-size:13px;font-weight:650;text-align:left;padding:0 0 5px;border-bottom:1px solid #3d3d38;width:50%}td{padding:0;white-space:nowrap;font-size:17px;font-weight:650;line-height:1.2}.n td{font-size:12px;font-weight:400;color:#b4b5aa;padding-top:7px}
 .s{display:flex;align-items:center;gap:7px;font-size:14px;margin:4px 0 2px;min-height:20px}.s svg{width:15px;flex:none}
 .g{flex:1 0 150px;position:relative;margin:0 -6px}.g p{margin:0;padding:50px 6px;text-align:center;color:#b4b5aa}.c{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y}text{fill:#b4b5aa;font:11px system-ui,sans-serif}
-.b{display:flex;margin:8px 0 12px}.b button{flex:1;padding:9px 0;border-radius:99px;font-size:14px;color:#b4b5aa}.b [aria-pressed=true]{background:#f1f1ea;color:#1b1b19;font-weight:650}
+#gt{margin:8px 34px 12px 0;text-align:center;color:#b4b5aa;font-size:13px;line-height:18px}#gt:empty{display:none}.b{display:flex;margin:8px 0 12px}.b button{flex:1;padding:9px 0;border-radius:99px;font-size:14px;color:#b4b5aa}.b [aria-pressed=true]{background:#f1f1ea;color:#1b1b19;font-weight:650}
 #n{color:#b4b5aa;font-size:13px;text-align:center;margin-top:8px}@media(max-width:385px){.p{gap:14px}.a{width:150px}.a b{font-size:28px}.a small{font-size:12px}}@media(max-width:345px){td{font-size:14px}}
 /* buttons of the clock: a panel from the bottom, on computers a part of the header */
 #c{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:9px 15px;border-radius:99px;font-size:14px;box-shadow:inset 0 0 0 1.5px #8b8c81}#c svg{width:16px}
@@ -25,10 +26,10 @@ static const char STYLES[] = R"html(.h{display:flex;align-items:flex-end;justify
 #y div+div{grid-template-columns:1fr 1fr;margin-top:10px}#y div+div button{display:flex;align-items:center;justify-content:center;gap:7px;height:48px;background:none;box-shadow:inset 0 0 0 1.5px #8b8c81}#y svg{width:17px}#y :disabled{opacity:.4;cursor:default}#y .on:disabled{opacity:1;color:#f2e01e}
 #yu{display:flex;align-items:center;justify-content:center;gap:9px;min-height:44px;margin:16px 0 -10px;padding-top:8px;border-top:1px solid #47473f;color:#d3d4c9;font-size:15px}
 /* the layout for computers: everything on one screen */
-#x{display:none}@media(min-width:1000px){body{max-width:1600px;padding:24px 34px 30px;display:grid;grid-template:46px minmax(310px,1.35fr) minmax(230px,1fr)/clamp(340px,28vw,404px) minmax(0,1fr) minmax(0,1fr);gap:16px}#x{display:contents}#p,#h,#s,#g,#k{display:none!important}
+#x{display:none}@media(min-width:1000px){body{max-width:1600px;padding:24px 34px 30px;display:grid;grid-template:46px minmax(310px,1.35fr) minmax(230px,1fr)/clamp(340px,28vw,404px) minmax(0,1fr) minmax(0,1fr);gap:16px}#x{display:contents}#p,#h,#s,#g,#gt,#k{display:none!important}
 header{grid-area:1/1/2/4;justify-content:flex-start;gap:24px;margin:0}h1{font-size:38px}.b,.d{grid-area:1/2/2/4;justify-self:end;align-self:center;margin:0}.b{background:#262623;border-radius:99px;padding:4px;margin-right:172px}.b button{flex:none;padding:8px 20px}.d{width:160px;border-radius:99px;padding:11px 0;font-size:14px}.o{grid-area:2/1/4/4;margin:auto}#n{grid-column:1/4;margin:0}
 section{background:#242421;border-radius:24px;padding:20px 24px;min-width:0;display:flex;flex-direction:column}#xa{grid-area:2/1/4/2;justify-content:space-between;padding:22px}#xc{grid-area:2/2/3/4}.i{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.f{display:flex;align-items:center;gap:9px;font-size:15px;color:#d3d4c9}.f em{margin-left:auto;font-style:normal;font-size:14px;color:#b4b5aa}.f b{color:#f1f1ea}#xm{background:#0f0f0e;border-radius:12px;padding:9px;margin-top:10px;font-size:16px}#xm .dt{display:block;width:100%!important;height:auto}#xs svg{display:block;width:100%;overflow:visible}
+.f{display:flex;align-items:center;gap:9px;font-size:15px;color:#d3d4c9}.f em{margin-left:auto;font-style:normal;font-size:14px;color:#b4b5aa}.f b{color:#f1f1ea}#xn{display:block;margin-top:6px;text-align:center;text-transform:uppercase;font-size:20px;line-height:26px;letter-spacing:.06em;overflow-wrap:anywhere}#xn:empty{display:none}#xm{background:#0f0f0e;border-radius:12px;padding:9px;margin-top:10px;font-size:16px}#xm .dt{display:block;width:100%!important;height:auto}#xs svg{display:block;width:100%;overflow:visible}
 #xw{display:flex;align-items:center;gap:16px;border-radius:18px;padding:20px 18px;margin:6px 0;min-height:108px;background:#31312a}#xw.on{background:#f2e01e;color:#1b1b19}#xw svg{width:68px;height:68px;flex:none}#xw strong{display:block;font-size:23px;line-height:1.2;margin-bottom:3px}#xw span{font-size:14px}
 #xt th,#xt td{width:auto;color:#d3d4c9}#xt th{padding-bottom:8px;border:0}#xt td{border-top:1px solid #3a3a35;padding:11px 0;font-size:19px;color:#f1f1ea}#xt td:first-child{font-size:14px;font-weight:400;color:#d3d4c9}#xt div{display:flex;align-items:center;gap:7px}#xt{flex:none}#xt small{font-size:13px;font-weight:400;color:#b4b5aa}
 section .g{flex:1 1 0;min-height:0;margin:10px -6px 0}.v{display:flex;align-items:center;gap:clamp(8px,1vw,14px)}.v>svg{width:44px;height:58px;flex:none}.v b{font-size:clamp(34px,3.4vw,50px);line-height:1}.v i{font-style:normal;font-size:20px;color:#b4b5aa;margin-left:-6px;align-self:flex-end}.v .r{margin-left:auto;font-size:14px;white-space:nowrap}section .t{font-size:15px;color:#d3d4c9;margin:0}text{font-size:13px}.c{overflow:visible}#xc .c{cursor:pointer}#xc rect{transition:opacity .12s}
@@ -38,11 +39,11 @@ header{position:relative}.hm .b,.hm .d{position:relative;z-index:1}.hm .d{margin
 )html";
 
 static const char BODY[] = R"html(<main id=m><div class=p id=p><div class=a id=a></div><table id=w></table></div><div class=h id=h hidden><div><div class=t id=t></div><b id=v></b><i id=u></i></div><div class=r id=r></div></div>
-<div class=s id=s role=status>Loading...</div><div class=g id=g></div>
+<div class=s id=s role=status>Loading...</div><div class=g id=g></div><div id=gt></div>
 <div class=b id=b><button data-h=24>24 hours</button><button data-h=168>7 days</button><button data-h=720>30 days</button></div>
 <div class=k id=k><button data-i=0><span>CO2</span><strong>--</strong></button><button data-i=1><span>Temperature</span><strong>--</strong></button><button data-i=2><span>Humidity</span><strong>--</strong></button></div>
 <a class=d id=d href=/clock.csv download><svg viewBox="0 0 18 18" fill=none stroke=currentColor stroke-width=2.4 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M9 2v9M5 7.5l4 4 4-4M2 16h14"/></svg><span>Download CSV</span></a><div id=n hidden>No file? Open http://192.168.4.1 in Safari or Chrome.</div>
-<div id=x><section id=xa><div class=f id=xh></div><div id=xm></div><div id=xs></div><div id=xw role=status><strong>Loading...</strong></div><table id=xt></table></section><section id=xc><div class=f id=xl></div><div class=g></div></section><section><div class=t></div><div class=v><svg id=i1 viewBox="0 0 44 58" aria-hidden=true></svg><b></b><i></i><div class=r></div></div><div class=g></div></section><section><div class=t></div><div class=v><svg id=i2 viewBox="0 0 44 58" aria-hidden=true></svg><b></b><i></i><div class=r></div></div><div class=g></div></section></div></main>
+<div id=x><section id=xa><div class=f id=xh></div><div><b id=xn></b><div id=xm></div></div><div id=xs></div><div id=xw role=status><strong>Loading...</strong></div><table id=xt></table></section><section id=xc><div class=f id=xl></div><div class=g></div></section><section><div class=t></div><div class=v><svg id=i1 viewBox="0 0 44 58" aria-hidden=true></svg><b></b><i></i><div class=r></div></div><div class=g></div></section><section><div class=t></div><div class=v><svg id=i2 viewBox="0 0 44 58" aria-hidden=true></svg><b></b><i></i><div class=r></div></div><div class=g></div></section></div></main>
 )html";
 
 static const char SCRIPT[] = R"html(const B=$("b"),K=$("k"),G=$("g"),S=$("s"),num=(e,t)=>e.innerHTML=dots(t,WH),p2=x=>String(x).padStart(2,0),MN="Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" "),
@@ -54,13 +55,13 @@ let H=24,one=0,d,z,lost=0,busy=0,wait=0;
 async function load(h,auto){H=h;for(const q of B.children)q.setAttribute("aria-pressed",+q.dataset.h==h);wait++;
 try{const get=async()=>(await fetch("/data?h="+h+(auto?"&auto=1":""))).json();let q=await get();
 if(!q.known&&Q.isConnected){await fetch("/time",{method:"POST",body:new URLSearchParams({ms:Date.now()})});q=await get()}
-if(h==H){d=q;lost=0;if(!auto||!busy)draw()}}
+if(h==H){d=q;lost=0;called();if(!auto||!busy)draw()}}
 catch(e){if(h==H){lost=1;if(d)draw();else{const t=(Q.isConnected?"Connect to its network and reload":"Reload")+" the page.";S.textContent="No connection with the clock. "+t;tell("No connection",t)}}}wait--}
 // nothing newer than 5 minutes: the sensor does not work
 function draw(){const L=d.last;z=L&&d.now-L[0]<=5?[L[1],L[2]/10,L[3]]:null;busy=0;
 if(BIG.matches){left();bars($("xc").lastChild,1);for(const k of[1,2]){const q=$("i"+k).parentNode;line(k,q.nextSibling,q.previousSibling,...[...q.children].slice(1))}return}
 [...K.children].forEach((e,i)=>{e.setAttribute("aria-pressed",i==one);e.lastChild.textContent=z?z[i].toFixed(M[i][2])+" "+M[i][1]:"--"});
-$("p").hidden=one;$("h").hidden=!one;if(!one)top3();state();one?line(one,G,$("t"),$("v"),$("u"),$("r")):bars(G)}
+$("p").hidden=one;$("h").hidden=!one;if(!one)top3();state();$("gt").textContent=one?d.rows.length?M[one][0]+" in "+M[one][1]:"":Math.max(...d.bars)>0?EACH()+" in ppm":"";one?line(one,G,$("t"),$("v"),$("u"),$("r")):bars(G)}
 function state(){const A=d.limit;S.innerHTML=lost?"No connection with the clock. Data from "+hm(d.now*6e4)+".":!z?d.last?`No new readings since ${dm(d.last[0]*6e4)}, ${hm(d.last[0]*6e4)}.`:"":one||!A?"":z[0]>A?WARN+`Above your ${A} ppm alert. Open a window.`:OK+`Below your ${A} ppm alert`}
 function top3(){const A=d.limit,E=most(A),P=v=>{const a=(150+Math.max(0,Math.min(1,(v-400)/(E-400)))*240)*Math.PI/180;return[113+96*Math.cos(a),104+96*Math.sin(a)]},arc=(v,c)=>`<path d="M${P(400)}A96 96 0 ${v-400>(E-400)*.75?1:0} 1 ${P(v)}" fill=none stroke="${c}" stroke-width=15 stroke-linecap=round />`,q=P(A),k=x=>[113+(q[0]-113)*x,104+(q[1]-104)*x];
 $("a").innerHTML=`<svg viewBox="0 0 226 172" aria-hidden=true>${arc(E,"#33332c")}${z?arc(Math.max(401,Math.min(E,z[0])),Y1):""}${A?`<path d="M${k(.88)}L${k(1.12)}" stroke="${WH}" stroke-width=3 stroke-linecap=round />`:""}<text x=30 y=170 text-anchor=middle>400</text><text x=196 y=170 text-anchor=middle>${E}</text></svg><div><small>CO2 now</small><b>${dots(z?""+z[0]:"--",WH)}</b><small>ppm</small></div>`;
@@ -88,9 +89,10 @@ const te=z?Math.max(0,Math.min(1,z[1]/40)):0,hu=z?z[2]/100:0,DROP="M22 4C29 16 3
 $("i1").innerHTML=`<path d="M15 9a7 7 0 0 1 14 0v25a12 12 0 1 1-14 0z" fill=#33332c stroke=#b4b5aa stroke-width=2.500 />`+(z?`<circle cx=22 cy=44 r=7.500 fill=${Y1} /><path d="M22 44V${36-te*26}" stroke=${Y1} stroke-width=6 stroke-linecap=round />`:"");
 $("i2").innerHTML=`<clipPath id=dp><path d="${DROP}"/></clipPath><g clip-path="url(#dp)"><path d="M0 0h44v58H0z" fill=#33332c />${z?`<path d="M0 ${54-hu*50}q11-5 22 0t22 0V58H0z" fill=${Y1} />`:""}</g><path d="${DROP}" fill=none stroke=#b4b5aa stroke-width=2.500 />`}
 // grid with labels, common for all charts
-function grid(G,lo,hi,lines,skip,T=10){const W=G.clientWidth,h=G.clientHeight,t1=d.now*6e4,t0=t1-H*36e5,L=6,R=W-40,Z=h-(T>10?28:22),X=t=>L+(t-t0)/(t1-t0)*(R-L),Y=q=>Z-(q-lo)/(hi-lo)*(Z-T);let s="";
+// unit: on computers under the numbers of the axis, phones have it in the text under the chart
+function grid(G,lo,hi,lines,unit,skip,T=10){const W=G.clientWidth,h=G.clientHeight,t1=d.now*6e4,t0=t1-H*36e5,L=6,R=W-40,Z=h-(T>10?28:22),X=t=>L+(t-t0)/(t1-t0)*(R-L),Y=q=>Z-(q-lo)/(hi-lo)*(Z-T);let s=BIG.matches?`<text x="${R+8}" y="${h-5}">${unit}</text>`:"";
 for(const q of lines)s+=`<path d="M${L} ${Y(q)}H${R}" stroke="#30302c"/>`+(skip&&Math.abs(Y(q)-Y(skip))<12?"":`<text x="${R+8}" y="${Y(q)+4}">${q}</text>`);
-const c=new Date(t0);c.setHours(H==24?Math.ceil((c.getHours()+1)/6)*6:24,0,0,0);for(;c<=t1;H==24?c.setHours(c.getHours()+6):c.setDate(c.getDate()+(H==168?W>700?1:2:7)))if(X(+c)<R-10)s+=`<text x="${Math.max(X(+c),22)}" y="${h-5}" text-anchor="middle">${H==24?hm(c):dm(c)}</text>`;
+const c=new Date(t0);c.setHours(H==24?Math.ceil((c.getHours()+1)/6)*6:24,0,0,0);for(;c<=t1;H==24?c.setHours(c.getHours()+6):c.setDate(c.getDate()+(H==168?W>700?1:2:7)))if(X(+c)>20&&X(+c)<R-20)s+=`<text x="${X(+c)}" y="${h-5}" text-anchor="middle">${H==24?hm(c):dm(c)}</text>`;
 return{W,h,t0,t1,L,R,T,Z,X,Y,s}}
 function show(G,C,s,n,pick,count,at){G.innerHTML=`<svg class=c tabindex=0 role=img aria-label="${n}" viewBox="0 0 ${C.W} ${C.h}">${C.s}${s}</svg>`;const c=G.firstChild;let i=count-1;
 const go=j=>{clearTimeout(G.tm);i=Math.max(0,Math.min(count-1,j));busy=1;pick(i)};const rest=()=>{clearTimeout(G.tm);busy=0;i=count-1;pick(-1)};rest();
@@ -99,11 +101,12 @@ c.onpointermove=c.onpointerdown=e=>go(at(C.t0+(e.clientX-c.getBoundingClientRect
 c.onpointerleave=e=>{if(e.pointerType=="mouse")rest();else if(busy)G.tm=setTimeout(rest,3e3)};
 c.onkeydown=e=>{const q={ArrowLeft:-1,ArrowRight:1}[e.key];if(q){e.preventDefault();go(i+(busy?q:0))}};return c}
 const none=G=>{clearTimeout(G.tm);G.innerHTML="<p>No readings from this time yet.</p>"};
-function bars(G,big){const b=d.bars,N=b.length,mx=Math.max(...b),head=(q="")=>{if(big)$("xl").innerHTML=AIR+"CO2, highest "+(H==24?"in each hour":H==168?"in every 6 hours":"of each day")+`<em>${q}</em>`};if(mx<=0){head();return none(G)}
-const A=d.limit,far=A>2*Math.max(1000,mx),mt=far?mx:Math.max(mx,A),st=mt>10000?5000:mt>4000?2000:1000,hi=Math.max(2000,Math.ceil(mt/st)*st),g=hi==2000?G.clientHeight<170?[0,1000,2000]:[0,500,1000,2000]:Array.from({length:hi/st+1},(_,i)=>i*st),C=grid(G,0,hi,g,far?0:A,big?30:10),w=(C.R-C.L)/N,at=i=>C.t0+(C.t1-C.t0)*i/N;let s="";const name=i=>H==24?hm(at(i))+"\u2013"+hm(at(i+1)):H==168?dm(at(i))+", "+hm(at(i))+"\u2013"+hm(at(i+1)):dm(at(i))+" \u2013 "+dm(at(i+1)),mi=b.indexOf(mx),bw=big?w*.72:w-3,
+const EACH=()=>"Highest value "+(H==24?"in each hour":H==168?"in every 6 hours":"of each day");
+function bars(G,big){const b=d.bars,N=b.length,mx=Math.max(...b),head=(q="")=>{if(big)$("xl").innerHTML=AIR+"CO2, "+EACH().toLowerCase()+`<em>${q}</em>`};if(mx<=0){head();return none(G)}
+const A=d.limit,far=A>2*Math.max(1000,mx),mt=far?mx:Math.max(mx,A),st=mt>10000?5000:mt>4000?2000:1000,hi=Math.max(2000,Math.ceil(mt/st)*st),g=hi==2000?G.clientHeight<170?[0,1000,2000]:[0,500,1000,2000]:Array.from({length:hi/st+1},(_,i)=>i*st),C=grid(G,0,hi,g,"ppm",far?0:A,big?30:10),w=(C.R-C.L)/N,at=i=>C.t0+(C.t1-C.t0)*i/N;let s="";const name=i=>H==24?hm(at(i))+"\u2013"+hm(at(i+1)):H==168?dm(at(i))+", "+hm(at(i))+"\u2013"+hm(at(i+1)):dm(at(i))+" \u2013 "+dm(at(i+1)),mi=b.indexOf(mx),bw=big?w*.72:w-3,
 label=(i,f)=>b[i]<0?"":`<text x="${Math.min(C.L+(i+.5)*w,C.R-f*.8)}" y="${C.Y(b[i])-8}" text-anchor=middle style="fill:${WH};font-weight:700;font-size:${f}px;paint-order:stroke;stroke:#242421;stroke-width:6px;stroke-linejoin:round">${b[i]}</text>`;
 if(H==24){const e=new Date(C.t1);e.setHours(0,0,0,0);const x=C.X(+e),x8=C.X(d.from*6e4),x20=C.X(Math.min(d.now,d.to)*6e4);
-if(x>=C.L&&!big)s+=`<path d="M${x} ${C.T}V${C.Z}" stroke="#77786e" stroke-dasharray="1 4" stroke-linecap="round"/>`+(x-C.L>62?`<text x="${x-6}" y="${C.T+3}" text-anchor="end">Yesterday</text>`:"")+(C.R-x>45?`<text x="${x+6}" y="${C.T+3}">Today</text>`:"");
+if(x>=C.L&&!big)s+=`<path d="M${x} ${C.T}V${C.Z}" stroke="#77786e" stroke-dasharray="1 4" stroke-linecap="round"/>`;
 if(x20-x8>4)s+=`<path d="M${x8+1.5} ${C.Z+4}H${x20-1.5}" stroke="${WH}" stroke-width="2" stroke-linecap="round"/>`}
 s+=b.map((q,i)=>`<rect x="${(C.L+i*w+(w-bw)/2).toFixed(1)}" width="${bw.toFixed(1)}" y="${C.Y(Math.max(0,q)).toFixed(1)}" height="${(C.Z-C.Y(Math.max(0,q))).toFixed(1)}" rx="${Math.min(4,w/2-1.5).toFixed(1)}" fill="${!A?"#a89d2a":q>A?Y1:big?"#6b6737":"#5e5b34"}"/>`).join("");
 if(A&&!far)s+=`<path d="M${C.L} ${C.Y(A)}H${C.R}" stroke="${WH}" stroke-dasharray="${big?"5 5":"2 5"}" stroke-linecap="round" stroke-width="1.5"/><text x="${C.R+8}" y="${C.Y(A)+4}" style="fill:${WH};font-weight:650">${A}</text>`;
@@ -115,7 +118,7 @@ c.querySelectorAll("rect").forEach((e,j)=>e.style.opacity=i<0||i==j?1:.45)},N,t=
 function line(one,G,et,ev,eu,er){const D=d.rows.map(r=>[r[0]*6e4,r[1],r[2]/10,r[3]]),[n,u,dec]=M[one],k=one+1,f=q=>q.toFixed(dec),s1=one==1?10:1;eu.textContent=u;et.textContent=n+" now";num(ev,z?f(z[one]):"--");er.innerHTML="";
 if(!D.length)return none(G);er.innerHTML=`max<em>${f(d.max[one]/s1)}</em><br>min<em>${f(d.min[one]/s1)}</em>`;
 const v=D.map(r=>r[k]);let lo=Math.min(...v),hi=Math.max(...v);if(hi-lo<3){lo-=1.5;hi+=1.5}const st=[1,2,5,10,20,50].find(s=>(hi-lo)/s<=4)||50;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
-const g=[];for(let q=lo;q<=hi;q+=st)g.push(q);const C=grid(G,lo,hi,g),{X,Y,Z,T}=C;let w="",a="",f0;
+const g=[];for(let q=lo;q<=hi;q+=st)g.push(q);const C=grid(G,lo,hi,g,u),{X,Y,Z,T}=C;let w="",a="",f0;
 D.forEach((r,i)=>{const gap=!i||r[0]-D[i-1][0]>d.step*15e4,x=X(r[0]).toFixed(1),y=Y(r[k]).toFixed(1);if(gap){if(i)a+=`V${Z}H${f0}Z`;f0=x;a+=`M${x} ${Z}V${y}`;w+=`M${x} ${y}h.1`}else{w+=`L${x} ${y}`;a+=`L${x} ${y}`}});a+=`V${Z}H${f0}Z`;
 show(G,C,`<defs><linearGradient id=${G.id}e${one} x2=0 y2=1><stop stop-color=${Y1} stop-opacity=.32 /><stop offset=1 stop-color=${Y1} stop-opacity=0 /></linearGradient></defs><path d="${a}" fill="url(#${G.id}e${one})"/><path d="${w}" fill="none" stroke="${Y1}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g></g>`,n+" over time",i=>{
 const r=D[i<0?D.length-1:i];et.textContent=i<0?n+" now":dm(r[0])+", "+(H==720?"24 h average":hm(r[0]));num(ev,i<0?z?f(z[one]):"--":f(r[k]));
@@ -123,6 +126,7 @@ G.firstChild.lastChild.innerHTML=(i<0?"":`<path d="M${X(r[0])} ${T}V${Z}" stroke
 D.length,t=>{let i=0;D.forEach((r,j)=>{if(Math.abs(r[0]-t)<Math.abs(D[i][0]-t))i=j});return i})}
 B.onclick=e=>{if(e.target.dataset.h)load(+e.target.dataset.h)};K.onclick=e=>{const q=e.target.closest("[data-i]");if(q){one=+q.dataset.i;if(d)draw()}};onresize=()=>d&&draw();
 $("d").onclick=()=>{$("n").hidden=!Q.isConnected;if(d)draw()};
+const called=()=>{document.title=d.name||"Clock data";$("xn").textContent=d.name};
 const again=()=>{if(!document.hidden&&!wait)load(H,1)},timer=setInterval(again,6e4);document.addEventListener("visibilitychange",again);
 const AGAIN="To see the data again, hold the RH% button for 5 seconds.",stop=()=>{clearInterval(timer);document.removeEventListener("visibilitychange",again);onresize=null;H=0},noAnswer=()=>{lost=1;if(d)draw()};
 $("xh").innerHTML=AIR+"CO2 now<em>ppm</em>";load(24);
@@ -325,6 +329,8 @@ void data_page_send_json(WebServer &server) {
     known, (unsigned long)now, (unsigned long)sum.step, co2_alert_threshold(), (unsigned long)sum.day_start, (unsigned long)sum.day_end,
     sum.min[0], sum.min[1], sum.min[2], sum.max[0], sum.max[1], sum.max[2]);
   String body = text;
+  // empty: the page calls it just "Clock"
+  body += "\"name\":\"" + (clock_name_is_default() ? String() : clock_name()) + "\",";
   const Co2Stats &day = sum.co2[DAY], &all = sum.co2[ALL];
   add_pair(body, "day", DATA_DAY_START, DATA_DAY_END);
   add_pair(body, "avg", average(day), average(all));

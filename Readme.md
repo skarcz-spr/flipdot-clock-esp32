@@ -23,7 +23,7 @@ The current version was compiled with version 3.3.13 of the ESP32 core. The prog
 
 A clock that already has a version with the update page can be updated [without the cable](#updating-over-wifi).
 
-Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file. Not tested on a real clock yet: the CO2 alert, `Clock-Data` with two devices and a run of many days.
+Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file. Not tested on a real clock yet: the CO2 alert, `Clock-Data` with two devices, the [name of the clock](#name-of-the-clock) and a run of many days.
 
 ### Files
 | File | What it does |
@@ -39,6 +39,7 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 | `data_log.cpp` | readings from the last 30 days in flash |
 | `time_zone.cpp` | time zone and its settings |
 | `time_server.cpp` | servers for the time from the internet and the chosen one |
+| `clock_name.cpp` | name of the clock: its address and the names of its networks |
 | `wifi_manager.cpp` | connecting to WiFi, `config` over serial |
 | `dhcp_filter` | refuses addresses from a router without internet |
 | `ap_portal.cpp` | networks for the phone, web server, `clock.local` |
@@ -118,7 +119,7 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 #### NTP
 If the clock is connected to a WiFi network, it uses NTP time to get the UTC time. It asks three servers, one after another, until one of them answers:
 
-1. The one chosen on the setup page (`Time`, then `Time server`):
+1. The one chosen on the setup page (`Clock`, then `Time server`):
 
    | Region | Server | Run by |
    |---|---|---|
@@ -144,7 +145,7 @@ The time sources are used in the following priority:
 #### No time available
 If there is no time 15 seconds after the startup animation, the clock shows temperature, humidity and CO2 in turns. WiFi and GPS are still tried in the background, and the time appears as soon as it is known. Without the SCD30 sensor `---` is shown instead of the values.
 #### Time zone
-The default is Poland (`TIMEZONE` in `config.hpp`). It can be changed on the setup page: `Time`, then `Use this phone's`. Under the name of the zone the page shows the next two clock changes: the date, the hour and by how much the clock moves. They are counted from the rule, so they are only for information and never have to be typed in. The clock keeps the time zone in flash and uses it for internet, GPS and phone time, for the 8:00–20:00 statistics and in the CSV file.
+The default is Poland (`TIMEZONE` in `config.hpp`). It can be changed on the setup page: `Clock`, then `Use this phone's`. Under the name of the zone the page shows the next two clock changes: the date, the hour and by how much the clock moves. They are counted from the rule, so they are only for information and never have to be typed in. The clock keeps the time zone in flash and uses it for internet, GPS and phone time, for the 8:00–20:00 statistics and in the CSV file.
 
 The clock has no table of time zones. The page finds the changes to and from summer time in the next 6 years with the phone's own data and makes a POSIX rule from them, and the clock checks that it understands the rule (`time_zone.cpp`). Zones with irregular changes, for example Greenland, get only the present offset, so there the button has to be used again after each change. The page then shows `No clock changes set`.
 
@@ -157,7 +158,7 @@ The clock can open its own WiFi network with a setup page:
 - hold the CO2 button for 5 seconds, or
 - wait: it opens by itself after power-up if no WiFi is configured, or if the saved one is unavailable for a minute.
 
-Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time with the time zone and the [time server](#ntp). The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. After that the matrix shows the [IP address](#ip-address-on-the-matrix). A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off or the sensor does not work, no address is shown and the network closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
+Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the clock: the time, the [name](#name-of-the-clock), the time zone and the [time server](#ntp). The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. After that the matrix shows the [IP address](#ip-address-on-the-matrix). A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off or the sensor does not work, no address is shown and the network closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
 
 If the phone leaves `Clock-Setup` by itself during the setup, it is switching to another saved WiFi with internet. Turn off automatic joining of that network on the phone, so that there is enough time to enter the password and the settings, and turn it on again afterwards.
 
@@ -166,6 +167,16 @@ Without WiFi and GPS, the time can be set on the same page with the `Set time fr
 ![Setup page: choosing a network, wrong password, connected, time](docs/img/wifi_setup.png)
 
 The page is in `setup_page.cpp`, its requests are handled in `ap_portal.cpp`, and the look shared with the page with the readings is in `web_page.cpp`. Both pages need JavaScript.
+
+#### Name of the clock
+With two clocks in one home, each needs its own name. It is set on the setup page: `Clock`, then `Clock name` and `Save`. The name can have up to 15 characters: letters a–z, digits, and hyphens inside. Capital letters are changed to small ones. It is kept in flash (`clock_name.cpp`), and the default is `clock` (`HOME_NAME` in `config.hpp`).
+
+For a clock called `kitchen`:
+- the readings are at http://kitchen.local instead of http://clock.local,
+- its own networks are `Clock-Setup-kitchen` and `Clock-Data-kitchen`, from the next time they open. The password stays the same,
+- the name is on the browser tab, and in a wide window also above the matrix.
+
+If two clocks keep the same name, the mDNS library should rename one of them, for example to `clock-2`, so it is better to give them names. Not tested with two real clocks yet.
 
 ### Flipdot Matrix
 Each flipdot pixel is connected to two flipdot controllers. The contorollers pass current through a coil, which puts the pixel into the correct orientation. Because of this, the X and Y controllers have to specify opposite voltage levels, so that current can flow through the coil.
@@ -236,7 +247,7 @@ Every minute the clock saves CO2, temperature and humidity in flash. The last 30
 
 There are two ways to see them.
 
-**In the home network:** open http://clock.local (mDNS, `HOME_NAME` in `config.hpp`) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. From there only the [buttons of the clock](#buttons-on-the-page) can be pressed and, with the WiFi password, the [program updated](#updating-over-wifi). The settings cannot be changed: all other requests are refused. The switch turns off the buttons and the update too. Some networks, for example for guests, do not let devices see each other.
+**In the home network:** open http://clock.local (mDNS, or the clock's own [name](#name-of-the-clock)) or the IP address from the OLED display. This is on by default and can be turned off with the `Readings in home WiFi` switch on the setup page. Everyone in this network can see the readings, there is no password and no encryption, so do not forward the port to the internet. From there only the [buttons of the clock](#buttons-on-the-page) can be pressed and, with the WiFi password, the [program updated](#updating-over-wifi). The settings cannot be changed: all other requests are refused. The switch turns off the buttons and the update too. Some networks, for example for guests, do not let devices see each other.
 
 All pages have an icon, a yellow clock (`ICON` in `web_page.cpp`, served as `/icon.png`). It is shown on the browser tab, in bookmarks and on the home screen of a phone, if the page is added there.
 
@@ -244,9 +255,9 @@ All pages have an icon, a yellow clock (`ICON` in `web_page.cpp`, served as `/ic
 
 ![Page with the readings: CO2 from 24 hours and 7 days, temperature, the question before disconnecting](docs/img/data_page.png)
 
-In a window at least 1000 px wide, for example on a computer, the same page shows everything at once: CO2 in a frame like the matrix, a message with a window icon (`The air is good` with a green tick up to 1000 ppm, `Below your alert` with an orange mark from there to the alert threshold, `Open a window` with a red mark above it), the statistics and all three charts. Pointing at a bar shows its value above it.
+In a window at least 1000 px wide, for example on a computer, the same page shows everything at once: CO2 in a frame like the matrix, a message with a window icon (`The air is good` with a green tick up to 1000 ppm, `Below your alert` with an orange mark from there to the alert threshold, `Open a window` with a red mark above it), the statistics and all three charts. Pointing at a bar shows its value above it. If the clock has its own [name](#name-of-the-clock), it is above the matrix.
 
-![Page with the readings on a computer: the buttons of the clock, CO2 now, statistics, and charts of CO2, temperature and humidity](docs/img/data_computer.png)
+![Page with the readings of a clock called kitchen on a computer: the buttons of the clock, CO2 now, statistics, and charts of CO2, temperature and humidity](docs/img/data_computer.png)
 
 The message up to 1000 ppm, from there to the alert threshold, and above it:
 
@@ -254,7 +265,7 @@ The message up to 1000 ppm, from there to the alert threshold, and above it:
 
 - The gauge (on a computer: the row of dots) shows CO2 now, and the white mark is the alert threshold.
 - The statistics are separate for 8:00–20:00 (`DATA_DAY_START` and `DATA_DAY_END` in `config.hpp`) and for the whole period: average, number of alerts and time above the threshold. They are calculated from all readings with the current threshold.
-- The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The tiles show current values and switch to charts of temperature and humidity.
+- The bars show the highest CO2 in an hour (24 hours), 6 hours (7 days) or a day (30 days). The white line under them marks 8:00–20:00. On a phone the text under each chart says what it shows and in which unit, and the dotted line is midnight. On a computer the units are next to the axes. The tiles show current values and switch to charts of temperature and humidity.
 - `Download CSV` gives all readings from the last 30 days, whatever period is chosen on the page, with the columns `time` (local), `co2_ppm`, `temperature_c` and `humidity_percent`. In both networks the matrix shows the progress: the download icon, then steps of 10%, and `100%` for 3 seconds (`DOWNLOAD_DONE_MS`). Then it goes back to what it showed before, and a short press of a button ends it sooner. In the dark a download from the home network does not move the dots.
 - The hours under the charts are in the time zone of the phone or computer. The 8:00–20:00 statistics and the CSV file use the time zone of the clock.
 
@@ -286,7 +297,7 @@ A new program can be sent from a browser in the home network, without the USB ca
    arduino-cli compile --fqbn esp32:esp32:lolin32 --export-binaries .
    ```
    Both replace [`build/esp32.esp32.lolin32/flipdot_clock_esp.ino.bin`](build/esp32.esp32.lolin32/flipdot_clock_esp.ino.bin). This file is in the repository, so without changes in the program it is enough to download it and skip steps 1 and 2.
-3. Open http://clock.local/update, or use the `Update` button next to the [buttons of the clock](#buttons-on-the-page).
+3. Open http://clock.local/update (with the clock's own [name](#name-of-the-clock), if it has one), or use the `Update` button next to the [buttons of the clock](#buttons-on-the-page).
 4. Enter the password of the home WiFi and choose `flipdot_clock_esp.ino.bin` from that folder (not `.merged.bin` or `.bootloader.bin`).
 5. Press `Update` and keep the page open. The matrix shows an arrow pointing up and the progress, but not in the dark. Then the clock restarts by itself. Do not unplug it for 2 minutes.
 

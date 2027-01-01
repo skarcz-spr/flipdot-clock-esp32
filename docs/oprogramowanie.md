@@ -12,7 +12,8 @@ Plik PNG: [schemat_programu.png](img/schemat_programu.png)
 
 - `flipdot_clock_esp.ino` łączy wszystkie moduły. Tylko on decyduje, co i kiedy pokazuje matryca.
 - Czas z NTP pobiera biblioteka SNTP wbudowana w ESP32. Serwery podaje jej `time_server`. Program dostaje od niej informację, że czas jest ustawiony.
-- Własne ustawienia zapisują w pamięci flash także `wifi_manager`, `dhcp_filter`, `time_server` i `ap_portal`.
+- `clock_name` przechowuje nazwę zegara. `ap_portal` używa jej w adresie w domowej sieci i w nazwach własnych sieci zegara. Na schemacie go nie ma.
+- Własne ustawienia zapisują w pamięci flash także `wifi_manager`, `dhcp_filter`, `time_server`, `clock_name` i `ap_portal`.
 - `update_page` zapisuje nowy program w wolnym miejscu pamięci flash, obok działającego.
 - `config.hpp` ma piny, czasy i wartości domyślne dla pozostałych plików. `util.h` ma małe funkcje pomocnicze. Na schemacie ich nie ma.
 

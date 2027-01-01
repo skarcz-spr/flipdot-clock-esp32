@@ -72,11 +72,13 @@ void update_oled(bool got_time_at_all, bool gps_got_fix, TimeSource time_source,
   oled.display();
 }
 
-void update_oled_setup(bool for_data) {
+void update_oled_setup(bool for_data, const String &network) {
   begin_screen();
   print_line(1, for_data ? "SAVED READINGS" : "WIFI SETUP");
-  print_line(1, "Network:");
-  print_line(1, for_data ? " " DATA_AP_SSID : " " AP_SSID);
+  // a long name takes two lines, then there is no place for its title
+  bool is_long = line_x + 6 * ((int)network.length() + 1) > OLED_W;
+  if (!is_long) print_line(1, "Network:");
+  print_line(1, is_long ? network : " " + network);
   print_line(1, "Password:");
   print_line(1, for_data ? " " DATA_AP_PASSWORD : " " AP_PASSWORD);
   print_line(1, "Then open:");

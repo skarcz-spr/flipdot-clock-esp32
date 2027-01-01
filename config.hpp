@@ -56,12 +56,15 @@
 #define AP_CLOSE_MAX_MS 30000
 // The same if the page shows the address of the readings and waits for "Got it"
 #define AP_CLOSE_ADDRESS_MS 120000
-// The readings are also at http://clock.local in the home network
+// The readings are also at http://clock.local in the home network. Another name can
+// be chosen on the setup page, for homes with more than one clock.
 #define HOME_NAME "clock"
+// Name under which the chosen one is kept in flash
+#define CLOCK_NAME_PREF "clock_name"
 // Key in flash: 0 = not there
 #define HOME_PAGE_PREF "home_page"
 // The program, shown on the page for updating it. Change it with every release.
-#define FIRMWARE_VERSION "1 Jan 2027, 20:31"
+#define FIRMWARE_VERSION "1 Jan 2027, 21:30"
 // After this many wrong passwords on that page nobody can try for a while
 #define UPDATE_MAX_WRONG 5
 #define UPDATE_BLOCK_MS 60000

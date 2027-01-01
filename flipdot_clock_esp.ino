@@ -26,6 +26,7 @@
 #include "config.hpp"
 #include "wifi_manager.hpp"
 #include "ap_portal.hpp"
+#include "clock_name.hpp"
 #include "co2_alert.hpp"
 #include "data_log.hpp"
 #include "watchdog.hpp"
@@ -178,6 +179,7 @@ void setup() {
   co2_alert_init();
   data_log_init();
   ap_portal_init();
+  clock_name_init();
   ap_portal_on_download(show_download);
   ap_portal_on_update(show_update);
   ap_portal_on_buttons(press_from_page, play_from_page, buttons_for_page);
@@ -815,8 +817,8 @@ void loop() {
     oled_set_power(oled_on);
     oled_is_on = oled_on;
   }
-  if (oled_on && ap_portal_data_is_active()) update_oled_setup(true);
-  else if (oled_on && oled_shows_setup()) update_oled_setup(false);
+  if (oled_on && ap_portal_data_is_active()) update_oled_setup(true, ap_portal_network_name());
+  else if (oled_on && oled_shows_setup()) update_oled_setup(false, ap_portal_network_name());
   else if (oled_on) update_oled(got_time_at_all, gps_got_fix, time_source, WiFi.localIP(), scd30_data_valid ? co2 : NAN);
   print_help();
 
