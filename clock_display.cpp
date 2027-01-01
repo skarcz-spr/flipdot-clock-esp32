@@ -105,7 +105,7 @@ int put_centered(screen_cursor_t *cur, const char *str) {
 int put_string_animation(screen_cursor_t *cur, const char *str, uint32_t delay_ms_per_segment, bool reverse) {
   clear_screen(cur);
 
-  // nie musimy później sprawdzać overflow bo to nam już sprawdzi
+  // put_string() already checks for overflow, so there is no need to check it again later
   int ret = put_string(cur, str);
   if (check_error(ret, "put_string_animation()")) return ret;
 
