@@ -65,7 +65,8 @@ GPZDA_Data parse_gps_time_data(const char *line, size_t len) {
   GPZDA_Data ret = {.status = NOT_GPZDA};
   GPZDA_Field field = none;
   DigitReturn parse_ret;
-  if (!starts_with(line, "$GPZDA")) return ret;
+  // GP: only GPS, GN: several satellite systems at once
+  if (!starts_with(line, "$GPZDA") && !starts_with(line, "$GNZDA")) return ret;
 
   size_t idx = 6;
 
@@ -137,18 +138,17 @@ GPZDA_Data parse_gps_time_data(const char *line, size_t len) {
           ret.second = parse_ret.number;
           idx += parse_ret.advance;
 
-          if (line[idx] != '.') {
+          // modules give a different number of digits after the dot, or no dot
+          if (line[idx] == '.') {
+            idx += 1;
+            for (int weight = 100; '0' <= line[idx] && line[idx] <= '9'; idx += 1, weight /= 10) {
+              ret.millisecond += (line[idx] - '0') * weight;
+            }
+          }
+          if (line[idx] != ',') {
             ret.status = ERR_MALFORMED_TIME;
             return ret;
-          } else {
-            idx += 1;
           }
-
-
-          parse_ret = parse_integer(line+idx, 3);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.millisecond = parse_ret.number;
-          idx += parse_ret.advance;
 
           break;
         }
@@ -219,7 +219,8 @@ GPZDA_Data parse_gps_time_data(const char *line, size_t len) {
         // "*XX" where XX is in hex
         case checksum: {
           const size_t field_len = 2;
-          if (ret.hour == -1) {
+          // without a signal the fields are empty, or the module counts from an old date
+          if (ret.hour == -1 || ret.day == 0 || ret.month == 0 || ret.year < 2025) {
             ret.status = ERR_NO_GPS;
             return ret;
           }

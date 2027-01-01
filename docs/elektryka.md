@@ -194,7 +194,31 @@ Komparator U7 porównuje sygnał z czujnika OPT101 z progiem ustawionym niebiesk
 
 ### GPS
 
-Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kropce (`hhmmss.sss`). Moduł, który wysyła `$GNZDA`, ma ZDA wyłączone albo podaje dwie cyfry, nie ustawi godziny.
+Program czyta czas z ramki NMEA **ZDA** (data i czas UTC), 9600 bodów, 8N1. Przyjmuje obie jej wersje: **`$GPZDA`** (sam GPS) i **`$GNZDA`** (kilka systemów satelitarnych naraz, np. GPS i Galileo). Pozostałe ramki, np. GGA i RMC, pomija.
+
+```
+$GPZDA,174233.000,31,12,2026,,*51
+$GNZDA,174233.00,31,12,2026,00,00*7F
+```
+
+| Część | Znaczenie |
+|---|---|
+| `$GPZDA` lub `$GNZDA` | nazwa ramki |
+| `174233.000` | czas UTC, `hhmmss`, po kropce dowolna liczba cyfr |
+| `31,12,2026` | dzień, miesiąc, rok |
+| dwa ostatnie pola, puste lub `00` | strefa czasowa, nieużywana: zegar ma własne ustawienie |
+| `*51` | suma kontrolna, inna w każdej ramce, odczytywana, ale niesprawdzana |
+
+**Ramkę ZDA trzeba włączyć w module GPS**, bo wiele modułów domyślnie jej nie wysyła. Bez niej OLED stale pokazuje `FIX: NO`, nawet przy dobrym sygnale. Zegar niczego do modułu nie wysyła, więc trzeba to zrobić raz, przed podłączeniem:
+
+1. Podłącz moduł GPS do komputera przez przejściówkę USB–UART z sygnałami 3,3 V. TX łączy się z RX, a RX z TX.
+2. Otwórz port z prędkością 9600 i sprawdź, czy co sekundę pojawia się `$GPZDA` lub `$GNZDA`. Jeśli tak, nic nie trzeba zmieniać.
+3. Jeśli nie, włącz ZDA:
+   - u-blox: w programie u-center `UBX-CFG-MSG`, wiadomość `F0-08 NMEA ZDA`, dla UART1. Można też wysłać `$PUBX,40,ZDA,0,1,0,0,0,0*45` zakończone CR i LF.
+   - inne moduły: polecenie z dokumentacji modułu.
+4. Zapisz ustawienia w module (u-blox: `UBX-CFG-CFG`). Potem odłącz zasilanie na dłużej i sprawdź, czy ZDA nadal jest wysyłane. Moduł bez pamięci nieulotnej i baterii zapomni ustawienie.
+
+Moduł bez sygnału wysyła puste pola albo starą datę. Program pomija daty sprzed 2025 roku.
 
 ## Zalecenia
 
@@ -214,6 +238,7 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 - Dopuszczalne napięcie na zaciskach `+VZ`.
 - Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
 - Wartości rezystorów przycisków.
+- Model modułu GPS i to, czy wysyła ramkę ZDA.
 - Czy `~EN` ma rezystor podciągający i czy jest układ RC.
 
 ## Źródła
@@ -222,4 +247,5 @@ Program rozumie tylko zdania `$GPZDA` z czasem zapisanym z trzema cyframi po kro
 - Kod: `config.hpp`, `flipdot_interface.cpp`, `flipdot_clock_esp.ino`, `gps_interface.cpp`, `scd30_interface.cpp`, `oled_display.cpp`
 - [Karta katalogowa FP2800A](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf)
 - Opisy podobnych paneli: [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)
+- Protokół GPS: [u-blox 6](https://microcontroller-course.web.cern.ch/Project_Material/resources/u-blox6_ReceiverDescrProtSpec_GPS.G6-SW-10018_Public.pdf), [u-blox 8/M8](https://cdn.sparkfun.com/assets/0/9/4/3/5/u-blox8-M8_ReceiverDescrProtSpec__UBX-13003221__Public.pdf)
 - [Espressif: Boot Mode Selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html)
