@@ -366,8 +366,11 @@ Basic status information is displayed on the ESP32 dev board's built-in oled dis
 To avoid burn-in, the text is in a slightly different place every time the display turns on, and the display is on only for 3 minutes after power-up, after pressing any button and after connecting to a new WiFi network, and as long as one of the two networks for the phone is open.
 
 ## Credits
-- Original firmware: [devBoi76/esp_flipdot_clock](https://github.com/devBoi76/esp_flipdot_clock). This project is based on it and keeps its full commit history.
-- Flip-Clock Matrix board (rev02, 2025): Tomasz Machnik, Staszek Karcz, Jan Mrzyglod.
+Contributors to the program:
+- **Jan Mrzygłód** ([devBoi76](https://github.com/devBoi76)): author of the original firmware, [esp_flipdot_clock](https://github.com/devBoi76/esp_flipdot_clock), from February to July 2025. This project is based on it and keeps its full commit history.
+- **Staszek Karcz** ([skarcz-spr](https://github.com/skarcz-spr)): this version.
+
+Flip-Clock Matrix board (rev02, 2025): Tomasz Machnik, Staszek Karcz, Jan Mrzygłód.
 
 ## License
 The code and documentation added in this repository are under the [MIT license](LICENSE). It does not cover:
