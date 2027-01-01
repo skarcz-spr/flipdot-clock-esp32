@@ -645,6 +645,16 @@ void update_screen() {
   } else if (is_dark()) {
     slog("Light too low to update screen.");
     show_moon = true;
+  } else if (displayed_content == TIME && !got_time_at_all && co2_alert_is_active()) {
+    // CO2 alert without a known time, 5 s each: picture, value, temperature, humidity.
+    // The units are enough here, so the warning comes back sooner.
+    alert_on_screen = true;
+    switch (timeinfo.tm_sec % 20 / 5) {
+      case 0: alert_picture_on_screen = true; break;
+      case 1: write_co2_reading(); break;
+      case 2: write_reading(temperature, "C"); break;
+      default: write_reading(humidity, "%"); break;
+    }
   } else {
     switch (get_content_to_show()) {
     case TIME: {

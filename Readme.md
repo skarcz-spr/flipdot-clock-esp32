@@ -82,6 +82,10 @@ The screens change every 5 seconds. The chosen one stays until another button is
 
 ![All screens of the matrix: time, readings, no sensor, dark, CO2 alert, WiFi setup, the download of the saved readings, the IP address and the update of the program](docs/img/matrix_screens.png)
 
+Until the time is known, the clock shows the readings one after another, and during a [CO2 alert](#co2-alert) the warning comes first:
+
+![Screens of the matrix when the time is not known: label and value of temperature, humidity and CO2, and during a CO2 alert the warning, CO2, temperature and humidity](docs/img/matrix_no_time.png)
+
 All texts are centered, and the first and the last column of the matrix stay free. The digits of the time keep their places when a narrow 1 comes or goes. The moon has its own place, and the animations use the whole matrix.
 
 In `minifont.h` a few characters stand for pictures: `(` is the moon, `Z` is "zzz", `v` is the check mark, `h` is the thin H of `RH%` and `/` is the percent sign of the download progress.
@@ -232,7 +236,7 @@ The project uses the Sensirion SCD30 CO2 sensor to take CO2, Temperature and Hum
 When CO2 is selected with the button, the display shows the label, the value and the time in turns, 5 seconds each. The time is skipped if it is not known.
 
 #### CO2 alert
-When the clock shows the time and the air is worse than a threshold, it shows a blinking warning triangle, the value and the time in turns, 5 seconds each. The threshold is compared with the median of the last 10 minutes, so short peaks are ignored, and the alert starts after about 5 minutes of bad air. It ends about 5 minutes after CO2 falls 100 ppm below the threshold. The TIME button hides it until the air gets better and then bad again.
+When the clock shows the time and the air is worse than a threshold, it shows a blinking warning triangle, the value and the time in turns, 5 seconds each. If the time is not known, temperature and humidity take the place of the time. The threshold is compared with the median of the last 10 minutes, so short peaks are ignored, and the alert starts after about 5 minutes of bad air. It ends about 5 minutes after CO2 falls 100 ppm below the threshold. The TIME button hides it until the air gets better and then bad again.
 
 The threshold is chosen on the setup page (see [Setup from a phone](#setup-from-a-phone)) and saved in flash: 800, 1000, 1400 (default) or 2000 ppm, or any own value from 400 to 10000 ppm. This is the range for which [Sensirion gives the accuracy of the SCD30](https://sensirion.com/products/catalog/SCD30). Below about 600 ppm the alert may never end, because fresh air has about 430 ppm. A switch on the same page turns the alert off and on, and the threshold is remembered.
 

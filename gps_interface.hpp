@@ -40,7 +40,7 @@ bool starts_with(const char* str, const char* prefix);
 GPZDA_Data parse_gps_time_data(const char *line, size_t len);
 
 struct GPSTimeUpdateData {
-  struct tm utc_timeinfo;
+  struct tm utc_timeinfo = {};
   bool got_fix = false;
   bool is_gpzda = false;
   bool time_data_valid = true;

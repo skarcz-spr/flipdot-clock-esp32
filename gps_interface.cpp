@@ -41,6 +41,7 @@ DigitReturn parse_integer(const char *str, size_t num_digits) {
     }
   }
 
+  if (is_negative) ret.number = -ret.number;
   return ret;
 }
 
@@ -53,6 +54,11 @@ bool checksum_ok(const char *line) {
   if (*c != '*' || !isxdigit((unsigned char)c[1]) || !isxdigit((unsigned char)c[2])) return false;
   const char hex[3] = {c[1], c[2], 0};
   return strtol(hex, nullptr, 16) == sum;
+}
+
+static int days_in_month(int month, int year) {
+  if (month == 2) return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 ? 29 : 28;
+  return month == 4 || month == 6 || month == 9 || month == 11 ? 30 : 31;
 }
 
 enum GPZDA_Field {
@@ -240,6 +246,15 @@ GPZDA_Data parse_gps_time_data(const char *line, size_t len) {
             ret.status = ERR_NO_GPS;
             return ret;
           }
+          // 60 is a leap second
+          if (ret.hour < 0 || ret.hour > 23 || ret.minute > 59 || ret.second > 60 || ret.year > 2099) {
+            ret.status = ERR_MALFORMED_TIME;
+            return ret;
+          }
+          if (ret.day > days_in_month(ret.month, ret.year)) {
+            ret.status = ERR_INVALID_DAY;
+            return ret;
+          }
           ret.status = OK_WITH_CHECKSUM;
           return ret;
         }
@@ -267,29 +282,18 @@ GPSTimeUpdateData parse_gps_message(const char *message, size_t len) {
       ret.is_gpzda = false;
       return ret;
     case OK_WITH_CHECKSUM: break;
-    // time data, which we care about might be invalid
-    case ERR_MALFORMED_TIME:
-    case ERR_INVALID_CHAR:
-    case ERR_BUFFER_OVERFLOW:
-      slog("[critical] GPZDA parse error: ");
-      slogln(time_data.status);
-      ret.time_data_valid = false;
-      break;
-    // other non-critical errors
+    // after any error some fields may be missing, so the time is not used
     default:
       slog("GPZDA parse error: ");
       slogln(time_data.status);
-      break;
+      ret.time_data_valid = false;
+      return ret;
   }
 
   ret.utc_timeinfo.tm_hour = time_data.hour;
   ret.utc_timeinfo.tm_min = time_data.minute;
   ret.utc_timeinfo.tm_sec = time_data.second;
-
-  if (time_data.status == ERR_INVALID_DAY) return ret;
   ret.utc_timeinfo.tm_mday = time_data.day;
-
-  if (time_data.status == ERR_INVALID_MONTH) return ret;
   ret.utc_timeinfo.tm_mon = time_data.month - 1;
   // struct tm expects years from 1900
   ret.utc_timeinfo.tm_year = time_data.year - 1900;

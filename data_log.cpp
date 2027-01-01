@@ -130,7 +130,11 @@ static bool next_sector() {
   if (was_used) n_saved -= std::min<size_t>(n_saved, SLOTS - 1);
 
   Header header = {MAGIC, sector_number + 1};
-  if (esp_partition_write(partition, next * SECTOR_SZ, &header, sizeof(header)) != ESP_OK) return false;
+  // The magic number goes last: if the power goes off before it, the sector is not used,
+  // and a half-written number cannot pass for the highest one
+  uint32_t address = next * SECTOR_SZ;
+  if (esp_partition_write(partition, address + offsetof(Header, number), &header.number, sizeof(header.number)) != ESP_OK) return false;
+  if (esp_partition_write(partition, address, &header.magic, sizeof(header.magic)) != ESP_OK) return false;
   sector = next;
   sector_number += 1;
   slot = 1;
