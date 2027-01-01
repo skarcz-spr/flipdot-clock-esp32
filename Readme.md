@@ -8,7 +8,7 @@ An ESP32 clock using GPS or WiFi for the time source. It also integrates the SCD
 - Polish: [PDF](docs/instrukcja_obslugi.pdf)
 
 ## Building
-Build using Arduino IDE for the WEMOS Lolin32 OLED board.
+The clock uses the [Wemos Lolin32 ESP32 OLED](https://github.com/pjpmarques/LOLIN-ESP32-OLED) board (marked `HW-724`). In the Arduino IDE select `WEMOS LOLIN32`. More links and related schematics: [The ESP32 board](docs/electrical.md#the-esp32-board).
 Dependencies (libraries):
 - Sensirion I2C Scd30
 - Adafruit GFX
@@ -113,7 +113,7 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 | two last fields, empty or `00` | time zone, not used: the clock has its own setting |
 | `*51` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
 
-**ZDA has to be turned on in the GPS module.** Many modules do not send it by default, only sentences like GGA and RMC, which the clock ignores. Then the OLED display keeps showing `FIX: NO`, even with a good signal. The clock does not send any settings to the module, so do it once before connecting it: [how to turn on ZDA](docs/electrical.md#how-to-turn-on-zda).
+**ZDA has to be turned on in the GPS module.** Many modules do not send it by default, only sentences like GGA and RMC, which the clock ignores. Then the OLED display keeps showing `FIX: NO`, even with a good signal. The clock does not send any settings to the module, so do it once: [how to turn on ZDA](docs/electrical.md#how-to-turn-on-zda). In a finished clock you can connect to the GPS through the socket of the ESP32 board: [setup without unsoldering the GPS](docs/electrical.md#setup-without-unsoldering-the-gps).
 #### NTP
 If the clock is connected to a WiFi network, it uses NTP time to get the UTC time.
 

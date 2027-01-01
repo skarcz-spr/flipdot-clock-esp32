@@ -16,7 +16,7 @@ Elementy od lewej:
 |---|---|---|
 | Złącze `INPUT` | J1 | 12V, EN, LD, CLK, DAT, GND |
 | Czerwony moduł BabyBuck AP63203 | | przetwornica na 3,3 V |
-| Moduł ESP32 z ekranem OLED | HW-724 | sterowanie, odpowiednik Lolin32 OLED |
+| Płytka [Wemos Lolin32 ESP32 OLED](#płytka-esp32) | HW-724 | sterowanie, ekran stanu |
 | Przyciski | TIME, TEMP, RH%, CO2 | wybór ekranu, rezystory R1–R4 obok |
 | Czujnik światła | U3, OPT101 | fotodioda ze wzmacniaczem |
 | Układ w obudowie SO-8 | U7 | komparator czujnika światła |
@@ -24,6 +24,27 @@ Elementy od lewej:
 | Niebieski potencjometr | | próg jasności, poniżej którego matryca przestaje się przełączać |
 | Moduł GPS GY-NEO6MV2 (u-blox NEO-6M) z anteną | U5 | czas |
 | Złącze `OUTPUT` | J2 | te same sygnały co `INPUT` |
+
+### Płytka ESP32
+
+To **Wemos Lolin32 ESP32 OLED**, na tym egzemplarzu z nadrukiem `HW-724`. Ma 16 pinów z jednej strony i 10 z drugiej. Pod tą nazwą sprzedają ją różne sklepy, ale [firma WEMOS jej nie produkuje](https://thingsboard.io/iot-hub/devices/wemos-lolin-oled/), więc nie ma dokumentacji producenta. W Arduino IDE wybiera się `WEMOS LOLIN32`, a piny ekranu (SDA 5, SCL 4) podaje program.
+
+Repozytoria użytkowników tej płytki:
+
+| Repozytorium | Zawartość |
+|---|---|
+| [pjpmarques/LOLIN-ESP32-OLED](https://github.com/pjpmarques/LOLIN-ESP32-OLED) | zdjęcie, rysunek pinów i przykładowy program |
+| [josejuansanchez/wemos-lolin-esp32](https://github.com/josejuansanchez/wemos-lolin-esp32) | zdjęcie, piny i dwa przykłady dla ekranu |
+| [PandaAnsgar/Wemos-Lolin32-with-integrated-OLED-Display](https://github.com/PandaAnsgar/Wemos-Lolin32-with-integrated-OLED-Display) | tabela wszystkich pinów w PDF |
+| [jskubick/u8g2-example_esp-idf_lolin32_ssd1306-i2c-sda5-scl4](https://github.com/jskubick/u8g2-example_esp-idf_lolin32_ssd1306-i2c-sda5-scl4) | przykład dla ESP-IDF z biblioteką u8g2 |
+| [brunohorta82/esp32_lolin_wemos_eagle](https://github.com/brunohorta82/esp32_lolin_wemos_eagle) | biblioteka płytki do programu Eagle |
+
+**Schematu tej płytki nie udało się znaleźć.** Są tylko schematy płytek pokrewnych. Nie można z nich odczytać połączeń tej płytki:
+
+| Schemat | Czym się różni |
+|---|---|
+| [WEMOS LOLIN32 V1.0.0](https://web.archive.org/web/20190104190802/https://wiki.wemos.cc/_media/products:lolin32:sch_lolin32_v1.0.0.pdf) (kopia w archiwum) | bez ekranu OLED, z ładowarką akumulatora, inny układ pinów, dioda LED na GPIO5 |
+| [D-duino-32-II](https://github.com/lspoplove/D-duino-32-II) (PDF w repozytorium) | późniejsza płytka autora D-duino-32, z którego [ta płytka prawdopodobnie się wywodzi](https://www.lucadentella.it/en/2017/07/22/esp32-wemos-o-non-wemos/); ekrany na GPIO21 i 22, złącze USB-C i ładowarka |
 
 ### Panel flipdot
 
@@ -67,6 +88,48 @@ Napisy z tyłu numerują kolumny od `K1` do `K28`, a wiersze od góry: `G`, od `
 | 39 | fotodioda | wejście cyfrowe (dwa stany) | wyjście komparatora | GPIO39 działa tylko jako wejście |
 
 Piny są ustawione w `config.hpp`, a piny GPS w `flipdot_clock_esp.ino`.
+
+### Piny płytki ESP32 po kolei
+
+Kolejność od strony anteny do gniazda USB, z nadrukami widocznymi na płytce. Podłączenia pochodzą z kodu programu, a nie z pomiarów.
+
+Strona z 16 pinami:
+
+| Nr | Nadruk | GPIO | Podłączone do |
+|---|---|---|---|
+| 1 | SVN | GPIO39 | czujnik światła: wyjście komparatora U7 |
+| 2 | 16 | GPIO16 | flipdot: `~EN` |
+| 3 | 5 | GPIO5 | ekran OLED: SDA, połączone na płytce |
+| 4 | 4 | GPIO4 | ekran OLED: SCL, połączone na płytce |
+| 5 | 0 | GPIO0 | GPS: RX modułu; służy do [konfiguracji GPS](#konfiguracja-bez-wylutowywania-gps) |
+| 6 | 2 | GPIO2 | wolny |
+| 7 | 14 | GPIO14 | SCD30: SCL |
+| 8 | 12 | GPIO12 | SCD30: SDA |
+| 9 | 13 | GPIO13 | GPS: TX modułu |
+| 10 | 15 | GPIO15 | flipdot: `~LOAD` |
+| 11 | RX | GPIO3 | port szeregowy USB |
+| 12 | TX | GPIO1 | port szeregowy USB |
+| 13 | 3V3 | – | zasilanie płytki, 3,3 V |
+| 14 | GND | – | masa |
+| 15 | GND | – | masa |
+| 16 | 5V | – | nieużywany do zasilania |
+
+Strona z 10 pinami:
+
+| Nr | Nadruk | GPIO | Podłączone do |
+|---|---|---|---|
+| 1 | SVP | GPIO36 | cztery przyciski: wspólne napięcie z drabinki |
+| 2 | 25 | GPIO25 | flipdot: `~CLK` |
+| 3 | 26 | GPIO26 | flipdot: `~DATA` |
+| 4 | S1 | GPIO8 | nie podłączać: pamięć flash modułu |
+| 5 | CM | GPIO11 | nie podłączać: pamięć flash modułu |
+| 6 | S0 | GPIO7 | nie podłączać: pamięć flash modułu |
+| 7 | CL | GPIO6 | nie podłączać: pamięć flash modułu |
+| 8 | 3V | – | 3,3 V |
+| 9 | GND | – | masa |
+| 10 | 5V | – | nieużywany do zasilania |
+
+Zegar zasila płytkę ESP32 przez pin 3,3 V. Pin 5 V nie służy tu do zasilania.
 
 ## Jak działa flipdot
 
@@ -207,7 +270,7 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 
 #### Jak włączyć ZDA
 
-**Ramkę ZDA trzeba włączyć w module GPS.** Fabrycznie NEO-6M wysyła tylko GGA, GLL, GSA, GSV, RMC, VTG i TXT. Bez ZDA OLED stale pokazuje `FIX: NO`, nawet przy dobrym sygnale. Zegar niczego do modułu nie wysyła, więc trzeba to zrobić raz przez UART, przed podłączeniem. W gotowym zegarze jest już włączona.
+**Ramkę ZDA trzeba włączyć w module GPS.** Fabrycznie NEO-6M wysyła tylko GGA, GLL, GSA, GSV, RMC, VTG i TXT. Bez ZDA OLED stale pokazuje `FIX: NO`, nawet przy dobrym sygnale. Zegar niczego do modułu nie wysyła, więc trzeba to zrobić raz przez UART, przed montażem albo [w gotowym zegarze](#konfiguracja-bez-wylutowywania-gps). W gotowym zegarze jest już włączona.
 
 1. Podłącz moduł GPS do komputera przez przejściówkę USB–UART z sygnałami 3,3 V: TX do RX, RX do TX i GND do GND.
 2. Otwórz port z prędkością 9600 i sprawdź, czy co sekundę pojawia się `$GPZDA` lub `$GNZDA`. Jeśli tak, nic nie trzeba zmieniać.
@@ -218,7 +281,23 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 5. Zapisz ustawienia w module, inaczej znikną po odłączeniu zasilania: w u-center miejsce 6 na obrazku.
 6. Odłącz zasilanie na dłużej i sprawdź, czy ZDA nadal jest wysyłane. Moduł bez pamięci nieulotnej lub ze zużytą baterią zapomni ustawienie.
 
-Gdzie kliknąć w u-center, żeby włączyć ZDA:
+#### Konfiguracja bez wylutowywania GPS
+
+Moduł GPS jest połączony z płytką ESP32 w obie strony. Po wyjęciu płytki ESP32 można więc podłączyć przejściówkę USB–UART (sygnały 3,3 V) do jej gniazda:
+
+| Przejściówka | Otwór w gnieździe ESP32 | Co to jest |
+|---|---|---|
+| RX | `13` | TX modułu GPS |
+| TX | `0` | RX modułu GPS |
+| GND | `GND` | masa |
+
+1. Odłącz zasilanie 12 V i USB, potem wyjmij płytkę ESP32.
+2. **Zabezpiecz cewki matrycy:** odłącz panel flipdot albo połącz w gnieździe otwór `16` (`~EN`) z `3V3`. Bez ESP32 nic nie trzyma tej linii w stanie spoczynku, więc prąd mógłby płynąć przez cewkę cały czas i ją przegrzać.
+3. Podłącz przejściówkę według tabeli. Jej pinów 3,3 V i 5 V nie podłączaj, bo moduł GPS zasila zegar.
+4. Włącz zasilanie 12 V i włącz ZDA według kroków 2–5 powyżej.
+5. Odłącz zasilanie, usuń przewody i włóż płytkę ESP32 w tę samą stronę co przedtem.
+
+#### Gdzie kliknąć w u-center
 
 1. Otwórz okno konfiguracji tym przyciskiem na pasku albo przez `View` → `Configuration View`.
 2. Wybierz z listy `MSG (Messages)`.
@@ -251,7 +330,7 @@ Moduł bez sygnału wysyła puste pola albo starą datę. Program pomija daty sp
 |---|---|
 | **Cewka pod stałym prądem.** Podczas startu i wgrywania programu GPIO16 nie jest jeszcze wyjściem. Jeśli wejście inwertera ściągnie się wtedy do LOW, `EN` się włączy i cewka może się przegrzać. | Rezystor ok. 10 kΩ z `~EN` do 3,3 V. Karta FP2800A zaleca też układ RC ograniczający czas impulsu. |
 | **ESP32 nie startuje.** Stan HIGH na GPIO12 przy starcie przełącza zasilanie pamięci na 1,8 V, a linia SDA zwykle jest podciągnięta do góry. | Jeśli problem wystąpi, przenieść SDA czujnika na inny pin, np. GPIO27, i zmienić `SCD30_SDA`. |
-| **GPS blokuje start.** Stan LOW na GPIO0 przy starcie włącza tryb wgrywania. | Nie podłączać przewodu GPIO0 → RX modułu GPS. Program go nie używa. |
+| **GPS blokuje start.** Stan LOW na GPIO0 przy starcie włącza tryb wgrywania, a ten pin jest połączony z RX modułu GPS. | RX to wejście i w spoczynku ma stan HIGH, więc zwykle nie przeszkadza. Gdyby zegar nie startował, odłączyć ten przewód: program go nie używa. |
 | **Za niskie sygnały dla logiki 5 V.** ESP32 daje 3,3 V. | Na panelu są inwertery CD74HC14E, czyli HC, a nie HCT. Przy zasilaniu z 5 V próg może być blisko 3,3 V. Zegar działa, ale gdyby gubił sygnały, pomoże zamiana na 74HCT14. |
 | **Za wysokie napięcie na pinach.** ESP32 nie toleruje 5 V. | Sygnały z GPS, SCD30, przycisków i komparatora najwyżej 3,3 V. |
 | **Za słabe zasilanie.** Zegar restartuje się w kółko, a na porcie szeregowym jest `Brownout detector was triggered`. WiFi pobiera najwięcej prądu przy włączaniu. | Zasilacz co najmniej 1,5 A. Przy USB krótki kabel prosto do komputera, bez huba. Sprawdzić, czy nic nie zwiera. |
@@ -271,6 +350,7 @@ Moduł bez sygnału wysyła puste pola albo starą datę. Program pomija daty sp
 - Zdjęcia płytki zegara oraz panelu z obu stron
 - Kod: `config.hpp`, `flipdot_interface.cpp`, `flipdot_clock_esp.ino`, `gps_interface.cpp`, `scd30_interface.cpp`, `oled_display.cpp`
 - [Karta katalogowa FP2800A](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf)
+- Płytka ESP32: [pjpmarques/LOLIN-ESP32-OLED](https://github.com/pjpmarques/LOLIN-ESP32-OLED), pozostałe w części [Płytka ESP32](#płytka-esp32)
 - Opisy podobnych paneli: [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)
 - Protokół GPS: [u-blox 6](https://microcontroller-course.web.cern.ch/Project_Material/resources/u-blox6_ReceiverDescrProtSpec_GPS.G6-SW-10018_Public.pdf), [u-blox 8/M8](https://cdn.sparkfun.com/assets/0/9/4/3/5/u-blox8-M8_ReceiverDescrProtSpec__UBX-13003221__Public.pdf)
 - Zrzuty z u-center: [SparkFun](https://learn.sparkfun.com/tutorials/getting-started-with-u-center-for-u-blox/all), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)

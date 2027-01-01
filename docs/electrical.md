@@ -16,7 +16,7 @@ Components from the left:
 |---|---|---|
 | `INPUT` connector | J1 | 12V, EN, LD, CLK, DAT, GND |
 | Red BabyBuck AP63203 module | | 3.3 V converter |
-| ESP32 module with an OLED display | HW-724 | control, equivalent of the Lolin32 OLED |
+| [Wemos Lolin32 ESP32 OLED](#the-esp32-board) board | HW-724 | control, status display |
 | Buttons | TIME, TEMP, RH%, CO2 | screen selection, resistors R1–R4 next to them |
 | Light sensor | U3, OPT101 | photodiode with an amplifier |
 | Chip in an SO-8 package | U7 | comparator of the light sensor |
@@ -24,6 +24,27 @@ Components from the left:
 | Blue potentiometer | | light threshold below which the matrix stops switching |
 | GPS module GY-NEO6MV2 (u-blox NEO-6M) with an antenna | U5 | time |
 | `OUTPUT` connector | J2 | the same signals as `INPUT` |
+
+### The ESP32 board
+
+It is the **Wemos Lolin32 ESP32 OLED**, marked `HW-724` on this unit. It has 16 pins on one side and 10 on the other. Various shops sell it under this name, but [WEMOS does not make it](https://thingsboard.io/iot-hub/devices/wemos-lolin-oled/), so there is no documentation from a manufacturer. In the Arduino IDE select `WEMOS LOLIN32`; the program sets the display pins (SDA 5, SCL 4).
+
+Repositories of people who use this board:
+
+| Repository | Contents |
+|---|---|
+| [pjpmarques/LOLIN-ESP32-OLED](https://github.com/pjpmarques/LOLIN-ESP32-OLED) | photo, pin drawing and an example program |
+| [josejuansanchez/wemos-lolin-esp32](https://github.com/josejuansanchez/wemos-lolin-esp32) | photo, pins and two display examples |
+| [PandaAnsgar/Wemos-Lolin32-with-integrated-OLED-Display](https://github.com/PandaAnsgar/Wemos-Lolin32-with-integrated-OLED-Display) | table of all the pins as a PDF |
+| [jskubick/u8g2-example_esp-idf_lolin32_ssd1306-i2c-sda5-scl4](https://github.com/jskubick/u8g2-example_esp-idf_lolin32_ssd1306-i2c-sda5-scl4) | ESP-IDF example with the u8g2 library |
+| [brunohorta82/esp32_lolin_wemos_eagle](https://github.com/brunohorta82/esp32_lolin_wemos_eagle) | library of the board for Eagle |
+
+**No schematic of this board could be found.** There are only schematics of related boards. They do not show how this board is connected:
+
+| Schematic | How it differs |
+|---|---|
+| [WEMOS LOLIN32 V1.0.0](https://web.archive.org/web/20190104190802/https://wiki.wemos.cc/_media/products:lolin32:sch_lolin32_v1.0.0.pdf) (archived copy) | no OLED display, has a battery charger, different pin layout, LED on GPIO5 |
+| [D-duino-32-II](https://github.com/lspoplove/D-duino-32-II) (PDF in the repository) | a later board by the author of the D-duino-32, which [this board probably derives from](https://www.lucadentella.it/en/2017/07/22/esp32-wemos-o-non-wemos/); displays on GPIO21 and 22, USB-C connector and a charger |
 
 ### The flipdot panel
 
@@ -67,6 +88,48 @@ The markings on the back number the columns from `K1` to `K28`, and the rows fro
 | 39 | photodiode | digital input (two states) | comparator output | GPIO39 is input only |
 
 The pins are set in `config.hpp`, and the GPS pins in `flipdot_clock_esp.ino`.
+
+### Pins of the ESP32 board in order
+
+The order is from the antenna to the USB socket, with the labels printed on the board. The connections come from the program code, not from measurements.
+
+The side with 16 pins:
+
+| No. | Label | GPIO | Connected to |
+|---|---|---|---|
+| 1 | SVN | GPIO39 | light sensor: output of comparator U7 |
+| 2 | 16 | GPIO16 | flipdot: `~EN` |
+| 3 | 5 | GPIO5 | OLED display: SDA, connected on the board |
+| 4 | 4 | GPIO4 | OLED display: SCL, connected on the board |
+| 5 | 0 | GPIO0 | GPS: RX of the module; used for [GPS setup](#setup-without-unsoldering-the-gps) |
+| 6 | 2 | GPIO2 | free |
+| 7 | 14 | GPIO14 | SCD30: SCL |
+| 8 | 12 | GPIO12 | SCD30: SDA |
+| 9 | 13 | GPIO13 | GPS: TX of the module |
+| 10 | 15 | GPIO15 | flipdot: `~LOAD` |
+| 11 | RX | GPIO3 | USB serial port |
+| 12 | TX | GPIO1 | USB serial port |
+| 13 | 3V3 | – | board supply, 3.3 V |
+| 14 | GND | – | ground |
+| 15 | GND | – | ground |
+| 16 | 5V | – | not used for power |
+
+The side with 10 pins:
+
+| No. | Label | GPIO | Connected to |
+|---|---|---|---|
+| 1 | SVP | GPIO36 | four buttons: shared voltage from the ladder |
+| 2 | 25 | GPIO25 | flipdot: `~CLK` |
+| 3 | 26 | GPIO26 | flipdot: `~DATA` |
+| 4 | S1 | GPIO8 | do not connect: flash memory of the module |
+| 5 | CM | GPIO11 | do not connect: flash memory of the module |
+| 6 | S0 | GPIO7 | do not connect: flash memory of the module |
+| 7 | CL | GPIO6 | do not connect: flash memory of the module |
+| 8 | 3V | – | 3.3 V |
+| 9 | GND | – | ground |
+| 10 | 5V | – | not used for power |
+
+The clock powers the ESP32 board through the 3.3 V pin. The 5 V pin is not used for power here.
 
 ## How a flipdot works
 
@@ -209,7 +272,7 @@ A module without a signal sends empty fields or an old date. The program ignores
 
 #### How to turn on ZDA
 
-**The ZDA sentence has to be turned on in the GPS module.** From the factory the NEO-6M sends only GGA, GLL, GSA, GSV, RMC, VTG and TXT. Without ZDA the OLED keeps showing `FIX: NO`, even with a good signal. The clock sends nothing to the module, so do this once over UART, before connecting it. In the finished clock it is already turned on.
+**The ZDA sentence has to be turned on in the GPS module.** From the factory the NEO-6M sends only GGA, GLL, GSA, GSV, RMC, VTG and TXT. Without ZDA the OLED keeps showing `FIX: NO`, even with a good signal. The clock sends nothing to the module, so do this once over UART, before assembly or [in a finished clock](#setup-without-unsoldering-the-gps). In the finished clock it is already turned on.
 
 1. Connect the GPS module to a computer through a USB–UART adapter with 3.3 V signals: TX to RX, RX to TX and GND to GND.
 2. Open the port at 9600 baud and check whether `$GPZDA` or `$GNZDA` appears every second. If it does, nothing has to be changed.
@@ -220,7 +283,23 @@ A module without a signal sends empty fields or an old date. The program ignores
 5. Save the settings in the module, otherwise they are lost without power: in u-center this is place 6 in the picture.
 6. Disconnect the power for a longer while and check whether ZDA is still sent. A module without non-volatile memory or a working battery forgets the setting.
 
-Where to click in u-center to turn on ZDA:
+#### Setup without unsoldering the GPS
+
+The GPS module is connected to the ESP32 board in both directions. So with the ESP32 board taken out, a USB–UART adapter (3.3 V signals) can be connected to its socket:
+
+| Adapter | Hole in the ESP32 socket | What it is |
+|---|---|---|
+| RX | `13` | TX of the GPS module |
+| TX | `0` | RX of the GPS module |
+| GND | `GND` | ground |
+
+1. Disconnect the 12 V supply and USB, then take out the ESP32 board.
+2. **Protect the matrix coils:** disconnect the flipdot panel, or connect hole `16` (`~EN`) to `3V3` in the socket. Without the ESP32 nothing keeps this line idle, so current could flow through a coil all the time and overheat it.
+3. Connect the adapter as in the table. Leave its 3.3 V and 5 V pins unconnected, because the clock powers the GPS module.
+4. Turn on the 12 V supply and turn on ZDA with steps 2–5 above.
+5. Disconnect the power, remove the wires and put the ESP32 board back the same way round as before.
+
+#### Where to click in u-center
 
 1. Open the configuration window with this toolbar button, or with `View` → `Configuration View`.
 2. Choose `MSG (Messages)` on the list.
@@ -251,7 +330,7 @@ Other modules need the command from their own documentation.
 |---|---|
 | **A coil under constant current.** During startup and programming, GPIO16 is not an output yet. If the inverter input is pulled LOW at that time, `EN` turns on and a coil can overheat. | A resistor of about 10 kΩ from `~EN` to 3.3 V. The FP2800A datasheet also recommends an RC circuit that limits the pulse time. |
 | **The ESP32 does not start.** HIGH on GPIO12 at startup switches the flash supply to 1.8 V, and the SDA line is usually pulled up. | If this happens, move the SDA of the sensor to another pin, e.g. GPIO27, and change `SCD30_SDA`. |
-| **The GPS blocks startup.** LOW on GPIO0 at startup turns on the programming mode. | Do not connect the wire from GPIO0 to RX of the GPS module. The program does not use it. |
+| **The GPS blocks startup.** LOW on GPIO0 at startup turns on the programming mode, and this pin is connected to RX of the GPS module. | RX is an input and is HIGH when idle, so usually it does not interfere. If the clock does not start, disconnect this wire: the program does not use it. |
 | **Signals too low for 5 V logic.** The ESP32 gives 3.3 V. | The panel has CD74HC14E inverters, which are HC, not HCT. With a 5 V supply the threshold can be close to 3.3 V. The clock works, but if it ever loses signals, replacing them with 74HCT14 will help. |
 | **Voltage too high on the pins.** The ESP32 does not tolerate 5 V. | Signals from the GPS, SCD30, buttons and comparator must not exceed 3.3 V. |
 | **Power supply too weak.** The clock restarts over and over, and the serial port shows `Brownout detector was triggered`. WiFi draws the most current when it turns on. | A power supply of at least 1.5 A. With USB, a short cable straight to the computer, without a hub. Check that nothing is shorted. |
@@ -271,6 +350,7 @@ Other modules need the command from their own documentation.
 - Photos of the clock board and of both sides of the panel
 - Code: `config.hpp`, `flipdot_interface.cpp`, `flipdot_clock_esp.ino`, `gps_interface.cpp`, `scd30_interface.cpp`, `oled_display.cpp`
 - [FP2800A datasheet](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf)
+- ESP32 board: [pjpmarques/LOLIN-ESP32-OLED](https://github.com/pjpmarques/LOLIN-ESP32-OLED), the others in [The ESP32 board](#the-esp32-board)
 - Descriptions of similar panels: [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)
 - GPS protocol: [u-blox 6](https://microcontroller-course.web.cern.ch/Project_Material/resources/u-blox6_ReceiverDescrProtSpec_GPS.G6-SW-10018_Public.pdf), [u-blox 8/M8](https://cdn.sparkfun.com/assets/0/9/4/3/5/u-blox8-M8_ReceiverDescrProtSpec__UBX-13003221__Public.pdf)
 - u-center screenshots: [SparkFun](https://learn.sparkfun.com/tutorials/getting-started-with-u-center-for-u-blox/all), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
