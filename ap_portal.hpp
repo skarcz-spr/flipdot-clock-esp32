@@ -35,6 +35,7 @@ struct ClockButtons {
   int animation; // that is being played, 0 = none
   bool dark;     // the clock shows the moon
   bool busy;     // the clock shows something about its networks
+  bool gps;      // GPS has a signal and gives the time
 };
 // The functions work like a short press of a button, or start an animation
 void ap_portal_on_buttons(void (*press)(int button), void (*play)(int animation), ClockButtons (*state)());

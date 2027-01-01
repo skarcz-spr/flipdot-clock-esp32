@@ -288,7 +288,7 @@ static void send_buttons() {
   }
   ClockButtons state = buttons_state();
   char text[64];
-  snprintf(text, sizeof(text), "{\"on\":%d,\"play\":%d,\"dark\":%d,\"busy\":%d}", state.selected, state.animation, state.dark, state.busy);
+  snprintf(text, sizeof(text), "{\"on\":%d,\"play\":%d,\"dark\":%d,\"busy\":%d,\"gps\":%d}", state.selected, state.animation, state.dark, state.busy, state.gps);
   server.sendHeader("Cache-Control", "no-store");
   server.send(200, "application/json", text);
 }

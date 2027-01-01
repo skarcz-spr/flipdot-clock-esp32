@@ -91,6 +91,23 @@ A short press of any button ends it. In the dark it is shown only if the network
 ### Time Source
 #### GPS
 If a GPS fix is acquired, the clock uses GPS time as the time source.
+
+The clock reads the time from the NMEA sentence **ZDA** (date and time in UTC), at 9600 baud, 8N1. It accepts both versions, **`$GPZDA`** (only GPS) and **`$GNZDA`** (several satellite systems at once, for example GPS and Galileo):
+
+```
+$GPZDA,174233.000,31,12,2026,,*51
+$GNZDA,174233.00,31,12,2026,00,00*7F
+```
+
+| Part | Meaning |
+|---|---|
+| `$GPZDA` or `$GNZDA` | name of the sentence |
+| `174233.000` | UTC time, `hhmmss`, with any number of digits after the dot |
+| `31,12,2026` | day, month, year |
+| two last fields, empty or `00` | time zone, not used: the clock has its own setting |
+| `*51` | checksum, different in every sentence, read but not verified |
+
+**ZDA has to be turned on in the GPS module.** Many modules do not send it by default, only sentences like GGA and RMC, which the clock ignores. Then the OLED display keeps showing `FIX: NO`, even with a good signal. The clock does not send any settings to the module, so do it once before connecting it: [how to turn on ZDA](docs/elektryka.md#gps) (in Polish).
 #### NTP
 If the clock is connected to a WiFi network, it uses NTP time to get the UTC time.
 
@@ -224,7 +241,9 @@ In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, 
 
 The sun means that it is light and the matrix works, the moon that it is dark and the matrix rests. Neither is shown when the clock is busy with its own network or does not answer.
 
-![The panel with the buttons: with the sun when it is light, with the moon when it is dark](docs/img/sun_moon.png)
+The small satellite next to them is yellow when GPS has a signal and gray when it has none. It says nothing about the source of the time: in WiFi the clock takes the time from the internet also when the satellite is yellow. If it stays gray near a window, check if the GPS module [sends ZDA](#gps).
+
+![The panel with the buttons: with the sun and a yellow satellite when it is light and GPS has a signal, with the moon and a gray satellite when it is dark and there is no signal](docs/img/sun_moon.png)
 
 ![The buttons of the clock on a phone: the Clock button, the panel, and an animation being played](docs/img/clock_buttons.png)
 

@@ -437,8 +437,14 @@ void play_from_page(int number) {
   if (!screen_is_busy() && !is_dark()) animation = (Animation)number;
 }
 
+// GPS reports every second, a few lost reports do not matter
+bool gps_works() {
+  unsigned long last = gps_time_ms;
+  return last != 0 && millis() - last < 5000;
+}
+
 ClockButtons buttons_for_page() {
-  return {displayed_content, (int)animation, is_dark(), screen_is_busy()};
+  return {displayed_content, (int)animation, is_dark(), screen_is_busy(), gps_works()};
 }
 
 // The clock works normally during an animation, and any button breaks it off
@@ -827,6 +833,7 @@ void on_gps_uart_rx() {
   if (gps_data.is_gpzda == false) return;
 
   gps_got_fix = gps_data.got_fix;
+  gps_time_ms = gps_data.got_fix && gps_data.time_data_valid ? millis() : 0;
 
   // ignore - wifi is better
   if (time_source == NTP) return;
