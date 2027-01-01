@@ -338,7 +338,7 @@ For finding faults while the clock hangs on the wall, without the USB cable. Ope
 
 ![The test page on a computer: program, time and WiFi, GPS, sensors, buttons, tests, messages and saved readings](docs/img/test_page.png)
 
-- **State**, updated every 2 seconds: version, reason of the last start, free memory, source of the time, WiFi signal, what comes from the GPS module, the sensors, the levels on GPIO36 and GPIO39, saved readings. A red dot means a fault. `Longest pause` is the longest time the main loop was busy, and after 30 seconds the [watchdog](#watchdog) would restart the clock.
+- **State**, updated every 2 seconds: uptime (time since the last start), reason of that start, version, free memory, source of the time, WiFi signal, what comes from the GPS module, the sensors, the levels on GPIO36 and GPIO39, saved readings. A red dot means a fault. `Longest pause` is the longest time the main loop was busy, and after 30 seconds the [watchdog](#watchdog) would restart the clock.
 - **Buttons**: the marks on the bar are the ranges from `button_of_level()`, and the yellow line is the level now.
 - **Tests**: all dots, the CO2 alert for 20 seconds, all pixels of the OLED display, a restart, and stopping the main loop to check the watchdog. The tests of the matrix work in the dark too.
 - **Messages**: the last 100 (`MESSAGES_KEPT`). They stay in RAM when the clock restarts, so after a fault they show what happened before it. Without power they are lost. New code adds one with `message()` from `messages.hpp`, which also prints it on the serial port.

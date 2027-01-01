@@ -45,6 +45,7 @@ main{display:flex;flex:1;flex-direction:column}main>div,form{display:flex;flex:1
 .w{display:flex;align-items:center;gap:12px;color:#d3d4c9;margin:0 0 16px}.w b{color:#f1f1ea}.w svg{width:26px;flex:none}
 .f{display:flex;background:#242421;border-radius:14px;box-shadow:inset 0 0 0 1.5px #55564c}.f:focus-within{box-shadow:inset 0 0 0 1.5px #f2e01e}.f.no{box-shadow:inset 0 0 0 1.5px #f59a23}.f input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:17px;padding:14px 0 14px 18px}.f button{width:58px;display:grid;place-items:center;color:#d3d4c9}.f svg{width:24px}.f path+path{display:none}.f [aria-pressed=true] path+path{display:block}
 #er{color:#f7b45c;min-height:22px;margin-top:10px}.d{border-radius:99px;font-size:17px;padding:13px;width:100%;margin-top:auto}.d:disabled{background:#33332f;color:#8b8c81;cursor:default}
+/* not at the bottom, where the keyboard of a phone covers it */#s1 .d{margin-top:6px}
 )html";
 
 static const char PASSWORD_FORM[] = R"html(<main id=m><form id=s1><h2>Password</h2><div class=w><svg viewBox="0 0 24 24" fill=none stroke=#f2e01e stroke-width=2.2 stroke-linecap=round aria-hidden=true><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13.200a8 8 0 0 1 11 0M12 18v.1"/></svg><span>Use the same password as for your <b>WiFi</b>.</span></div>
