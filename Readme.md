@@ -122,9 +122,9 @@ The time sources are used in the following priority:
 #### No time available
 If there is no time 15 seconds after the startup animation, the clock shows temperature, humidity and CO2 in turns. WiFi and GPS are still tried in the background, and the time appears as soon as it is known. Without the SCD30 sensor `---` is shown instead of the values.
 #### Time zone
-The default is Poland (`TIMEZONE` in `config.hpp`). It can be changed on the setup page: `Time`, then `Use this phone's`. The clock keeps it in flash and uses it for internet, GPS and phone time, for the 8:00–20:00 statistics and in the CSV file.
+The default is Poland (`TIMEZONE` in `config.hpp`). It can be changed on the setup page: `Time`, then `Use this phone's`. Under the name of the zone the page shows the next two clock changes: the date, the hour and by how much the clock moves. They are counted from the rule, so they are only for information and never have to be typed in. The clock keeps the time zone in flash and uses it for internet, GPS and phone time, for the 8:00–20:00 statistics and in the CSV file.
 
-The clock has no table of time zones. The page finds the changes to and from summer time in the next 6 years with the phone's own data and makes a POSIX rule from them, and the clock checks that it understands the rule (`time_zone.cpp`). Zones with irregular changes, for example Greenland, get only the present offset, so there the button has to be used again after each change.
+The clock has no table of time zones. The page finds the changes to and from summer time in the next 6 years with the phone's own data and makes a POSIX rule from them, and the clock checks that it understands the rule (`time_zone.cpp`). Zones with irregular changes, for example Greenland, get only the present offset, so there the button has to be used again after each change. The page then shows `No clock changes set`.
 
 ### WiFi configuration
 The WiFi SSID and password can be changed over serial (115200 baud, line ending: New Line) by typing `config`, followed by the new SSID and password. There is no time limit for typing, and `cancel` leaves the settings unchanged.
