@@ -15,7 +15,7 @@ Plik PNG: [schemat_programu.png](img/schemat_programu.png)
 - `clock_name` przechowuje nazwę zegara. `ap_portal` używa jej w adresie w domowej sieci i w nazwach własnych sieci zegara. Na schemacie go nie ma.
 - Własne ustawienia zapisują w pamięci flash także `wifi_manager`, `dhcp_filter`, `time_server`, `clock_name` i `ap_portal`.
 - `update_page` zapisuje nowy program w wolnym miejscu pamięci flash, obok działającego.
-- `test_page` pokazuje stan zegara w przeglądarce i uruchamia próby, a `messages` przechowuje dla niej ostatnie komunikaty ([opis w Readme](../Readme.md#test-page)). Na schemacie ich nie ma.
+- `test_page` pokazuje stan zegara w przeglądarce i uruchamia próby, a `messages` przechowuje dla niej ostatnie komunikaty ([opis w Readme](../Readme.md#test-page)). Pliku `messages` nie ma na schemacie.
 - `config.hpp` ma piny, czasy i wartości domyślne dla pozostałych plików. `util.h` ma małe funkcje pomocnicze. Na schemacie ich nie ma.
 
 ## Pętla główna
