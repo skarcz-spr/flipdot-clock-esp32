@@ -64,7 +64,7 @@ The markings on the back number the columns from `K1` to `K28`, and the rows fro
 | 13 | RX2 | input | TX of the GPS module | 9600 baud, 8N1 |
 | 0 | TX2 | output | RX of the GPS module | the program sends nothing here; strapping pin |
 | 36 | buttons | analog input | resistor ladder | GPIO36 is input only |
-| 39 | photodiode | analog input | comparator output | GPIO39 is input only |
+| 39 | photodiode | digital input (two states) | comparator output | GPIO39 is input only |
 
 The pins are set in `config.hpp`, and the GPS pins in `flipdot_clock_esp.ino`.
 
@@ -186,7 +186,7 @@ With no button pressed, the voltage must be close to 3.3 V. The voltages in the 
 
 ### Photodiode
 
-The U7 comparator compares the signal from the OPT101 sensor with the threshold set by the blue potentiometer. It gives about 2.5 V when it is dark and about 0 V when it is light. Above a reading of 2000 the clock shows a moon and "zzz" and stops flipping the dots.
+The U7 comparator compares the signal from the OPT101 sensor with the threshold set by the blue potentiometer. It gives about 2.5 V when it is dark and about 0 V when it is light. So GPIO39 gets a digital signal: light or dark. The program still reads it with `analogRead`, because 2.5 V is almost exactly the lowest voltage that the ESP32 is sure to take as high (0.75 of the supply voltage, about 2.48 V). Above a reading of 2000 the clock shows a moon and "zzz" and stops flipping the dots.
 
 ### GPS
 

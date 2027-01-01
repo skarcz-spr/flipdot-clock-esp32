@@ -302,7 +302,7 @@ The page with the readings, with example data: 1–4 in the home network, 5–15
 ![Fifteen screens of the page with the readings: CO2, the buttons of the clock, temperature, humidity, missing readings and disconnecting](docs/img/all_data_screens.png)
 
 ### Photodiode
-The photodiode is wired up through a comparator, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.
+The photodiode is wired up through a comparator, so the pin gets a digital signal, where HIGH (~2.5V) indicates low light, and LOW (~0V) indicates enough light. This is used to save power and cycle counts on mechanical elements when the clock is too dark to read.
 
 ### OLED Display
 Basic status information is displayed on the ESP32 dev board's built-in oled display. If no display is present, this feature will be ignored. Pins can be configured through `config.hpp`.

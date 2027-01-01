@@ -40,7 +40,7 @@
 <text x="140.0" y="470.0" font-size="13" fill="#6b6c64" text-anchor="middle">przez komparator</text>
 <text x="140.0" y="488.0" font-size="13" fill="#6b6c64" text-anchor="middle">ok. 2,5 V = ciemno</text>
 <polyline points="240,465 400,465" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
-<text x="320" y="458" font-size="13" fill="#1b1c18" text-anchor="middle">analogowo</text>
+<text x="320" y="458" font-size="13" fill="#1b1c18" text-anchor="middle">cyfrowo, 0 lub 1</text>
 <text x="408" y="470" font-size="13" fill="#1f5fae" text-anchor="start" font-weight="700">GPIO39</text>
 <rect x="760" y="40" width="200" height="100" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
 <text x="860.0" y="77.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">OLED 128×64</text>

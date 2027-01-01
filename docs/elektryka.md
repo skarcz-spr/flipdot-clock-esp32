@@ -64,7 +64,7 @@ Napisy z tyłu numerują kolumny od `K1` do `K28`, a wiersze od góry: `G`, od `
 | 13 | RX2 | wejście | TX modułu GPS | 9600 bodów, 8N1 |
 | 0 | TX2 | wyjście | RX modułu GPS | program nic tędy nie wysyła; pin startowy |
 | 36 | przyciski | wejście analogowe | drabinka rezystorów | GPIO36 działa tylko jako wejście |
-| 39 | fotodioda | wejście analogowe | wyjście komparatora | GPIO39 działa tylko jako wejście |
+| 39 | fotodioda | wejście cyfrowe (dwa stany) | wyjście komparatora | GPIO39 działa tylko jako wejście |
 
 Piny są ustawione w `config.hpp`, a piny GPS w `flipdot_clock_esp.ino`.
 
@@ -186,7 +186,7 @@ Bez wciśniętego przycisku napięcie musi być bliskie 3,3 V. Napięcia w nazwa
 
 ### Fotodioda
 
-Komparator U7 porównuje sygnał z czujnika OPT101 z progiem ustawionym niebieskim potencjometrem. Daje ok. 2,5 V, gdy jest ciemno, i ok. 0 V, gdy jest jasno. Powyżej odczytu 2000 zegar pokazuje księżyc i „zzz” i przestaje obracać kropki.
+Komparator U7 porównuje sygnał z czujnika OPT101 z progiem ustawionym niebieskim potencjometrem. Daje ok. 2,5 V, gdy jest ciemno, i ok. 0 V, gdy jest jasno. Na pin GPIO39 trafia więc sygnał cyfrowy: jasno albo ciemno. Program czyta go jednak funkcją `analogRead`, bo 2,5 V to prawie dokładnie najniższe napięcie, które ESP32 na pewno uzna za stan wysoki (0,75 napięcia zasilania, czyli ok. 2,48 V). Powyżej odczytu 2000 zegar pokazuje księżyc i „zzz” i przestaje obracać kropki.
 
 ### GPS
 

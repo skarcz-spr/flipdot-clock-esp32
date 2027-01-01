@@ -23,7 +23,7 @@
 <text x="365.0" y="205.5" font-size="14" fill="#6b6c64" text-anchor="middle">CO2, temp., wilgotność</text>
 <rect x="20" y="255" width="160" height="70" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
 <text x="100.0" y="285.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Przyciski</text>
-<text x="100.0" y="305.5" font-size="14" fill="#6b6c64" text-anchor="middle">i fotodioda</text>
+<text x="100.0" y="305.5" font-size="14" fill="#6b6c64" text-anchor="middle">i czujnik światła</text>
 <rect x="20" y="355" width="160" height="90" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
 <text x="100.0" y="395.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Domowe WiFi</text>
 <text x="100.0" y="415.5" font-size="14" fill="#6b6c64" text-anchor="middle">internet, czas z NTP</text>
@@ -97,7 +97,7 @@
 <polyline points="470,190 560,190" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
 <text x="515" y="180" font-size="13" fill="#1b1c18" text-anchor="middle">pomiar</text>
 <polyline points="180,290 560,290" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
-<text x="365" y="280" font-size="13" fill="#1b1c18" text-anchor="middle">napięcia z przetwornika ADC</text>
+<text x="365" y="280" font-size="13" fill="#1b1c18" text-anchor="middle">przyciski: napięcie, światło: 0 lub 1</text>
 <polyline points="470,400 560,400" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)" marker-start="url(#k)"/>
 <text x="515" y="390" font-size="13" fill="#1b1c18" text-anchor="middle">sieć</text>
 <polyline points="480,545 560,545" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#b)" marker-start="url(#b)"/>
