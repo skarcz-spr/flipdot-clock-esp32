@@ -105,7 +105,7 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 | `174233.000` | UTC time, `hhmmss`, with any number of digits after the dot |
 | `31,12,2026` | day, month, year |
 | two last fields, empty or `00` | time zone, not used: the clock has its own setting |
-| `*51` | checksum, different in every sentence, read but not verified |
+| `*51` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
 
 **ZDA has to be turned on in the GPS module.** Many modules do not send it by default, only sentences like GGA and RMC, which the clock ignores. Then the OLED display keeps showing `FIX: NO`, even with a good signal. The clock does not send any settings to the module, so do it once before connecting it: [how to turn on ZDA](docs/electrical.md#how-to-turn-on-zda).
 #### NTP

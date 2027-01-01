@@ -825,7 +825,7 @@ void loop() {
 
 void on_gps_uart_rx() {
   static char gps_cmd_buf[1024];
-  size_t n = GPS_UART.readBytesUntil('\n', gps_cmd_buf, 1024);
+  size_t n = GPS_UART.readBytesUntil('\n', gps_cmd_buf, sizeof(gps_cmd_buf) - 1);
   gps_cmd_buf[n] = 0;
   if (n == 0) return;
 

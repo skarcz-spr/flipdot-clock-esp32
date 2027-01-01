@@ -14,8 +14,7 @@ enum GPZDA_Status {
   ERR_INVALID_DAY = 7,
   ERR_INVALID_TZ = 8,
   ERR_INVALID_MZ = 9,
-  ERR_MALFORMED_CHECKSUM = 10,
-  OK_NO_CHECKSUM = 11,
+  ERR_WRONG_CHECKSUM = 10,
   ERR_UNEXPECTED_COMMA = 12,
   ERR_UNEXPECTED_STAR = 13,
   ERR_INVALID_CHAR = 14,
@@ -35,7 +34,6 @@ typedef struct {
   uint16_t year;
   int8_t timezone;
   int8_t timezone_min;
-  uint8_t checksum;
 } GPZDA_Data;
 
 bool starts_with(const char* str, const char* prefix);

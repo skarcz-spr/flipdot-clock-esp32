@@ -1,5 +1,6 @@
 
 #include "gps_interface.hpp"
+#include <cctype>
 #include <cstdlib>
 #include <cstring>
 #include <Arduino.h>
@@ -43,6 +44,17 @@ DigitReturn parse_integer(const char *str, size_t num_digits) {
   return ret;
 }
 
+// "*XX" at the end is the XOR of all characters between '$' and '*', in hex
+bool checksum_ok(const char *line) {
+  uint8_t sum = 0;
+  const char *c = line + 1;
+  while (*c && *c != '*') sum ^= *c++;
+  // a sentence without a checksum may be cut off, so it is not accepted
+  if (*c != '*' || !isxdigit((unsigned char)c[1]) || !isxdigit((unsigned char)c[2])) return false;
+  const char hex[3] = {c[1], c[2], 0};
+  return strtol(hex, nullptr, 16) == sum;
+}
+
 enum GPZDA_Field {
     none = 0,
     // time
@@ -67,6 +79,11 @@ GPZDA_Data parse_gps_time_data(const char *line, size_t len) {
   DigitReturn parse_ret;
   // GP: only GPS, GN: several satellite systems at once
   if (!starts_with(line, "$GPZDA") && !starts_with(line, "$GNZDA")) return ret;
+  // before reading the fields, because a damaged one could give a wrong time
+  if (!checksum_ok(line)) {
+    ret.status = ERR_WRONG_CHECKSUM;
+    return ret;
+  }
 
   size_t idx = 6;
 
@@ -216,39 +233,13 @@ GPZDA_Data parse_gps_time_data(const char *line, size_t len) {
 
           break;
         }
-        // "*XX" where XX is in hex
+        // the checksum was already verified at the start
         case checksum: {
-          const size_t field_len = 2;
           // without a signal the fields are empty, or the module counts from an old date
           if (ret.hour == -1 || ret.day == 0 || ret.month == 0 || ret.year < 2025) {
             ret.status = ERR_NO_GPS;
             return ret;
           }
-          // no checksum
-          if (idx + field_len >= len) {
-            ret.status = OK_NO_CHECKSUM;
-            return ret;
-          }
-
-          ret.checksum = 0;
-          if (line[idx] >= '0' && line[idx] <= '9') {
-            ret.checksum += (line[idx] - '0') * 16;
-          } else if (line[idx] >= 'A' && line[idx] <= 'F') {
-            ret.checksum += (line[idx] - 'A' + 10) * 16;
-          } else {
-            ret.status = ERR_MALFORMED_CHECKSUM;
-            return ret;
-          }
-
-          if (line[idx+1] >= '0' && line[idx+1] <= '9') {
-            ret.checksum += (line[idx+1] - '0');
-          } else if (line[idx+1] >= 'A' && line[idx+1] <= 'F') {
-            ret.checksum += (line[idx+1] - 'A' + 10);
-          } else {
-            ret.status = ERR_MALFORMED_CHECKSUM;
-            return ret;
-          }
-
           ret.status = OK_WITH_CHECKSUM;
           return ret;
         }
@@ -270,8 +261,12 @@ GPSTimeUpdateData parse_gps_message(const char *message, size_t len) {
   switch(time_data.status) {
     case NOT_GPZDA: return ret;
     case ERR_NO_GPS: return ret;
+    // damaged on the way: skip it as if it never came, the next one is a second away
+    case ERR_WRONG_CHECKSUM:
+      slogln("[GPS] Wrong checksum, sentence skipped");
+      ret.is_gpzda = false;
+      return ret;
     case OK_WITH_CHECKSUM: break;
-    case OK_NO_CHECKSUM: break;
     // time data, which we care about might be invalid
     case ERR_MALFORMED_TIME:
     case ERR_INVALID_CHAR:

@@ -209,7 +209,7 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 | `174233.000` | czas UTC, `hhmmss`, po kropce dowolna liczba cyfr |
 | `31,12,2026` | dzień, miesiąc, rok |
 | dwa ostatnie pola, puste lub `00` | strefa czasowa, nieużywana: zegar ma własne ustawienie |
-| `*51` | suma kontrolna, inna w każdej ramce, odczytywana, ale niesprawdzana |
+| `*51` | suma kontrolna, inna w każdej ramce; ramka z błędną sumą lub bez niej jest pomijana |
 
 **Ramkę ZDA trzeba włączyć w module GPS**, bo wiele modułów domyślnie jej nie wysyła. Bez niej OLED stale pokazuje `FIX: NO`, nawet przy dobrym sygnale. Zegar niczego do modułu nie wysyła, więc trzeba to zrobić raz, przed podłączeniem:
 

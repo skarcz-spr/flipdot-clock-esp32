@@ -209,7 +209,7 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 | `174233.000` | UTC time, `hhmmss`, with any number of digits after the dot |
 | `31,12,2026` | day, month, year |
 | two last fields, empty or `00` | time zone, not used: the clock has its own setting |
-| `*51` | checksum, different in every sentence, read but not verified |
+| `*51` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
 
 A module without a signal sends empty fields or an old date. The program ignores dates before 2025.
 
