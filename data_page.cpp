@@ -7,6 +7,7 @@
 #include "co2_alert.hpp"
 #include "config.hpp"
 #include "data_log.hpp"
+#include "watchdog.hpp"
 #include "web_page.hpp"
 
 static const char STYLES[] = R"html(.h{display:flex;align-items:flex-end;justify-content:space-between;gap:10px}.h b{font-size:54px;line-height:1}.h i{font-style:normal;font-size:19px;color:#b4b5aa;margin-left:6px}
@@ -375,6 +376,7 @@ static bool send_buffer(CsvWriter &csv) {
     csv.broken_off = true;
     return false;
   }
+  watchdog_feed();
   csv.server->sendContent(csv.buffer, csv.length);
   csv.length = 0;
   if (csv.n_all > 0) csv.on_progress(csv.n_done >= csv.n_all ? 100 : csv.n_done * 100 / csv.n_all);

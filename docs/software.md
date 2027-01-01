@@ -25,3 +25,5 @@ PNG file: [main_loop.png](img/main_loop.png)
 The picture changes every 5 seconds, but the buttons and the network are checked about every 50 ms. That is why a press of a button works at once.
 
 Flipping the dots stops the loop: a change of the whole screen takes almost a second. Lines from GPS are still received during that time, because reception runs beside the loop.
+
+The [watchdog](../Readme.md#watchdog) (`watchdog.cpp`) is not in the diagrams. It gets a signal with every round of the background work, and if there is none for 30 seconds, it restarts the clock.

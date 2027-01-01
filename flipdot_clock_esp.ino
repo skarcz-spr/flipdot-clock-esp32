@@ -27,6 +27,7 @@
 #include "ap_portal.hpp"
 #include "co2_alert.hpp"
 #include "data_log.hpp"
+#include "watchdog.hpp"
 
 const char *ntpServer = NTP_SERVER;
 
@@ -150,8 +151,15 @@ void init_wire() {
   }
 }
 
+// The startup animation takes about 15 s and is never broken off
+bool startup_may_continue() {
+  watchdog_feed();
+  return true;
+}
+
 void setup() {
   Serial.begin(115200);
+  watchdog_init();
 
   // flipdot
   flipdot_init();
@@ -192,7 +200,7 @@ void setup() {
   init_wire();
   // startup animation, also tests the screen
   Serial.println("[Startup animation] begin");
-  play_animation(Animation::INVADER);
+  play_animation(Animation::INVADER, startup_may_continue);
   Serial.println("[Startup animation] end");
 }
 
@@ -412,6 +420,7 @@ void poll_time_from_wifi() {
 }
 
 void poll_background() {
+  watchdog_feed();
   wifi_manager_poll_serial();
   if (wifi_manager_update()) sntp_restart();
   poll_time_from_wifi();

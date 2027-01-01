@@ -25,3 +25,5 @@ Plik PNG: [petla_glowna.png](img/petla_glowna.png)
 Obraz zmienia się co 5 sekund, ale przyciski i sieć są sprawdzane co ok. 50 ms. Dlatego naciśnięcie przycisku działa od razu.
 
 Obracanie kropek zatrzymuje pętlę: pełna zmiana ekranu trwa prawie sekundę. Linie z GPS są w tym czasie nadal odbierane, bo odbiór działa obok pętli.
+
+Na schematach nie ma watchdoga (`watchdog.cpp`, [opis w Readme](../Readme.md#watchdog)). Dostaje sygnał przy każdej obsłudze tła, a gdy nie ma go przez 30 sekund, restartuje zegar.

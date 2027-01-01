@@ -1,5 +1,7 @@
 #include "web_page.hpp"
 
+#include "watchdog.hpp"
+
 #include <string.h>
 
 // colours of the clock: yellow dots on black
@@ -48,7 +50,10 @@ void web_send_page(WebServer &server, const char *name, const char *styles, cons
   server.sendHeader("Cache-Control", "no-store");
   server.setContentLength(length);
   server.send(200, "text/html", "");
-  for (const char *part : parts) server.sendContent(part, strlen(part));
+  for (const char *part : parts) {
+    watchdog_feed();
+    server.sendContent(part, strlen(part));
+  }
 }
 
 // 180 x 180 px, PNG: a clock on a yellow dot. For the browser tab and the home screen of a phone.

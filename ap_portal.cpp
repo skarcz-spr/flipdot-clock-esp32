@@ -18,6 +18,7 @@
 #include "update_page.hpp"
 #include "web_page.hpp"
 #include "util.h"
+#include "watchdog.hpp"
 #include "wifi_manager.hpp"
 
 static WebServer server(80);
@@ -332,6 +333,7 @@ static void on_update_unlock() {
 
 // Everything else waits until the whole file is here, like during a download
 static void on_update_part() {
+  watchdog_feed();
   // not while somebody is standing at the clock and using one of its networks
   update_page_receive(server, is_from_home() && !active, [](int percent) {
     if (update_callback) update_callback(percent);

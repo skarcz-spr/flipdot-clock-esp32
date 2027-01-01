@@ -59,7 +59,7 @@
 // Key in flash: 0 = not there
 #define HOME_PAGE_PREF "home_page"
 // The program, shown on the page for updating it. Change it with every release.
-#define FIRMWARE_VERSION "1 Jan 2027, 16:35"
+#define FIRMWARE_VERSION "1 Jan 2027, 17:32"
 // After this many wrong passwords on that page nobody can try for a while
 #define UPDATE_MAX_WRONG 5
 #define UPDATE_BLOCK_MS 60000
@@ -68,6 +68,10 @@
 // A new program is kept when it has worked for this long and is connected to WiFi.
 // Before that a restart brings back the previous one.
 #define UPDATE_CONFIRM_MS 60000
+
+// Restart the clock when the main loop was stuck for this long. Must be longer than
+// the longest wait for a phone that stopped answering (about 10 s).
+#define WATCHDOG_MS 30000
 
 // How often to repeat the instructions on serial
 #define AP_INFO_INTERVAL_MS 30000

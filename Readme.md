@@ -43,6 +43,7 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 | `ap_portal.cpp` | networks for the phone, web server, `clock.local` |
 | `web_page.cpp`, `setup_page.cpp`, `data_page.cpp` | common look, setup page, page with the readings |
 | `update_page.cpp` | updating the program over WiFi |
+| `watchdog.cpp` | restarting the clock when the program is stuck |
 
 ### How the program works
 ![Modules of the program: from GPS, the SCD30 sensor, buttons, WiFi and the browser, through the main loop, to the matrix, the OLED display and flash memory](docs/img/software_modules.svg)
@@ -280,9 +281,16 @@ The saved readings and the settings stay on the clock.
 - The page works only in the home network, with the `Readings in home WiFi` switch on and while `Clock-Setup` and `Clock-Data` are closed. If the WiFi has no password, updating is not available.
 - The WiFi password is not sent: the browser uses it to answer a random question from the clock (HMAC-SHA256). The answer also covers the checksum of the file, so the file cannot be swapped on the way. The file itself is not encrypted. After 5 wrong passwords the page is blocked for a minute (`UPDATE_MAX_WRONG`, `UPDATE_BLOCK_MS`).
 - The new program goes to the free one of two places in flash. If the sending is broken off or the checksum is wrong, the clock keeps the present program.
-- The new program is accepted when at least a minute has passed since the start and the clock is connected to WiFi (`UPDATE_CONFIRM_MS`). If it restarts before that, the previous one comes back. If the new program runs but does not connect to WiFi, turn the power off and on to bring back the previous one.
+- The new program is accepted when at least a minute has passed since the start and the clock is connected to WiFi (`UPDATE_CONFIRM_MS`). If it restarts before that, the previous one comes back. If it gets stuck before that, the [watchdog](#watchdog) restarts the clock, so the previous one comes back too. If the new program runs but does not connect to WiFi, turn the power off and on to bring back the previous one.
 
 This is not ArduinoOTA: the clock does not appear as a network port in Arduino IDE.
+
+### Watchdog
+If the main loop is stuck for 30 seconds (`WATCHDOG_MS`), the clock restarts by itself. The settings and the saved readings stay, but up to 10 minutes of readings not yet written to flash can be lost. After such a restart the serial port says `[Watchdog] The clock was stuck and has been restarted.`
+
+The loop tells the watchdog that it works during the background work, the animations, and while sending a page or a file and receiving a new program. New code that can keep the loop busy for longer has to call `watchdog_feed()`.
+
+Not tested on a real clock yet.
 
 ### All screens
 The setup page (`Clock-Setup`, hold the CO2 button for 5 seconds):
