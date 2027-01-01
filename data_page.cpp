@@ -93,10 +93,12 @@ for(const q of lines)s+=`<path d="M${L} ${Y(q)}H${R}" stroke="#30302c"/>`+(skip&
 const c=new Date(t0);c.setHours(H==24?Math.ceil((c.getHours()+1)/6)*6:24,0,0,0);for(;c<=t1;H==24?c.setHours(c.getHours()+6):c.setDate(c.getDate()+(H==168?W>700?1:2:7)))if(X(+c)<R-10)s+=`<text x="${Math.max(X(+c),22)}" y="${h-5}" text-anchor="middle">${H==24?hm(c):dm(c)}</text>`;
 return{W,h,t0,t1,L,R,T,Z,X,Y,s}}
 function show(G,C,s,n,pick,count,at){G.innerHTML=`<svg class=c tabindex=0 role=img aria-label="${n}" viewBox="0 0 ${C.W} ${C.h}">${C.s}${s}</svg>`;const c=G.firstChild;let i=count-1;
-const go=j=>{i=Math.max(0,Math.min(count-1,j));busy=1;pick(i)};const rest=()=>{busy=0;i=count-1;pick(-1)};rest();
-c.onpointermove=c.onpointerdown=e=>go(at(C.t0+(e.clientX-c.getBoundingClientRect().left-C.L)/(C.R-C.L)*(C.t1-C.t0)));c.onpointerleave=c.onpointercancel=c.onblur=()=>rest();
+const go=j=>{clearTimeout(G.tm);i=Math.max(0,Math.min(count-1,j));busy=1;pick(i)};const rest=()=>{clearTimeout(G.tm);busy=0;i=count-1;pick(-1)};rest();
+c.onpointermove=c.onpointerdown=e=>go(at(C.t0+(e.clientX-c.getBoundingClientRect().left-C.L)/(C.R-C.L)*(C.t1-C.t0)));c.onpointercancel=c.onblur=()=>rest();
+// a finger covers the chart, so the value stays for a moment after it is lifted
+c.onpointerleave=e=>{if(e.pointerType=="mouse")rest();else if(busy)G.tm=setTimeout(rest,3e3)};
 c.onkeydown=e=>{const q={ArrowLeft:-1,ArrowRight:1}[e.key];if(q){e.preventDefault();go(i+(busy?q:0))}};return c}
-const none=G=>{G.innerHTML="<p>No readings from this time yet.</p>"};
+const none=G=>{clearTimeout(G.tm);G.innerHTML="<p>No readings from this time yet.</p>"};
 function bars(G,big){const b=d.bars,N=b.length,mx=Math.max(...b),head=(q="")=>{if(big)$("xl").innerHTML=AIR+"CO2, highest "+(H==24?"in each hour":H==168?"in every 6 hours":"of each day")+`<em>${q}</em>`};if(mx<=0){head();return none(G)}
 const A=d.limit,far=A>2*Math.max(1000,mx),mt=far?mx:Math.max(mx,A),st=mt>10000?5000:mt>4000?2000:1000,hi=Math.max(2000,Math.ceil(mt/st)*st),g=hi==2000?G.clientHeight<170?[0,1000,2000]:[0,500,1000,2000]:Array.from({length:hi/st+1},(_,i)=>i*st),C=grid(G,0,hi,g,far?0:A,big?30:10),w=(C.R-C.L)/N,at=i=>C.t0+(C.t1-C.t0)*i/N;let s="";const name=i=>H==24?hm(at(i))+"\u2013"+hm(at(i+1)):H==168?dm(at(i))+", "+hm(at(i))+"\u2013"+hm(at(i+1)):dm(at(i))+" \u2013 "+dm(at(i+1)),mi=b.indexOf(mx),bw=big?w*.72:w-3,
 label=(i,f)=>b[i]<0?"":`<text x="${Math.min(C.L+(i+.5)*w,C.R-f*.8)}" y="${C.Y(b[i])-8}" text-anchor=middle style="fill:${WH};font-weight:700;font-size:${f}px;paint-order:stroke;stroke:#242421;stroke-width:6px;stroke-linejoin:round">${b[i]}</text>`;
