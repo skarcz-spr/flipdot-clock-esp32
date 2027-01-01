@@ -368,3 +368,10 @@ To avoid burn-in, the text is in a slightly different place every time the displ
 ## Credits
 - Original firmware: [devBoi76/esp_flipdot_clock](https://github.com/devBoi76/esp_flipdot_clock). This project is based on it and keeps its full commit history.
 - Flip-Clock Matrix board (rev02, 2025): Tomasz Machnik, Staszek Karcz, Jan Mrzyglod.
+
+## License
+The code and documentation added in this repository are under the [MIT license](LICENSE). It does not cover:
+
+- **Code from the original firmware** by Jan Mrzygłód, [devBoi76/esp_flipdot_clock](https://github.com/devBoi76/esp_flipdot_clock). It has no license yet, so the rights to it stay with its author. `git blame` shows which lines these are, mainly in `flipdot_interface`, `clock_display`, `gps_interface`, `scd30_interface`, `oled_display`, `minifont.h` and a part of `flipdot_clock_esp.ino`.
+- **The matrix font** in `minifont.h`: based on [9x5 Matrix](https://fontstruct.com/fontstructions/show/514877/9x5_matrix) by Fontman7, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+- **Screenshots of u-center** in `docs/img`: from SparkFun (`u_center_console.jpg`, `u_center_messages.png`), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and from OzzMaker (`u_center_zda.png`), whose author keeps the rights. The sources are in the [electrical part](docs/electrical.md#sources).

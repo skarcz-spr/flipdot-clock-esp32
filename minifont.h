@@ -1,5 +1,5 @@
 #pragma once
-// font: https://fontstruct.com/fontstructions/show/514877/9x5_matrix
+// font: based on "9x5 Matrix" by Fontman7, CC BY-SA 3.0 (not under the MIT license), https://fontstruct.com/fontstructions/show/514877/9x5_matrix
 
 #include <stdint.h>
 #include <time.h>
