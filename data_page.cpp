@@ -78,7 +78,7 @@ tell=(t,p,ic="",on=0)=>{const e=$("xw");e.className=on?"on":"";e.innerHTML=ic+`<
 function left(){const A=d.limit,E=most(A),n=33,sx=v=>6+Math.max(0,Math.min(1,(v-400)/(E-400)))*348,L=d.last;let s="";
 $("xm").innerHTML=dots(z?""+z[0]:"--",Y1,1,28);
 for(let i=0;i<n;i++){const v=400+(E-400)*i/(n-1);s+=`<circle cx=${sx(v)} cy=30 r=4.300 fill="${z&&(!i||v<=z[0])?Y1:"#3a3a35"}"/>`}
-if(A)s+=`<path d="M${sx(A)} 19v22" stroke="${WH}" stroke-width=3 stroke-linecap=round /><text x=${Math.max(30,Math.min(330,sx(A)))} y=11 text-anchor=middle style="fill:${WH};font-weight:650">alert ${A}</text>`;
+if(A)s+=`<path d="M${sx(A)} 19v22" stroke="${WH}" stroke-width=3 stroke-linecap=round /><text x=${Math.max(54,Math.min(306,sx(A)))} y=11 text-anchor=middle style="fill:${WH};font-weight:650">alert ${A} ppm</text>`;
 $("xs").innerHTML=`<svg viewBox="0 0 360 60" aria-hidden=true>${s}<text x=2 y=57>400</text><text x=358 y=57 text-anchor=end>${E}</text></svg>`;
 if(lost)tell("No connection",`Data from ${hm(d.now*6e4)}.`);else if(!z)L?tell("No new readings",`Since ${dm(L[0]*6e4)}, ${hm(L[0]*6e4)}.`):tell("No readings yet","");
 else if(!A)tell("CO2 alert is off","");else if(z[0]>A)tell("Open a window",`CO2 is above your ${A} ppm alert.`,OPEN,1);else {const f=z[0]>1000;tell(f?"Below your alert":"The air is good",`CO2 is below your ${A} ppm alert.`,f?FAIR:GOOD)};
