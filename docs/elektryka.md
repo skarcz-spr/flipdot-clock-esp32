@@ -8,13 +8,7 @@ Dokument powstał na podstawie kodu programu, zdjęć płytki, karty katalogowej
 
 Flip-Clock Matrix rev02, autorzy z nadruku: Tomasz Machnik, Staszek Karcz, Jan Mrzyglod, 2025.
 
-![Zegar BETA z czujnikiem SCD30](img/clock_beta.jpg)
-
-*BETA: wersja z czujnikiem SCD30.*
-
-![Zegar ALPHA bez czujnika SCD30](img/clock_alpha.jpg)
-
-*ALPHA: bez czujnika SCD30, dlatego OLED na zdjęciu pokazuje `CO2: -100`, wartość początkową starszej wersji programu. Obecna wersja pokazuje `--` na OLED i `---` na matrycy.*
+![Zegar z czujnikiem SCD30](img/clock_beta.jpg)
 
 Elementy od lewej:
 
@@ -28,7 +22,7 @@ Elementy od lewej:
 | Układ w obudowie SO-8 | U7 | komparator czujnika światła |
 | Czujnik SCD30 | U6 | CO2, temperatura, wilgotność |
 | Niebieski potencjometr | | próg jasności, poniżej którego matryca przestaje się przełączać |
-| Moduł GPS z anteną | U5 | czas |
+| Moduł GPS GY-NEO6MV2 (u-blox NEO-6M) z anteną | U5 | czas |
 | Złącze `OUTPUT` | J2 | te same sygnały co `INPUT` |
 
 ### Panel flipdot
@@ -211,14 +205,43 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 | dwa ostatnie pola, puste lub `00` | strefa czasowa, nieużywana: zegar ma własne ustawienie |
 | `*51` | suma kontrolna, inna w każdej ramce; ramka z błędną sumą lub bez niej jest pomijana |
 
-**Ramkę ZDA trzeba włączyć w module GPS**, bo wiele modułów domyślnie jej nie wysyła. Bez niej OLED stale pokazuje `FIX: NO`, nawet przy dobrym sygnale. Zegar niczego do modułu nie wysyła, więc trzeba to zrobić raz, przed podłączeniem:
+#### Jak włączyć ZDA
 
-1. Podłącz moduł GPS do komputera przez przejściówkę USB–UART z sygnałami 3,3 V. TX łączy się z RX, a RX z TX.
+**Ramkę ZDA trzeba włączyć w module GPS.** Fabrycznie NEO-6M wysyła tylko GGA, GLL, GSA, GSV, RMC, VTG i TXT. Bez ZDA OLED stale pokazuje `FIX: NO`, nawet przy dobrym sygnale. Zegar niczego do modułu nie wysyła, więc trzeba to zrobić raz przez UART, przed podłączeniem. W gotowym zegarze jest już włączona.
+
+1. Podłącz moduł GPS do komputera przez przejściówkę USB–UART z sygnałami 3,3 V: TX do RX, RX do TX i GND do GND.
 2. Otwórz port z prędkością 9600 i sprawdź, czy co sekundę pojawia się `$GPZDA` lub `$GNZDA`. Jeśli tak, nic nie trzeba zmieniać.
-3. Jeśli nie, włącz ZDA:
-   - u-blox: w programie u-center `UBX-CFG-MSG`, wiadomość `F0-08 NMEA ZDA`, dla UART1. Można też wysłać `$PUBX,40,ZDA,0,1,0,0,0,0*45` zakończone CR i LF.
-   - inne moduły: polecenie z dokumentacji modułu.
-4. Zapisz ustawienia w module (u-blox: `UBX-CFG-CFG`). Potem odłącz zasilanie na dłużej i sprawdź, czy ZDA nadal jest wysyłane. Moduł bez pamięci nieulotnej i baterii zapomni ustawienie.
+3. Jeśli nie, włącz ZDA na jeden z dwóch sposobów:
+   - **W programie [u-center](https://www.u-blox.com/en/product/u-center) (Windows):** wybierz port i prędkość 9600, a potem kliknij miejsca od 1 do 5 na obrazku poniżej.
+   - **Z dowolnego terminala portu szeregowego:** wyślij `$PUBX,40,ZDA,0,1,0,0,0,0*45` zakończone CR i LF.
+4. Sprawdź, czy ZDA pojawia się teraz co sekundę.
+5. Zapisz ustawienia w module, inaczej znikną po odłączeniu zasilania: w u-center miejsce 6 na obrazku.
+6. Odłącz zasilanie na dłużej i sprawdź, czy ZDA nadal jest wysyłane. Moduł bez pamięci nieulotnej lub ze zużytą baterią zapomni ustawienie.
+
+Gdzie kliknąć w u-center, żeby włączyć ZDA:
+
+1. Otwórz okno konfiguracji tym przyciskiem na pasku albo przez `View` → `Configuration View`.
+2. Wybierz z listy `MSG (Messages)`.
+3. **Rozwiń listę `Message` i wybierz `F0-08 NMEA GxZDA`**, w starszych wersjach programu `F0-08 NMEA ZDA`.
+4. **Przy `UART1` zaznacz `On` i wpisz 1.** Sam port UART jest włączony domyślnie, ale każda ramka ma tu osobne pole. Dla ZDA jest ono fabrycznie puste i to zaznaczenie włącza ramkę.
+5. Naciśnij `Send`.
+6. Żeby zapisać, wybierz `CFG (Configuration)`, `Save current configuration`, wszystkie pamięci z listy i jeszcze raz naciśnij `Send`.
+
+![u-center: okno Configure z pozycją MSG (Messages) i numery od 1 do 6 w miejscach do kliknięcia](img/u_center_messages.png)
+
+Tak wygląda to okno z włączoną ramką ZDA. Tutaj otwarto je przez `View` → `Messages View`, `UBX` → `CFG` → `MSG`, ale pola są te same.
+
+![u-center: wybrana wiadomość F0-08 NMEA GxZDA, przy UART1 zaznaczone On i wartość 1](img/u_center_zda.png)
+
+*Źródło: OzzMaker, [How do I enable the ZDA NMEA sentence?](https://ozzmaker.com/faq/how-do-i-enable-the-zda-nmea-sentence/), bez zmian. Prawa do zrzutu należą do jego autora.*
+
+Konsola tekstowa pokazuje ramki wysyłane przez moduł. W tym przykładzie nie ma wierszy `ZDA`, więc tutaj trzeba by ją dopiero włączyć.
+
+![u-center: przycisk Text Console i lista ramek NMEA](img/u_center_console.jpg)
+
+*Obrazek z numerami i konsola: Nate, SparkFun Electronics, [Getting Started with U-Center for u-blox](https://learn.sparkfun.com/tutorials/getting-started-with-u-center-for-u-blox/all), licencja [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Pierwszy jest przerobiony, na tej samej licencji: dorysowano listę z wybraną ramką ZDA, zaznaczenie przy `UART1` oraz czerwone ramki i numery. Drugi jest bez zmian. Pokazują nowszy moduł NEO-M8P, więc w NEO-6M listy mogą wyglądać trochę inaczej.*
+
+Inne moduły wymagają polecenia z własnej dokumentacji.
 
 Moduł bez sygnału wysyła puste pola albo starą datę. Program pomija daty sprzed 2025 roku.
 
@@ -240,14 +263,17 @@ Moduł bez sygnału wysyła puste pola albo starą datę. Program pomija daty sp
 - Dopuszczalne napięcie na zaciskach `+VZ`.
 - Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
 - Wartości rezystorów przycisków.
-- Model modułu GPS i to, czy wysyła ramkę ZDA.
+- Czy moduł GPS pamięta ustawienie ZDA po dłuższym czasie bez zasilania.
 - Czy `~EN` ma rezystor podciągający i czy jest układ RC.
 
 ## Źródła
 
-- Zdjęcia płytek ALPHA i BETA oraz panelu z obu stron
+- Zdjęcia płytki zegara oraz panelu z obu stron
 - Kod: `config.hpp`, `flipdot_interface.cpp`, `flipdot_clock_esp.ino`, `gps_interface.cpp`, `scd30_interface.cpp`, `oled_display.cpp`
 - [Karta katalogowa FP2800A](https://reaktor23.org/projects/flipdot/fp2800-datasheet.pdf)
 - Opisy podobnych paneli: [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)
 - Protokół GPS: [u-blox 6](https://microcontroller-course.web.cern.ch/Project_Material/resources/u-blox6_ReceiverDescrProtSpec_GPS.G6-SW-10018_Public.pdf), [u-blox 8/M8](https://cdn.sparkfun.com/assets/0/9/4/3/5/u-blox8-M8_ReceiverDescrProtSpec__UBX-13003221__Public.pdf)
+- Zrzuty z u-center: [SparkFun](https://learn.sparkfun.com/tutorials/getting-started-with-u-center-for-u-blox/all), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
+- Włączanie ZDA: [OzzMaker](https://ozzmaker.com/faq/how-do-i-enable-the-zda-nmea-sentence/)
+- Moduł GPS: [karta NEO-6](https://microcontroller-course.web.cern.ch/Project_Material/resources/NEO6MV2_GPS_Module_Datasheet.pdf)
 - [Espressif: Boot Mode Selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html)
