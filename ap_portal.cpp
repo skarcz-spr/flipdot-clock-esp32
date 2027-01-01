@@ -14,6 +14,7 @@
 #include "data_page.hpp"
 #include "setup_page.hpp"
 #include "time_data.hpp"
+#include "time_server.hpp"
 #include "time_zone.hpp"
 #include "update_page.hpp"
 #include "web_page.hpp"
@@ -266,7 +267,13 @@ static void on_settings() {
   add_json_text(body, time_zone_name());
   body += ",\"rule\":";
   add_json_text(body, time_zone_rule());
-  body += ",\"ssid\":";
+  snprintf(text, sizeof(text), ",\"server\":%d,\"servers\":[", time_server_chosen());
+  body += text;
+  for (int i = 0; i < N_TIME_SERVERS; i += 1) {
+    snprintf(text, sizeof(text), "%s[\"%s\",\"%s\"]", i > 0 ? "," : "", TIME_SERVERS[i].region, TIME_SERVERS[i].host);
+    body += text;
+  }
+  body += "],\"ssid\":";
   add_json_text(body, wifi_trial_ssid());
   body += ",\"nets\":[";
   for (int i = 0; i < n_networks; i += 1) {
@@ -474,6 +481,17 @@ static void on_zone() {
   send_ok();
 }
 
+// The first server to ask for the time, its number on the list
+static void on_server() {
+  if (refuse_setup()) return;
+  String number = server.arg("n");
+  if (number.length() != 1 || !isdigit((unsigned char)number[0]) || !time_server_choose(number[0] - '0')) {
+    send_error("The clock did not accept this server.");
+    return;
+  }
+  send_ok();
+}
+
 static void on_scan() {
   if (refuse_setup()) return;
   if (!scanning && wifi_trial_state() != TRIAL_RUNNING) start_scan();
@@ -536,6 +554,7 @@ static void run_server(bool on) {
     server.on("/seen", HTTP_POST, on_seen);
     server.on("/home", HTTP_POST, on_home);
     server.on("/zone", HTTP_POST, on_zone);
+    server.on("/server", HTTP_POST, on_server);
     server.on("/scan", HTTP_POST, on_scan);
     server.on("/time", HTTP_POST, on_time);
     server.on("/co2", HTTP_POST, on_co2);

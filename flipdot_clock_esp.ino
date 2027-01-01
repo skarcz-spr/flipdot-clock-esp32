@@ -16,6 +16,7 @@
 
 #include "time_data.hpp"
 #include "time_zone.hpp"
+#include "time_server.hpp"
 #include "clock_display.hpp"
 #include "gps_interface.hpp"
 #include "scd30_interface.hpp"
@@ -29,7 +30,6 @@
 #include "data_log.hpp"
 #include "watchdog.hpp"
 
-const char *ntpServer = NTP_SERVER;
 
 
 // uart config
@@ -191,10 +191,8 @@ void setup() {
   // init time
   time_zone_init();
 
-  sntp_setoperatingmode(SNTP_OPMODE_POLL);
-  sntp_setservername(0, ntpServer);
   sntp_set_time_sync_notification_cb(on_ntp_sync);
-  sntp_init();
+  time_server_init();
 
   // Init i2c bus for oled and scd30
   init_wire();
@@ -422,7 +420,7 @@ void poll_time_from_wifi() {
 void poll_background() {
   watchdog_feed();
   wifi_manager_poll_serial();
-  if (wifi_manager_update()) sntp_restart();
+  if (wifi_manager_update()) time_server_restart();
   poll_time_from_wifi();
   poll_setup_message();
   poll_setup_button();

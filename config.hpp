@@ -17,7 +17,9 @@
 // Some networks have two routers that give out addresses, and one of them may
 // have no internet. When no time comes, connect again and refuse the address
 // from that router: this many times quickly, later only now and then.
-#define TIME_RETRY_MS 15000
+// Must be long enough to ask all three time servers: up to 5 s before the first
+// one, and 15 s of waiting for each that does not answer.
+#define TIME_RETRY_MS 50000
 #define TIME_RETRY_COUNT 12
 #define TIME_RETRY_SLOW_MS 600000
 // How long to wait for the other router before accepting the refused one again
@@ -59,7 +61,7 @@
 // Key in flash: 0 = not there
 #define HOME_PAGE_PREF "home_page"
 // The program, shown on the page for updating it. Change it with every release.
-#define FIRMWARE_VERSION "1 Jan 2027, 17:32"
+#define FIRMWARE_VERSION "1 Jan 2027, 20:19"
 // After this many wrong passwords on that page nobody can try for a while
 #define UPDATE_MAX_WRONG 5
 #define UPDATE_BLOCK_MS 60000
@@ -87,8 +89,12 @@
 #define ADDRESS_MESSAGE_MS 3000
 #define ADDRESS_NUMBER_MS 2000
 
-// NTP server to use for NTP time
-#define NTP_SERVER "pool.ntp.org"
+// Time from the internet: these are asked when the server chosen on the setup page
+// (the list is in time_server.cpp) does not answer. The page shows their names too.
+#define TIME_SERVER_BACKUP_1 "pool.ntp.org"
+#define TIME_SERVER_BACKUP_2 "time.cloudflare.com"
+// Name under which the chosen one is kept in flash
+#define TIME_SERVER_PREF "time_server"
 
 // Flipdot matrix pinout
 #define DATA_PIN 26

@@ -11,8 +11,8 @@ Both diagrams are based on the code of the program. The [Files](../Readme.md#fil
 PNG file: [software_modules.png](img/software_modules.png)
 
 - `flipdot_clock_esp.ino` connects all modules. Only this file decides what the matrix shows and when.
-- The SNTP library built into the ESP32 core gets the time from NTP. It tells the program when the time has been set.
-- `wifi_manager`, `dhcp_filter` and `ap_portal` also save their own settings in flash.
+- The SNTP library built into the ESP32 core gets the time from NTP. `time_server` gives it the servers to ask. The library tells the program when the time has been set.
+- `wifi_manager`, `dhcp_filter`, `time_server` and `ap_portal` also save their own settings in flash.
 - `update_page` writes the new program to the free slot in flash, next to the running one.
 - `config.hpp` has the pins, times and defaults for the other files. `util.h` has small helper functions. They are not in the diagram.
 

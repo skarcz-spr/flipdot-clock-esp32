@@ -38,6 +38,7 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 | `co2_alert.cpp` | CO2 alert and its settings |
 | `data_log.cpp` | readings from the last 30 days in flash |
 | `time_zone.cpp` | time zone and its settings |
+| `time_server.cpp` | servers for the time from the internet and the chosen one |
 | `wifi_manager.cpp` | connecting to WiFi, `config` over serial |
 | `dhcp_filter` | refuses addresses from a router without internet |
 | `ap_portal.cpp` | networks for the phone, web server, `clock.local` |
@@ -115,9 +116,24 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 
 **ZDA has to be turned on in the GPS module.** Many modules do not send it by default, only sentences like GGA and RMC, which the clock ignores. Then the OLED display keeps showing `FIX: NO`, even with a good signal. The clock does not send any settings to the module, so do it once: [how to turn on ZDA](docs/electrical.md#how-to-turn-on-zda). In a finished clock you can connect to the GPS through the socket of the ESP32 board: [setup without unsoldering the GPS](docs/electrical.md#setup-without-unsoldering-the-gps).
 #### NTP
-If the clock is connected to a WiFi network, it uses NTP time to get the UTC time.
+If the clock is connected to a WiFi network, it uses NTP time to get the UTC time. It asks three servers, one after another, until one of them answers:
 
-If the clock is connected but gets no time for 15 seconds, it connects again and refuses the address from the router that gave the last one. This helps when two routers give out addresses in one network and one of them has no internet. The refused router is remembered after power-off. If no other router answers for 30 seconds, the clock takes the previous address again. The better fix is to turn off the DHCP server in one of the routers. The clock does not reconnect while one of its own networks is open or somebody is using the page with the readings.
+1. The one chosen on the setup page (`Time`, then `Time server`):
+
+   | Region | Server | Run by |
+   |---|---|---|
+   | Europe (default) | `tempus1.gum.gov.pl` | [Central Office of Measures (GUM)](https://gum.gov.pl/en/services/time-service), Poland |
+   | North America | `time.nist.gov` | [NIST](https://tf.nist.gov/tf-cgi/servers.cgi), USA |
+   | South America | `a.st1.ntp.br` | [NTP.br](https://ntp.br/), Brazil |
+   | Asia | `ntp.nict.jp` | [NICT](https://jjy.nict.go.jp/tsp/PubNtp/index-e.html), Japan |
+2. `pool.ntp.org`, many independent servers around the world.
+3. `time.cloudflare.com`, which [answers from the nearest place](https://developers.cloudflare.com/time-services/ntp/).
+
+The choice is saved right away and kept in flash. It does not change the time zone: all the servers give the same UTC time. The clock waits 15 seconds for a server before it asks the next one. After every new connection to the WiFi it begins with the chosen one again. The list is in `time_server.cpp` and the two backups are in `config.hpp` (the setup page has their names too). Do not add `time.google.com`: it spreads leap seconds over a whole day, so [it should not be mixed with other servers](https://developers.google.com/time/faq).
+
+Tested on a computer with the code of the time library and simulated servers that do not answer. Not tested on a real clock yet.
+
+If the clock is connected but gets no time for 50 seconds, it connects again and refuses the address from the router that gave the last one. This helps when two routers give out addresses in one network and one of them has no internet. The refused router is remembered after power-off. If no other router answers for 30 seconds, the clock takes the previous address again. The better fix is to turn off the DHCP server in one of the routers. The clock does not reconnect while one of its own networks is open or somebody is using the page with the readings.
 #### Localtime
 If GPS or NTP time has been acquired once, but it is no longer available, then the clock uses the ESP32's local time as the time source. This might drift over time.
 #### Priority
@@ -141,7 +157,7 @@ The clock can open its own WiFi network with a setup page:
 - hold the CO2 button for 5 seconds, or
 - wait: it opens by itself after power-up if no WiFi is configured, or if the saved one is unavailable for a minute.
 
-Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time with the time zone. The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. After that the matrix shows the [IP address](#ip-address-on-the-matrix). A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off or the sensor does not work, no address is shown and the network closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
+Connect the phone to `Clock-Setup` (password `clock1234`) and open http://192.168.4.1. Three tiles switch between the WiFi, the CO2 alert (only if the sensor works) and the time with the time zone and the [time server](#ntp). The name, address and password are also shown on the OLED display and printed on serial. The matrix shows `WIFI` during the setup and adds a check mark (`WIFI ✓`) when the clock has connected. After that the matrix shows the [IP address](#ip-address-on-the-matrix). A short press of any button brings back the normal screens. If the network opened by itself, `WIFI` appears only after a phone connects to it, so the time and the readings stay visible. The network closes after 5 minutes (counted again from every connection attempt), or after a successful setup: when `Got it` is tapped under the address of the readings (2 minutes at most). If the readings in the home network are turned off or the sensor does not work, no address is shown and the network closes 5 seconds after the page has shown that the clock is connected (30 seconds if the phone does not answer). `Disconnect` closes it right away; it needs a second tap within 4 seconds, so that nobody disconnects by accident. All of this can be changed in `config.hpp`. Only 2.4 GHz networks are supported.
 
 If the phone leaves `Clock-Setup` by itself during the setup, it is switching to another saved WiFi with internet. Turn off automatic joining of that network on the phone, so that there is enough time to enter the password and the settings, and turn it on again afterwards.
 
