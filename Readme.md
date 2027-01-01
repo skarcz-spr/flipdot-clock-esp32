@@ -49,7 +49,7 @@ The pinout for the peripherals is defined in the `config.hpp` file.
 
 The clock is powered with 12 V DC, and a 1.5 A power supply is enough. Check the polarity before connecting it.
 
-Wiring, power supply and an illustrated explanation of how the flipdot is driven: [docs/elektryka.md](docs/elektryka.md) (in Polish).
+Wiring, power supply and an illustrated explanation of how the flipdot is driven: [docs/electrical.md](docs/electrical.md) ([Polish version](docs/elektryka.md)).
 
 ## Feature details
 ### Startup animation
@@ -107,7 +107,7 @@ $GNZDA,174233.00,31,12,2026,00,00*7F
 | two last fields, empty or `00` | time zone, not used: the clock has its own setting |
 | `*51` | checksum, different in every sentence, read but not verified |
 
-**ZDA has to be turned on in the GPS module.** Many modules do not send it by default, only sentences like GGA and RMC, which the clock ignores. Then the OLED display keeps showing `FIX: NO`, even with a good signal. The clock does not send any settings to the module, so do it once before connecting it: [how to turn on ZDA](docs/elektryka.md#gps) (in Polish).
+**ZDA has to be turned on in the GPS module.** Many modules do not send it by default, only sentences like GGA and RMC, which the clock ignores. Then the OLED display keeps showing `FIX: NO`, even with a good signal. The clock does not send any settings to the module, so do it once before connecting it: [how to turn on ZDA](docs/electrical.md#how-to-turn-on-zda).
 #### NTP
 If the clock is connected to a WiFi network, it uses NTP time to get the UTC time.
 

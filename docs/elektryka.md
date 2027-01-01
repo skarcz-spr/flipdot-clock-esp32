@@ -1,5 +1,7 @@
 # Część elektryczna zegara flipdot
 
+Wersja angielska: [electrical.md](electrical.md)
+
 Dokument powstał na podstawie kodu programu, zdjęć płytki, karty katalogowej FP2800A i dokumentacji ESP32. Schematu płytki nie było, więc to, czego kod nie mówi, jest zebrane w części [Do sprawdzenia na płytce](#do-sprawdzenia-na-płytce).
 
 ## Płytka
