@@ -9,12 +9,12 @@ python3 extract.py ../flipdot_clock_esp.ino > out/screen_part.inc || exit 1
 
 FLAGS="-std=gnu++2b -g -O1 -w -I. -Istubs -I.."
 CHECKS="-fsanitize=address,undefined -fno-sanitize-recover=undefined"
-TESTS="gps_test time_zone_test co2_alert_test dhcp_and_servers_test data_log_test screen_test clock_name_test"
+TESTS="gps_test time_zone_test co2_alert_test dhcp_and_servers_test data_log_test screen_test clock_name_test messages_test"
 for t in $TESTS readings; do clang++ $FLAGS $CHECKS $t.cpp -o out/$t & done
 for t in sector_change_test gps_time_zone_test; do clang++ $FLAGS -O2 $t.cpp -o out/$t & done
 wait
 # the parts of the server have variables with the same names, so they are compiled separately
-PARTS="ap_portal wifi_manager update_page web_page setup_page data_page data_log co2_alert clock_name clock_display time_zone time_server"
+PARTS="ap_portal wifi_manager update_page web_page setup_page data_page data_log co2_alert clock_name clock_display time_zone time_server test_page messages gps_interface"
 for p in $PARTS; do clang++ $FLAGS $CHECKS -c ../$p.cpp -o out/$p.o & done
 clang++ $FLAGS $CHECKS -c server_test.cpp -o out/server_test.o & wait
 clang++ $CHECKS out/*.o -o out/server_test

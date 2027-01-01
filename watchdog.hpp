@@ -7,3 +7,9 @@
 void watchdog_init();
 // "The clock still works". Cheap, can be called very often.
 void watchdog_feed();
+
+bool watchdog_is_running();
+// The longest time between two calls of watchdog_feed() since the start
+unsigned long watchdog_longest_pause_ms();
+// Why the clock has started, in a few words
+const char *watchdog_start_reason();

@@ -39,11 +39,47 @@ Q.disabled=true;Q.textContent="Disconnecting...";try{if(!(await fetch("/disconne
 stop();Q.remove();view("Disconnected",["The clock shows the time again. Your phone goes back to its usual WiFi.",AGAIN],1)};
 )html";
 
+// The form asking for the password of the WiFi, for the pages that need it
+static const char PASSWORD_STYLES[] = R"html(#bk{display:inline-flex;align-items:center;min-height:40px;padding:9px 17px;border-radius:99px;font-size:14px;box-shadow:inset 0 0 0 1.5px #8b8c81}
+main{display:flex;flex:1;flex-direction:column}main>div,form{display:flex;flex:1;flex-direction:column}h2{font-size:26px;margin:4px 0 12px}p{color:#d3d4c9;margin:14px 0 0}
+.w{display:flex;align-items:center;gap:12px;color:#d3d4c9;margin:0 0 16px}.w b{color:#f1f1ea}.w svg{width:26px;flex:none}
+.f{display:flex;background:#242421;border-radius:14px;box-shadow:inset 0 0 0 1.5px #55564c}.f:focus-within{box-shadow:inset 0 0 0 1.5px #f2e01e}.f.no{box-shadow:inset 0 0 0 1.5px #f59a23}.f input{flex:1;min-width:0;border:0;outline:0;background:none;color:inherit;font:inherit;font-size:17px;padding:14px 0 14px 18px}.f button{width:58px;display:grid;place-items:center;color:#d3d4c9}.f svg{width:24px}.f path+path{display:none}.f [aria-pressed=true] path+path{display:block}
+#er{color:#f7b45c;min-height:22px;margin-top:10px}.d{border-radius:99px;font-size:17px;padding:13px;width:100%;margin-top:auto}.d:disabled{background:#33332f;color:#8b8c81;cursor:default}
+)html";
+
+static const char PASSWORD_FORM[] = R"html(<main id=m><form id=s1><h2>Password</h2><div class=w><svg viewBox="0 0 24 24" fill=none stroke=#f2e01e stroke-width=2.2 stroke-linecap=round aria-hidden=true><path d="M3 9.500a13 13 0 0 1 18 0M6.500 13.200a8 8 0 0 1 11 0M12 18v.1"/></svg><span>Use the same password as for your <b>WiFi</b>.</span></div>
+<div class=f id=pf><input id=pw type=password placeholder="WiFi password" aria-label="WiFi password" aria-describedby=er autocomplete=current-password autocapitalize=off spellcheck=false maxlength=64><button type=button id=ey aria-label="Show password" aria-pressed=false><svg viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=2 stroke-linecap=round stroke-linejoin=round aria-hidden=true><path d="M2 12s3.600-6.500 10-6.500S22 12 22 12s-3.600 6.500-10 6.500S2 12 2 12zM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0"/><path d="M4 20L20 4"/></svg></button></div><p id=er role=alert></p><button class=d id=go disabled>Continue</button></form>
+)html";
+
+static const char PASSWORD_SCRIPT[] = R"html($("l").insertAdjacentHTML("afterend","<a id=bk href=/>Back</a>");
+// SHA-256 and HMAC: browsers have their own only on https pages
+const KK=[],HH=[];for(let n=2;KK.length<64;n++){let p=1;for(let i=2;i*i<=n;i++)if(n%i==0)p=0;const f=x=>x%1*2**32|0;if(p){if(HH.length<8)HH.push(f(n**.5));KK.push(f(n**(1/3)))}}
+function sha(m){const l=m.length,b=new Uint8Array(l+72>>6<<6),v=new DataView(b.buffer),h=[...HH],w=new Int32Array(64),r=(x,n)=>x>>>n|x<<32-n;b.set(m);b[l]=128;v.setUint32(b.length-8,l/2**29);v.setUint32(b.length-4,l*8);
+for(let o=0;o<b.length;o+=64){for(let i=0;i<64;i++)if(i<16)w[i]=v.getInt32(o+i*4);else{const x=w[i-15],y=w[i-2];w[i]=w[i-16]+w[i-7]+(r(x,7)^r(x,18)^x>>>3)+(r(y,17)^r(y,19)^y>>>10)}
+let[a,c,d,e,f,g,j,k]=h;for(let i=0;i<64;i++){const t=k+(r(f,6)^r(f,11)^r(f,25))+(f&g^~f&j)+KK[i]+w[i]|0,u=(r(a,2)^r(a,13)^r(a,22))+(a&c^a&d^c&d)|0;k=j;j=g;g=f;f=e+t|0;e=d;d=c;c=a;a=t+u|0}
+[a,c,d,e,f,g,j,k].forEach((x,i)=>h[i]=h[i]+x|0)}const o=new DataView(new ArrayBuffer(32));h.forEach((x,i)=>o.setInt32(i*4,x));return new Uint8Array(o.buffer)}
+const T=s=>new TextEncoder().encode(s),hex=b=>[...b].map(x=>x.toString(16).padStart(2,0)).join(""),join=(a,b)=>{const c=new Uint8Array(a.length+b.length);c.set(a);c.set(b,a.length);return c};
+function hmac(key,text){let k=T(key);if(k.length>64)k=sha(k);const b=new Uint8Array(64);b.set(k);return hex(sha(join(b.map(x=>x^92),sha(join(b.map(x=>x^54),T(text))))))}
+
+let info,pass="";const LOST="No connection with the clock. Try again.",
+ask=async(p,q)=>{const r=await fetch(p,q?{method:"POST",body:new URLSearchParams(q)}:{cache:"no-store"});if(!r.ok)throw 0;return info=await r.json()},
+later=s=>`Too many wrong passwords. Try again in ${s} s.`,wrong=t=>{$("er").textContent=t;$("pf").classList.toggle("no",!!t)};
+$("pw").oninput=()=>{$("go").disabled=!$("pw").value;wrong("")};
+$("ey").onclick=()=>{const on=$("pw").type=="password";$("pw").type=on?"text":"password";$("ey").setAttribute("aria-pressed",on);$("pw").focus()};
+// proves that the page knows the password; the question may have been used by another page in the meantime
+async function prove(p){let r;for(let i=0;i<2;i++){if(!info||i)await ask("/update/info");r=await ask(UNLOCK[0],{nonce:info.nonce,code:hmac(p,UNLOCK[1]+info.nonce)});if(r.result!="old")break}return r}
+$("s1").onsubmit=async e=>{e.preventDefault();const p=$("pw").value;$("go").disabled=true;wrong("");try{const r=await prove(p);
+if(r.result=="ok"){pass=p;unlocked(r)}else wrong(r.result=="wait"?later(r.wait):r.result=="wrong"?"Wrong password. Enter the password of the WiFi the clock is connected to.":LOST)}catch(e){wrong(LOST)}$("go").disabled=false};
+ask("/update/info").then(q=>{if(!q.pass){$("s1").innerHTML="<h2>Not available</h2><p>"+NOPASS+"</p>"}else{if(q.wait)wrong(later(q.wait));$("pw").focus()}}).catch(()=>wrong(LOST));
+)html";
+
 static const char END[] = "</script></html>";
 
 void web_send_page(WebServer &server, const char *name, const char *styles, const char *body, const char *script,
-                   bool can_disconnect) {
-  const char *parts[] = {START, styles, HEADER_BEFORE_NAME, name, HEADER_AFTER_NAME, body, SCRIPT, can_disconnect ? "" : "Q.remove();", script, END};
+                   bool can_disconnect, bool with_password) {
+  const char *parts[] = {START, with_password ? PASSWORD_STYLES : "", styles, HEADER_BEFORE_NAME, name, HEADER_AFTER_NAME,
+                         with_password ? PASSWORD_FORM : "", body, SCRIPT, can_disconnect ? "" : "Q.remove();",
+                         with_password ? PASSWORD_SCRIPT : "", script, END};
   size_t length = 0;
   for (const char *part : parts) length += strlen(part);
 
@@ -127,6 +163,21 @@ static const unsigned char ICON[] = {
   0xab, 0x1a, 0x00, 0x4f, 0x7f, 0xdf, 0x00, 0x00, 0x00, 0x00, 0x49, 0x45, 0x4e, 0x44, 0xae, 0x42,
   0x60, 0x82,
 };
+
+void web_add_json_text(String &out, const String &text) {
+  out += '"';
+  for (size_t i = 0; i < text.length(); i += 1) {
+    char c = text[i];
+    if (c == '"' || c == '\\' || (unsigned char)c < 0x20) {
+      char code[7];
+      snprintf(code, sizeof(code), "\\u%04x", c);
+      out += code;
+    } else {
+      out += c;
+    }
+  }
+  out += '"';
+}
 
 void web_send_icon(WebServer &server) {
   server.sendHeader("Cache-Control", "max-age=604800"); // a week

@@ -20,6 +20,8 @@ bool wifi_is_configured();
 // The network used now, empty if none is saved
 const String &wifi_saved_ssid();
 bool wifi_has_password();
+// How many times the clock has connected since the start
+int wifi_connections();
 // Checks an HMAC-SHA256 of the message made with the password as the key, in lowercase hex
 bool wifi_password_proves(const String &message, const String &code);
 

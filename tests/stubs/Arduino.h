@@ -16,6 +16,7 @@ struct String {
   String(const char *x) : s(x ? x : "") {}
   explicit String(int v) : s(std::to_string(v)) {}
   bool isEmpty() const { return s.empty(); }
+  void reserve(size_t) {}
   size_t length() const { return s.size(); }
   const char *c_str() const { return s.c_str(); }
   char operator[](size_t i) const { return i < s.size() ? s[i] : 0; }
@@ -93,6 +94,8 @@ inline SerialT Serial;
 struct EspT {
   int restarts = 0;
   void restart() { restarts++; }
+  uint32_t getFreeHeap() { return 145000; }
+  uint32_t getMinFreeHeap() { return 121000; }
 };
 inline EspT ESP;
 inline int BAD = 0, N = 0;

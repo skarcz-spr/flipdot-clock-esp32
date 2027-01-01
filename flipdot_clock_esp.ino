@@ -29,6 +29,8 @@
 #include "clock_name.hpp"
 #include "co2_alert.hpp"
 #include "data_log.hpp"
+#include "messages.hpp"
+#include "test_page.hpp"
 #include "watchdog.hpp"
 
 
@@ -92,6 +94,9 @@ bool download_on_screen = false;
 int download_percent = 0;
 unsigned long download_progress_ms = 0;
 
+// The matrix is needed for something more important than an animation or a test
+bool screen_is_busy() { return setup_message != MESSAGE_NONE || download_on_screen; }
+
 // Started from the page in the home network
 Animation animation = Animation::NONE;
 
@@ -103,34 +108,55 @@ bool alert_picture_on_screen = false;
 // 2.5V is high level. More than 2000 should be ok.
 bool is_dark() { return analogRead(PHOTODIODE) > 2000; }
 
-DisplayedContent get_pressed_button() {
-  const int volt_0 = 0;      // 0
+// Tests of the matrix started from the test page: pictures shown one after another
+enum ScreenTest {
+  SCREEN_TEST_NONE,
+  SCREEN_TEST_DOTS,  // all dots on, all off
+  SCREEN_TEST_ALERT, // the CO2 alert: picture, value, time, picture
+};
+ScreenTest screen_test = SCREEN_TEST_NONE;
+unsigned long screen_test_since_ms = 0;
+int drawn_test_step = -1;
+
+// Number of the picture, -1 = no test
+int test_step() {
+  if (screen_test == SCREEN_TEST_NONE) return -1;
+  bool dots = screen_test == SCREEN_TEST_DOTS;
+  int step = (millis() - screen_test_since_ms) / (dots ? TEST_DOTS_MS : TEST_ALERT_MS);
+  return step < (dots ? 2 : 4) ? step : -1;
+}
+
+// The last press of a button on the clock, for the test page
+int last_press = -1;
+int last_press_level = 0;
+
+// 0 to 3 like in DisplayedContent, -1 = no button
+int button_of_level(int level) {
   const int volt_0_55 = 350; // 1800
   const int volt_1_1 = 2000; // 2259
   const int volt_2_2 = 2700; // 2910
   const int volt_2_8 = 3200;
 
-  int level = analogRead(DISPLAY_CONTROL_PIN);
+  if (level < volt_0_55) return TIME;       // 0 V
+  if (level < volt_1_1) return TEMPERATURE; // 0,55-1,1V - button 1
+  if (level < volt_2_2) return HUMIDITY;    // 1,1-2,2V - button 2
+  if (level < volt_2_8) return CO2;         // 2,2-2,8V - button 3
+  return -1;
+}
 
-  if (volt_0 <= level && level < volt_0_55) {
-    return TIME;
-  } else if (volt_0_55 <= level && level < volt_1_1) { // 0,55-1,1V - button 1
-    return TEMPERATURE;
-  } else if (volt_1_1 <= level && level < volt_2_2) { // 1,1-2,2V - button 2
-    return HUMIDITY;
-  } else if (volt_2_2 <= level && level < volt_2_8) { // 2,2-2,8V - button 3
-    return CO2;
-  } else {
-    // keep the same
-    return displayed_content;
-  }
+DisplayedContent get_pressed_button() {
+  int button = button_of_level(analogRead(DISPLAY_CONTROL_PIN));
+  return button < 0 ? displayed_content : (DisplayedContent)button; // no button: keep the same
 }
 
 void on_gps_uart_rx();
 
 // Set by the SNTP client when it receives the time
 volatile bool ntp_synced = false;
+// when it last came, 0 = not since the start
+volatile unsigned long ntp_sync_ms = 0;
 void on_ntp_sync(struct timeval *tv) {
+  ntp_sync_ms = millis();
   ntp_synced = true;
 }
 
@@ -138,17 +164,17 @@ void init_wire() {
 
   // init oled
   if (!try_init_oled(Wire)) {
-    Serial.println("[OLED] init failed.");
+    message("[OLED] init failed.");
   } else {
-    Serial.println("[OLED] init success");
+    message("[OLED] init success");
   }
 
   // init scd30
   scd30_init_success = try_init_scd30_sensor(Wire1);
   if (scd30_init_success == false) {
-    Serial.println("[SCD30] init failed.");
+    message("[SCD30] init failed.");
   } else {
-    Serial.println("[SCD30] init success.");
+    message("[SCD30] init success.");
   }
 }
 
@@ -160,6 +186,7 @@ bool startup_may_continue() {
 
 void setup() {
   Serial.begin(115200);
+  messages_init();
   watchdog_init();
 
   // flipdot
@@ -183,6 +210,7 @@ void setup() {
   ap_portal_on_download(show_download);
   ap_portal_on_update(show_update);
   ap_portal_on_buttons(press_from_page, play_from_page, buttons_for_page);
+  test_page_init(state_for_test, run_clock_test);
 
   // init gps
   GPS_UART.begin(GPS_BAUD_RATE, SERIAL_8N1, RXD2, TXD2);
@@ -292,13 +320,17 @@ void poll_setup_message() {
 
   WifiTrialState state = wifi_trial_state();
   bool has_clients = ap_portal_has_clients();
-  bool button_pressed = analogRead(DISPLAY_CONTROL_PIN) < 3200;
+  int button_level = analogRead(DISPLAY_CONTROL_PIN);
+  bool button_pressed = button_level < 3200;
 
   // a short press goes back to the normal screens
   if (button_pressed && !button_was_pressed) {
     setup_message = MESSAGE_NONE;
     download_on_screen = false;
     animation = Animation::NONE;
+    screen_test = SCREEN_TEST_NONE;
+    last_press = button_of_level(button_level);
+    last_press_level = button_level;
     wake_oled();
     // the TIME button hides the CO2 alert, but only if the user can see it
     if (alert_on_screen && get_pressed_button() == TIME) co2_alert_dismiss();
@@ -410,17 +442,98 @@ void poll_time_from_wifi() {
   if (no_address) {
     only_server = dhcp_filter_refused();
     dhcp_filter_refuse(0);
-    slogln("[WiFi] No other router gives an address, taking the previous one.");
+    message("[WiFi] No other router gives an address, taking the previous one.");
     return;
   }
   if (tries < TIME_RETRY_COUNT) tries += 1;
   if (server != only_server) dhcp_filter_refuse(server);
-  slog("[WiFi] No time from this network, asking for a new address. Refused router: ");
-  slogln(IPAddress(dhcp_filter_refused()));
+  message("[WiFi] No time from this network, refused router: " + IPAddress(dhcp_filter_refused()).toString());
+}
+
+// GPS reports every second, a few lost reports do not matter
+bool gps_works() {
+  unsigned long last = gps_time_ms;
+  return last != 0 && millis() - last < 5000;
+}
+
+// Messages about what has changed, for the test page
+void note_changes() {
+  static bool had_internet_time = false;
+  if (ntp_synced && !had_internet_time) message("[Time] Received from the internet.");
+  had_internet_time = ntp_synced;
+
+  // a weak signal comes and goes, so it is lost only after a minute without it
+  static bool had_gps = false;
+  static unsigned long last_gps_ms = 0;
+  if (gps_works()) {
+    last_gps_ms = millis();
+    if (!had_gps) message("[GPS] Signal found.");
+    had_gps = true;
+  } else if (had_gps && millis() - last_gps_ms >= 60000) {
+    message("[GPS] Signal lost.");
+    had_gps = false;
+  }
+
+  static bool had_sensor = false;
+  if (scd30_data_valid != had_sensor) message(scd30_data_valid ? "[SCD30] Gives readings." : "[SCD30] Error: no readings.");
+  had_sensor = scd30_data_valid;
+
+  static bool had_alert = false;
+  bool alert = co2_alert_is_active();
+  if (alert && !had_alert) message("[CO2] Alert, now " + String((int)co2) + " ppm.");
+  if (!alert && had_alert) message("[CO2] The alert is over or hidden.");
+  had_alert = alert;
+}
+
+// All pixels of the small display are on
+bool oled_test = false;
+unsigned long oled_test_since_ms = 0;
+
+void poll_tests() {
+  if (screen_test != SCREEN_TEST_NONE && (test_step() < 0 || screen_is_busy())) screen_test = SCREEN_TEST_NONE;
+  if (oled_test && millis() - oled_test_since_ms >= TEST_OLED_MS) {
+    oled_test = false;
+    oled_all_pixels(false);
+  }
+}
+
+// From the test page. The tests of the matrix work in the dark too.
+bool run_clock_test(ClockTest test) {
+  switch (test) {
+    case TEST_DOTS:
+    case TEST_ALERT:
+      if (screen_is_busy()) return false;
+      animation = Animation::NONE;
+      screen_test = test == TEST_DOTS ? SCREEN_TEST_DOTS : SCREEN_TEST_ALERT;
+      screen_test_since_ms = millis();
+      return true;
+    case TEST_OLED:
+      wake_oled();
+      oled_all_pixels(true);
+      oled_test = true;
+      oled_test_since_ms = millis();
+      return true;
+    case TEST_RESTART:
+      ESP.restart();
+      return true;
+    case TEST_FREEZE:
+      // without watchdog_feed()
+      while (true) delay(1000);
+  }
+  return false;
+}
+
+TestState state_for_test() {
+  int level = analogRead(DISPLAY_CONTROL_PIN);
+  unsigned long sync_ms = ntp_sync_ms;
+  return {scd30_data_valid, co2, temperature, humidity, is_dark(), analogRead(PHOTODIODE), level, button_of_level(level),
+          last_press, last_press_level, sync_ms == 0 ? -1L : (long)((millis() - sync_ms) / 1000)};
 }
 
 void poll_background() {
   watchdog_feed();
+  note_changes();
+  poll_tests();
   wifi_manager_poll_serial();
   if (wifi_manager_update()) time_server_restart();
   poll_time_from_wifi();
@@ -434,22 +547,16 @@ void poll_background() {
 void press_from_page(int button) {
   download_on_screen = false;
   animation = Animation::NONE;
+  screen_test = SCREEN_TEST_NONE;
   if (alert_on_screen && button == TIME) co2_alert_dismiss();
   displayed_content = (DisplayedContent)button;
 }
 
-// The matrix is needed for something more important than an animation
-bool screen_is_busy() { return setup_message != MESSAGE_NONE || download_on_screen; }
-
 void play_from_page(int number) {
   // turning the dots is loud, so the matrix is quiet in the dark
-  if (!screen_is_busy() && !is_dark()) animation = (Animation)number;
-}
-
-// GPS reports every second, a few lost reports do not matter
-bool gps_works() {
-  unsigned long last = gps_time_ms;
-  return last != 0 && millis() - last < 5000;
+  if (screen_is_busy() || is_dark()) return;
+  screen_test = SCREEN_TEST_NONE;
+  animation = (Animation)number;
 }
 
 ClockButtons buttons_for_page() {
@@ -596,6 +703,7 @@ void show_progress(int percent, bool up) {
   download_progress_ms = millis();
   if (!download_on_screen) return;
 
+  screen_test = SCREEN_TEST_NONE;
   address_on_screen = false;
   // the picture of the alert is no longer there to blink
   alert_on_screen = false;
@@ -631,6 +739,7 @@ void update_screen() {
   alert_picture_on_screen = false;
 
   drawn_address_step = address_step();
+  drawn_test_step = test_step();
   if (drawn_address_step >= 1 && drawn_address_step <= 4) {
     // a dot means that more numbers follow
     snprintf(screen_chars, sizeof(screen_chars), drawn_address_step < 4 ? "%d." : "%d", address[drawn_address_step - 1]);
@@ -642,6 +751,16 @@ void update_screen() {
     draw_download();
     print_screen(&screen_cursor);
     return;
+  } else if (drawn_test_step >= 0 && screen_test == SCREEN_TEST_DOTS) {
+    memset(screen_cursor.scr, drawn_test_step == 0 ? 1 : 0, SCREEN_SZ);
+    set_mask(&screen_cursor, 1);
+    print_screen(&screen_cursor);
+    return;
+  } else if (drawn_test_step >= 0) {
+    if (drawn_test_step == 1) write_co2_reading();
+    else if (drawn_test_step == 2 && got_time_at_all) write_time_text();
+    else if (drawn_test_step == 2) write_reading(temperature, "C");
+    else alert_picture_on_screen = true;
   } else if (is_dark()) {
     slog("Light too low to update screen.");
     show_moon = true;
@@ -790,6 +909,7 @@ void loop() {
     if (setup_message != shown_message || oled_wanted() != oled_is_on) break;
     if (co2_alert_is_active() != shown_alert) break;
     if (address_step() != drawn_address_step) break;
+    if (test_step() != drawn_test_step) break;
     if (download_on_screen != shown_download || download_is_old()) break;
 
     if (alert_picture_on_screen) blink_alert(false);
@@ -847,6 +967,7 @@ void on_gps_uart_rx() {
   size_t n = GPS_UART.readBytesUntil('\n', gps_cmd_buf, sizeof(gps_cmd_buf) - 1);
   gps_cmd_buf[n] = 0;
   if (n == 0) return;
+  gps_count_line(gps_cmd_buf);
 
   GPSTimeUpdateData gps_data = parse_gps_message(gps_cmd_buf, n+1);
   if (gps_data.is_gpzda == false) return;

@@ -15,6 +15,7 @@ PNG file: [software_modules.png](img/software_modules.png)
 - `clock_name` keeps the name of the clock. `ap_portal` uses it for the address in the home network and for the names of its own networks. It is not in the diagram.
 - `wifi_manager`, `dhcp_filter`, `time_server`, `clock_name` and `ap_portal` also save their own settings in flash.
 - `update_page` writes the new program to the free slot in flash, next to the running one.
+- `test_page` shows the state of the clock in the browser and starts tests, and `messages` keeps the last messages for it ([description](../Readme.md#test-page)). They are not in the diagram.
 - `config.hpp` has the pins, times and defaults for the other files. `util.h` has small helper functions. They are not in the diagram.
 
 ## Main loop

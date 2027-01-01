@@ -47,3 +47,18 @@ struct GPSTimeUpdateData {
 };
 
 GPSTimeUpdateData parse_gps_message(const char *message, size_t len);
+
+// What comes from the GPS module, for the test page
+struct GpsStats {
+  uint32_t sentences;       // since the start
+  uint32_t damaged;         // of them with a wrong checksum
+  uint32_t noise;           // lines that are not sentences: wrong speed or a bad wire
+  unsigned long last_ms;    // when the last sentence came
+  unsigned long last_zda_ms;
+  char zda[84];             // the last ZDA, empty = none
+  char others[64];          // types of other sentences from the last 10 seconds
+};
+// Call with every line from the module
+void gps_count_line(const char *line);
+// Can be called from another task than gps_count_line()
+GpsStats gps_stats();

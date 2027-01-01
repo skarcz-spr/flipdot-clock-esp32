@@ -21,6 +21,11 @@ void draw_download() {}
 bool wifi_is_configured() { return false; }
 enum { GPS, NTP, LOCAL } time_source = LOCAL;
 bool gps_got_fix = false;
+enum ScreenTest { SCREEN_TEST_NONE, SCREEN_TEST_DOTS, SCREEN_TEST_ALERT };
+ScreenTest screen_test = SCREEN_TEST_NONE;
+unsigned long screen_test_since_ms = 0;
+int drawn_test_step = -1;
+#include "config.hpp"
 #include "out/screen_part.inc"
 std::string pic() { return std::string((char *)screen_cursor.scr, SCREEN_SZ); }
 std::string txt(const char *s) {
@@ -81,5 +86,35 @@ int main() {
   got_time_at_all = false;
   co2_alert_dismiss();
   is("dismissed: the normal readings", z + " " + z);
+  // tests started from the page, also in the dark
+  for (bool d : {false, true}) {
+    dark_ = d;
+    std::string n = d ? " (dark)" : "", all(SCREEN_SZ, 1), none(SCREEN_SZ, 0);
+    auto at = [&](ScreenTest t, double s) {
+      screen_test = t;
+      UP_US = 100000000;
+      screen_test_since_ms = millis();
+      UP_US += s * 1e6;
+      update_screen();
+      return pic();
+    };
+    ok("all dots, then none" + n, at(SCREEN_TEST_DOTS, 0) == all && at(SCREEN_TEST_DOTS, 2.9) == all && at(SCREEN_TEST_DOTS, 3) == none && at(SCREEN_TEST_DOTS, 5.9) == none);
+    at(SCREEN_TEST_DOTS, 6);
+    ok("... 6 s" + n, drawn_test_step == -1 && pic() != none);
+    at(SCREEN_TEST_ALERT, 1);
+    ok("CO2 alert: picture that blinks" + n, alert_picture_on_screen && !alert_on_screen);
+    std::string v = at(SCREEN_TEST_ALERT, 6);
+    ok("... value" + n, v == txt("1650"));
+    v = at(SCREEN_TEST_ALERT, 11);
+    ok("... temperature without the time" + n, v == txt("23C"));
+    got_time_at_all = true;
+    v = at(SCREEN_TEST_ALERT, 11);
+    ok("... or the time" + n, v == txt("14:25"));
+    got_time_at_all = false;
+    at(SCREEN_TEST_ALERT, 16);
+    ok("... picture again" + n, alert_picture_on_screen);
+    at(SCREEN_TEST_ALERT, 20);
+    ok("... 20 s" + n, drawn_test_step == -1 && !alert_picture_on_screen);
+  }
   return done();
 }

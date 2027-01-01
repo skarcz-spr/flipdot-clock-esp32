@@ -37,6 +37,8 @@ void oled_set_power(bool on) {
   oled.ssd1306_command(on ? SSD1306_DISPLAYON : SSD1306_DISPLAYOFF);
 }
 
+void oled_all_pixels(bool on) { oled.ssd1306_command(on ? SSD1306_DISPLAYALLON : SSD1306_DISPLAYALLON_RESUME); }
+
 static int line_x;
 static int line_y;
 

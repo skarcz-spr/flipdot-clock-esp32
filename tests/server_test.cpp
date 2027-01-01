@@ -18,9 +18,16 @@
 #include "time_server.hpp"
 #include "time_zone.hpp"
 #include "update_page.hpp"
+#include "test_page.hpp"
+#include "messages.hpp"
+#include "gps_interface.hpp"
 bool show_log();
 void flipdot_write_screen(screen_cursor_t *, bool) {}
 void watchdog_feed() {}
+bool DOG = true;
+bool watchdog_is_running() { return DOG; }
+unsigned long watchdog_longest_pause_ms() { return 1200; }
+const char *watchdog_start_reason() { return "power on"; }
 void dhcp_filter_init() {}
 void dhcp_filter_refuse(uint32_t) {}
 static int64_t WALL = 0;
@@ -392,6 +399,97 @@ int main() {
   ok("Clock-Setup open at 4:58", ap_portal_is_active());
   run(4);
   ok("closed at 5:02", !ap_portal_is_active());
+  // the test page
+  {
+    static std::vector<int> ran;
+    static bool busy = false;
+    test_page_init([] { return TestState{true, 1506, 20.6, 47, false, 112, 4013, -1, 2, 2259, 720}; },
+                   [](ClockTest t) { if (busy) return false; ran.push_back(t); return true; });
+    // earlier checks may have left the pages blocked after wrong passwords
+    run(70);
+    std::string PW;
+    std::string s;
+    int n = 0;
+    auto login = [&](const std::string &pw, const char *start = "test:") {
+      std::string q = nonce();
+      run(0.1);
+      post("/test/login", {{"nonce", q}, {"code", hm(pw, start + q)}}, HOME);
+      s = val("session");
+      n = 0;
+      return val("result");
+    };
+    auto ask = [&](const std::string &act, int number, const std::string &signed_act, const std::string &first = "0") {
+      std::string k = std::to_string(number);
+      int c = post("/test/state", {{"s", s}, {"n", k}, {"do", act}, {"first", first}, {"code", hm(PW, "test:" + s + ":" + k + ":" + signed_act)}}, HOME);
+      if (c == 200) fprintf(J, "%s\n", SV->body.c_str());
+      return c == 200 ? val("result") : std::to_string(c);
+    };
+    ok("open network: no test page", login("") == "wrong" && s == "");
+    ap_portal_start();
+    run(1);
+    post("/connect", {{"ssid", "Home"}, {"password", "secret123"}});
+    run(40);
+    PW = FL["password"];
+    message("[WiFi] marker");
+    ok("test page: only from home", get("/test") == 403 && get("/test", other) == 403 && post("/test/login") == 403 && post("/test/state") == 403 && get("/test", HOME) == 200 && has("Clock test") && has("WiFi password"));
+    ok("test page alone tells nothing", !has("Home") && !has("[Clock]"));
+    ok("no session: nothing", post("/test/state", {}, HOME) == 200 && SV->body == "{\"result\":\"login\"}");
+    ok("wrong password", login("wrong-pass") == "wrong" && s == "");
+    ok("answer meant for the update page refused", login(PW, "unlock:") == "wrong" && s == "");
+    ok("right password", login(PW) == "ok" && s.size() == 32);
+    ok("state", ask("", ++n, "") == "ok" && val("version") == FIRMWARE_VERSION && val("rssi") == "-61" && val("heap") == "145000" && has("\"sensor\":[1,1506,20.6,47]") && has("\"button\":[4013,-1,2,2259]") && has("[WiFi] Connected: 10.0.0.5, router 10.0.0.1"));
+    ok("no password and no name of the WiFi in the state", !has(PW.c_str()) && !has("\"Home\""));
+    ok("the same request again refused", ask("", n, "") == "login");
+    ok("test starts", ask("dots", ++n, "dots") == "ok" && val("did") == "1" && ran == std::vector<int>{TEST_DOTS});
+    ok("unknown test", ask("format", ++n, "format") == "ok" && val("did") == "0" && ran.size() == 1);
+    busy = true;
+    ok("busy", ask("alert", ++n, "alert") == "ok" && val("did") == "0");
+    busy = false;
+    std::string old = s;
+    ok("changed request refused and the session ends", ask("restart", ++n, "") == "login" && ask("", ++n, "") == "login" && ran.size() == 1);
+    for (const char *bad : {"", "-1", "1x", "9999999999"}) {
+      login(PW);
+      post("/test/state", {{"s", s}, {"n", bad}, {"code", hm(PW, "test:" + s + ":" + bad + ":")}}, HOME);
+      ok(std::string("wrong number '") + bad + "'", val("result") == "login");
+    }
+    login(PW);
+    std::string first = s;
+    login(PW);
+    std::string second = s;
+    login(PW);
+    s = first;
+    ok("three pages at once", ask("", 1, "") == "ok");
+    run(1);
+    s = second;
+    ok("... each with its own numbers", ask("", 1, "") == "ok");
+    login(PW);
+    s = second;
+    ok("the fourth takes the place of the least used one", ask("", 2, "") == "ok");
+    message("quote \" back \\ line\n");
+    std::string from = std::to_string(messages_last());
+    ok("only new messages, strange characters escaped", ask("", 3, "", from) == "ok" && has("quote \\u0022 back \\u005c line\\u000a") && !has("[WiFi]"));
+    for (const char *l : {"$GNZDA,204507.00,01,01,2027,00,00*7B\r", "$GNRMC,1*00\r", "xx\x80"}) gps_count_line(l);
+    ok("GPS in the state", ask("", 4, "") == "ok" && has("$GNZDA,204507.00,01,01,2027,00,00*7B\"") && has("\"lines\":2,") && has("\"noise\":1,"));
+    int r0 = ran.size();
+    DOG = false;
+    ok("no freezing without the watchdog", ask("freeze", 5, "freeze") == "ok" && val("did") == "0" && val("freeze") == "0");
+    DOG = true;
+    run(3);
+    ok("... really not", (int)ran.size() == r0);
+    ok("freeze: the answer first", ask("freeze", 6, "freeze") == "ok" && val("did") == "1" && (int)ran.size() == r0);
+    ok("nothing else before it", ask("dots", 7, "dots") == "ok" && val("did") == "0");
+    run(3);
+    ok("then the freeze, once", (int)ran.size() == r0 + 1 && ran.back() == TEST_FREEZE);
+    ask("restart", 8, "restart");
+    run(3);
+    ok("restart", ran.back() == TEST_RESTART);
+    for (int i = 0; i < 5; i++) login("wrong-pass");
+    ok("5 wrong passwords: wait, also with the right one and on the update page", login(PW) == "wait" && s == "" && unlock(PW) == "wait");
+    s = second;
+    ok("a page already open still works", ask("", 9, "") == "ok");
+    run(61);
+    ok("works again after a minute", login(PW) == "ok");
+  }
   fclose(J);
   return done();
 }

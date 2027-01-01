@@ -8,6 +8,7 @@
 
 #include "ap_portal.hpp"
 #include "config.hpp"
+#include "messages.hpp"
 #include "util.h"
 
 enum ConfigState : unsigned char {
@@ -27,6 +28,7 @@ static String new_password;
 
 static unsigned long attempt_start_ms = 0;
 static bool was_connected = false;
+static int n_connections = 0;
 
 static WifiTrialState trial_state = TRIAL_NONE;
 static bool trial_from_portal = false;
@@ -73,6 +75,8 @@ void wifi_trial_reset() {
   if (config_state == NONE) new_ssid = "";
 }
 
+int wifi_connections() { return n_connections; }
+
 bool wifi_has_password() { return !saved_password.isEmpty(); }
 
 bool wifi_password_proves(const String &message, const String &code) {
@@ -102,7 +106,7 @@ void wifi_start_trial(const String &ssid, const String &password, bool from_port
   trial_from_portal = from_portal;
   trial_pending = true;
   trial_request_ms = millis();
-  Serial.println("[WiFi] Trying to connect, please wait...");
+  message("[WiFi] Trying to connect, please wait...");
 }
 
 static void ask_ssid() {
@@ -160,11 +164,11 @@ bool wifi_manager_update() {
       config_state = NONE;
       trial_state = TRIAL_OK;
       ap_portal_finish();
-      Serial.println("[WiFi] Connected. New settings saved.");
+      message("[WiFi] Connected. New settings saved.");
     } else if (millis() - attempt_start_ms >= WIFI_TEST_TIMEOUT_MS) {
       bool not_found = WiFi.status() == WL_NO_SSID_AVAIL;
       trial_state = not_found ? TRIAL_NOT_FOUND : TRIAL_FAILED;
-      Serial.println(not_found
+      message(not_found
         ? "[WiFi] Network not found. Settings NOT changed, try again."
         : "[WiFi] Could not connect, check the password. Settings NOT changed, try again.");
       // go back to the old network while the user corrects the mistake
@@ -178,18 +182,17 @@ bool wifi_manager_update() {
   } else if (!connected && wifi_is_configured() &&
              !ap_portal_is_scanning() && !ap_portal_is_in_use() &&
              millis() - attempt_start_ms >= WIFI_RETRY_INTERVAL_MS) {
-    slogln("[WiFi] Not connected, retrying.");
+    message("[WiFi] Not connected, retrying.");
     start_connecting(saved_ssid, saved_password);
     return false;
   }
 
   bool just_connected = connected && !was_connected;
+  if (was_connected && !connected) message("[WiFi] Connection lost.");
   was_connected = connected;
   if (just_connected) {
-    slog("[WiFi] Local IP: ");
-    slog(WiFi.localIP());
-    slog(", router: ");
-    slogln(WiFi.gatewayIP());
+    n_connections += 1;
+    message("[WiFi] Connected: " + WiFi.localIP().toString() + ", router " + WiFi.gatewayIP().toString());
   }
   return just_connected;
 }

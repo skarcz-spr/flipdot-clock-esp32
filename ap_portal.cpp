@@ -13,7 +13,9 @@
 #include "config.hpp"
 #include "data_log.hpp"
 #include "data_page.hpp"
+#include "messages.hpp"
 #include "setup_page.hpp"
+#include "test_page.hpp"
 #include "time_data.hpp"
 #include "time_server.hpp"
 #include "time_zone.hpp"
@@ -149,22 +151,6 @@ static void poll_scan() {
   WiFi.scanDelete();
 }
 
-// Network names come from strangers and can have any characters
-static void add_json_text(String &out, const String &text) {
-  out += '"';
-  for (size_t i = 0; i < text.length(); i += 1) {
-    char c = text[i];
-    if (c == '"' || c == '\\' || (unsigned char)c < 0x20) {
-      char code[7];
-      snprintf(code, sizeof(code), "\\u%04x", c);
-      out += code;
-    } else {
-      out += c;
-    }
-  }
-  out += '"';
-}
-
 static String clock_time() {
   char text[6];
   struct tm now;
@@ -267,11 +253,11 @@ static void on_settings() {
   body += ",\"ip\":\"";
   if (WiFi.isConnected()) body += WiFi.localIP().toString();
   body += "\",\"wifi\":";
-  add_json_text(body, wifi_saved_ssid());
+  web_add_json_text(body, wifi_saved_ssid());
   body += ",\"zone\":";
-  add_json_text(body, time_zone_name());
+  web_add_json_text(body, time_zone_name());
   body += ",\"rule\":";
-  add_json_text(body, time_zone_rule());
+  web_add_json_text(body, time_zone_rule());
   snprintf(text, sizeof(text), ",\"server\":%d,\"servers\":[", time_server_chosen());
   body += text;
   for (int i = 0; i < N_TIME_SERVERS; i += 1) {
@@ -279,12 +265,12 @@ static void on_settings() {
     body += text;
   }
   body += "],\"ssid\":";
-  add_json_text(body, wifi_trial_ssid());
+  web_add_json_text(body, wifi_trial_ssid());
   body += ",\"nets\":[";
   for (int i = 0; i < n_networks; i += 1) {
     if (i > 0) body += ',';
     body += '[';
-    add_json_text(body, networks[i].ssid);
+    web_add_json_text(body, networks[i].ssid);
     snprintf(text, sizeof(text), ",%d,%d]", networks[i].rssi, networks[i].open);
     body += text;
   }
@@ -356,6 +342,18 @@ static void on_update_end() {
   if (!refuse_not_home()) update_page_finish(server);
 }
 
+static void on_test() {
+  if (!refuse_not_home()) test_page_send(server);
+}
+
+static void on_test_login() {
+  if (!refuse_not_home()) test_page_login(server);
+}
+
+static void on_test_state() {
+  if (!refuse_not_home()) test_page_state(server);
+}
+
 static void send_ok() { server.send(200, "text/plain", "OK"); }
 static void send_error(const char *text) { server.send(400, "text/plain", text); }
 
@@ -419,7 +417,7 @@ static void on_time() {
     settimeofday(&tv, NULL);
     got_time_at_all = true;
     if (!data_mode) back_to_time = true;
-    Serial.println("[AP] Time set from the phone.");
+    message("[AP] Time set from the phone.");
   }
   send_ok();
 }
@@ -545,12 +543,13 @@ static void open_network(bool for_data) {
   bool started = for_data ? WiFi.softAP(network_name, DATA_AP_PASSWORD, 1, 0, DATA_AP_MAX_CLIENTS)
                           : WiFi.softAP(network_name, AP_PASSWORD);
   if (!started) {
-    Serial.println("[AP] Could not start the network.");
+    message("[AP] Could not start the network.");
     WiFi.mode(WIFI_STA);
     WiFi.setAutoReconnect(true);
     return;
   }
   active = true;
+  message("[AP] Opened the " + network_name + " network.");
 
   dns.start(53, "*", ip);
   if (!for_data) start_scan();
@@ -593,6 +592,9 @@ static void run_server(bool on) {
     server.on("/update", HTTP_POST, on_update_end, on_update_part);
     server.on("/update/info", on_update_info);
     server.on("/update/unlock", HTTP_POST, on_update_unlock);
+    server.on("/test", HTTP_GET, on_test);
+    server.on("/test/login", HTTP_POST, on_test_login);
+    server.on("/test/state", HTTP_POST, on_test_state);
     server.onNotFound(on_other);
   }
   server.begin();
@@ -633,7 +635,7 @@ void ap_portal_finish() {
   if (!ap_portal_is_active()) return;
   started_ms = millis();
   duration_ms = home_page ? AP_CLOSE_ADDRESS_MS : AP_CLOSE_MAX_MS;
-  Serial.println("[AP] The " + network_name + " network will close in a moment.");
+  message("[AP] The " + network_name + " network will close in a moment.");
 }
 
 static void stop() {
@@ -642,7 +644,7 @@ static void stop() {
   dns.stop();
   WiFi.softAPdisconnect(true);
   WiFi.setAutoReconnect(true);
-  Serial.println("[AP] The network of the clock is closed.");
+  message("[AP] The network of the clock is closed.");
 }
 
 void ap_portal_update() {
@@ -654,6 +656,7 @@ void ap_portal_update() {
     data_log_save();
     ESP.restart();
   }
+  test_page_update();
   if (WiFi.isConnected() && millis() >= UPDATE_CONFIRM_MS) update_page_confirm();
   if (!active) return;
 

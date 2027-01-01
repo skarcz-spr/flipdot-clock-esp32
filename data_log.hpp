@@ -24,6 +24,10 @@ void data_log_save();
 
 // How many readings there are, also those waiting to be saved
 size_t data_log_count();
+// Only those waiting
+int data_log_waiting();
+// False: there is no place for them in flash
+bool data_log_has_flash();
 
 // Calls the function for every reading, from the oldest one, until it returns false.
 // Readings without a known time are skipped. With "since" (a minute) most of the

@@ -73,6 +73,7 @@ struct WiFiT {
   int scanComplete() { return UP_US - scan_at < 2000000 ? WIFI_SCAN_RUNNING : (int)found.size(); }
   void scanDelete() {}
   String SSID(int i) { return found[i].n; }
+  int RSSI() { return -61; }
   int RSSI(int i) { return found[i].r; }
   int encryptionType(int i) { return found[i].o ? 0 : 3; }
 };

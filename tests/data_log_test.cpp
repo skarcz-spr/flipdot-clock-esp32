@@ -1,5 +1,6 @@
 // Saved readings in a simulated flash: bits change only from 1 to 0, and the power can go off after any byte
 #include "data_log.cpp"
+void message(const String &) {}
 #include <random>
 #include <map>
 static time_t WALL0 = 0; // wall clock at power-up, 0 = time not known

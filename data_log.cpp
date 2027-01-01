@@ -2,6 +2,7 @@
 
 #include <Arduino.h>
 #include "config.hpp"
+#include "messages.hpp"
 #include <algorithm>
 #include <esp_partition.h>
 #include <esp_timer.h>
@@ -92,7 +93,7 @@ void data_log_init() {
   partition = esp_partition_find_first(ESP_PARTITION_TYPE_DATA, ESP_PARTITION_SUBTYPE_DATA_SPIFFS, nullptr);
   if (partition == nullptr || partition->size < 2 * SECTOR_SZ) {
     partition = nullptr;
-    Serial.println("[Log] No place in flash, readings are kept only until the power is off.");
+    message("[Log] No place in flash, readings are kept only until the power is off.");
     return;
   }
   // one sector is being written, and the next one has just been or will be erased
@@ -204,6 +205,8 @@ void data_log_update() {
 void data_log_save() { save_pending(); }
 
 size_t data_log_count() { return n_saved + n_pending; }
+int data_log_waiting() { return n_pending; }
+bool data_log_has_flash() { return partition != nullptr; }
 
 // True if the whole sector is older: the next one begins before that minute
 static bool sector_is_older(uint32_t index, uint32_t since) {

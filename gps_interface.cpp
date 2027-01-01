@@ -4,6 +4,7 @@
 #include <cstdlib>
 #include <cstring>
 #include <Arduino.h>
+#include <mutex>
 #include "util.h"
 
 
@@ -300,4 +301,53 @@ GPSTimeUpdateData parse_gps_message(const char *message, size_t len) {
 
   return ret;
 
+}
+
+static GpsStats stats = {};
+static std::mutex stats_lock;
+// The module sends up to about ten types, always the same
+struct SentenceType {
+  char name[4];
+  unsigned long seen_ms;
+};
+static SentenceType types[12] = {};
+
+void gps_count_line(const char *line) {
+  std::lock_guard<std::mutex> guard(stats_lock);
+  bool is_sentence = line[0] == '$';
+  for (int i = 1; is_sentence && i <= 5; i += 1) is_sentence = isupper((unsigned char)line[i]);
+  if (!is_sentence) {
+    if (line[0] != 0 && line[0] != '\r') stats.noise += 1;
+    return;
+  }
+
+  stats.sentences += 1;
+  stats.last_ms = millis();
+  bool good = checksum_ok(line);
+  if (!good) stats.damaged += 1;
+
+  if (strncmp(line + 3, "ZDA", 3) == 0) {
+    stats.last_zda_ms = stats.last_ms;
+    snprintf(stats.zda, sizeof(stats.zda), "%.*s", (int)strcspn(line, "\r"), line);
+    return;
+  }
+  if (!good) return;
+  for (SentenceType &type : types) {
+    if (type.name[0] != 0 && strncmp(type.name, line + 3, 3) != 0) continue;
+    memcpy(type.name, line + 3, 3);
+    type.seen_ms = stats.last_ms;
+    return;
+  }
+}
+
+GpsStats gps_stats() {
+  std::lock_guard<std::mutex> guard(stats_lock);
+  GpsStats copy = stats;
+  copy.others[0] = 0;
+  for (const SentenceType &type : types) {
+    if (type.name[0] == 0 || millis() - type.seen_ms >= 10000) continue;
+    size_t used = strlen(copy.others);
+    snprintf(copy.others + used, sizeof(copy.others) - used, "%s%s", used > 0 ? ", " : "", type.name);
+  }
+  return copy;
 }

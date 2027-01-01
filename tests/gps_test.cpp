@@ -130,5 +130,31 @@ int main() {
     feed(i % 2 ? cs(b) : "$" + b);
   }
   ok("600000 random lines: no endless loop and no reading outside the buffer", true);
+  // what is counted for the test page
+  UP_US = 1000000;
+  ok("GPS: nothing yet", gps_stats().sentences == 0 && gps_stats().last_zda_ms == 0 && !*gps_stats().others && !*gps_stats().zda);
+  for (std::string b : {"GNRMC,1", "GNGGA,2", "GNRMC,3", "GNZDA,204507.00,01,01,2027,00,00"}) gps_count_line(cs(b).c_str());
+  GpsStats st = gps_stats();
+  ok("GPS: types and the last ZDA", st.sentences == 4 && st.damaged == 0 && !strcmp(st.others, "RMC, GGA") && !strcmp(st.zda, "$GNZDA,204507.00,01,01,2027,00,00*7B"));
+  gps_count_line("$GPZDA,11*00\r");
+  gps_count_line("\r");
+  gps_count_line("");
+  gps_count_line("$");
+  gps_count_line("$GN\r");
+  gps_count_line("\x91\xff garbage");
+  st = gps_stats();
+  ok("GPS: damaged and noise", st.sentences == 5 && st.damaged == 1 && st.noise == 3 && !strcmp(st.zda, "$GPZDA,11*00"));
+  for (int i = 0; i < 20; i++) gps_count_line(cs(std::string("GNX") + char('A' + i) + "Z,1").c_str());
+  ok("GPS: more types than places", strlen(gps_stats().others) < sizeof(st.others));
+  gps_count_line(("$GNZDA," + std::string(900, '1')).c_str());
+  ok("GPS: long line cut", strlen(gps_stats().zda) == sizeof(st.zda) - 1);
+  UP_US += 11000000;
+  ok("GPS: types disappear after 10 s", !*gps_stats().others && gps_stats().last_zda_ms == 1000);
+  for (int i = 0; i < 300000; i++) {
+    std::string r(random() % 100, 0);
+    for (char &c : r) c = random() % 4 ? "$GNZDA,*0\r"[random() % 10] : 1 + random() % 255;
+    gps_count_line(r.c_str());
+  }
+  ok("GPS: 300000 random lines", gps_stats().sentences > 25);
   return done();
 }

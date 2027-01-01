@@ -64,7 +64,7 @@
 // Key in flash: 0 = not there
 #define HOME_PAGE_PREF "home_page"
 // The program, shown on the page for updating it. Change it with every release.
-#define FIRMWARE_VERSION "1 Jan 2027, 22:27"
+#define FIRMWARE_VERSION "1 Jan 2027, 22:55"
 // After this many wrong passwords on that page nobody can try for a while
 #define UPDATE_MAX_WRONG 5
 #define UPDATE_BLOCK_MS 60000
@@ -77,6 +77,15 @@
 // Restart the clock when the main loop was stuck for this long. Must be longer than
 // the longest wait for a phone that stopped answering (about 10 s).
 #define WATCHDOG_MS 30000
+
+// The test page shows this many last messages of the program, each one up to this long
+#define MESSAGES_KEPT 100
+#define MESSAGE_LENGTH 75
+// Tests started from that page: how long each picture is on the matrix
+#define TEST_DOTS_MS 3000
+#define TEST_ALERT_MS 5000
+// ... and how long all pixels of the small display are on
+#define TEST_OLED_MS 4000
 
 // How often to repeat the instructions on serial
 #define AP_INFO_INTERVAL_MS 30000

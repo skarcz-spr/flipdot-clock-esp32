@@ -45,6 +45,7 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 | `ap_portal.cpp` | networks for the phone, web server, `clock.local` |
 | `web_page.cpp`, `setup_page.cpp`, `data_page.cpp` | common look, setup page, page with the readings |
 | `update_page.cpp` | updating the program over WiFi |
+| `test_page.cpp`, `messages.cpp` | [test page](#test-page), the last messages of the program |
 | `watchdog.cpp` | restarting the clock when the program is stuck |
 | `tests/` | [tests](#tests) on a computer, not a part of the program |
 
@@ -52,7 +53,7 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 ```
 ./tests/run.sh
 ```
-These tests run on a Mac (with the Xcode command line tools and Python 3), without the clock, in less than a minute. They compile the real files of the program with stand-ins for the hardware and check GPS sentences, time zones, the CO2 alert, the matrix screens, saved readings with power cuts, the statistics and CSV, the web server, WiFi setup and the update. They cannot check the hardware itself: the matrix, the sensor, the OLED display, real WiFi and GPS, flash memory and the watchdog.
+These tests run on a Mac (with the Xcode command line tools and Python 3), without the clock, in less than a minute. They compile the real files of the program with stand-ins for the hardware and check GPS sentences, time zones, the CO2 alert, the matrix screens, saved readings with power cuts, the statistics and CSV, the web server, WiFi setup, the update and the test page. They cannot check the hardware itself: the matrix, the sensor, the OLED display, real WiFi and GPS, flash memory and the watchdog.
 
 After a power cut exactly while a reading is being saved, about 1 in 256 damaged readings is not recognized, because its checksum has 8 bits. The tests allow for that.
 
@@ -331,6 +332,21 @@ If the main loop is stuck for 30 seconds (`WATCHDOG_MS`), the clock restarts by 
 The loop tells the watchdog that it works during the background work, the animations, and while sending a page or a file and receiving a new program. New code that can keep the loop busy for longer has to call `watchdog_feed()`.
 
 Not tested on a real clock yet.
+
+### Test page
+For finding faults while the clock hangs on the wall, without the USB cable. Open http://clock.local/test (with the clock's own [name](#name-of-the-clock), if it has one) in the home network and enter the password of the home WiFi. No other page leads here, so the address has to be typed.
+
+![The test page on a computer: program, time and WiFi, GPS, sensors, buttons, tests, messages and saved readings](docs/img/test_page.png)
+
+- **State**, updated every 2 seconds: version, reason of the last start, free memory, source of the time, WiFi signal, what comes from the GPS module, the sensors, the levels on GPIO36 and GPIO39, saved readings. A red dot means a fault. `Longest pause` is the longest time the main loop was busy, and after 30 seconds the [watchdog](#watchdog) would restart the clock.
+- **Buttons**: the marks on the bar are the ranges from `button_of_level()`, and the yellow line is the level now.
+- **Tests**: all dots, the CO2 alert for 20 seconds, all pixels of the OLED display, a restart, and stopping the main loop to check the watchdog. The tests of the matrix work in the dark too.
+- **Messages**: the last 100 (`MESSAGES_KEPT`). They stay in RAM when the clock restarts, so after a fault they show what happened before it. Without power they are lost. New code adds one with `message()` from `messages.hpp`, which also prints it on the serial port.
+- **Copy** takes everything as text. The password, the name of the WiFi and the position from GPS are not on the page.
+
+The password is checked like on the [update page](#updating-over-wifi): it is not sent, and after 5 wrong ones both pages are blocked for a minute. Every request is signed with it (HMAC-SHA256) and has a number, so it cannot be changed or repeated by somebody else. The content of the page is not encrypted. If the WiFi has no password, the page is not available. It also needs the `Readings in home WiFi` switch on.
+
+It cannot stop the program at a chosen line or show any variable, and it does not open when the clock has no WiFi. Then the serial port is still needed. Not tested on a real clock yet.
 
 ### All screens
 The setup page (`Clock-Setup`, hold the CO2 button for 5 seconds):

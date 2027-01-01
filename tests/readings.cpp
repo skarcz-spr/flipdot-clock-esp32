@@ -2,6 +2,7 @@
 // counts the same in another way. The argument (0 to 3) chooses the days: summer time begins,
 // winter time begins, new year, winter.
 #include "data_log.cpp"
+void message(const String &) {}
 #undef N_POINTS
 #include "data_page.cpp"
 #include "out/co2_alert.32.cpp"
@@ -11,7 +12,7 @@
 bool show_log() { return false; }
 void flipdot_write_screen(screen_cursor_t *, bool) {}
 void watchdog_feed() {}
-void web_send_page(WebServer &, const char *, const char *, const char *, const char *, bool) {}
+void web_send_page(WebServer &, const char *, const char *, const char *, const char *, bool, bool) {}
 static time_t NOW_ = 0;
 time_t time(time_t *p) {
   if (p) *p = NOW_;
