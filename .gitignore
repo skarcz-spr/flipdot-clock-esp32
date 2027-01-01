@@ -1,3 +1,5 @@
 # only the file for updating over WiFi is kept
 build/*/*
 !build/*/flipdot_clock_esp.ino.bin
+# results of the tests
+tests/out

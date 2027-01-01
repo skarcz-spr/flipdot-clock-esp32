@@ -46,6 +46,15 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 | `web_page.cpp`, `setup_page.cpp`, `data_page.cpp` | common look, setup page, page with the readings |
 | `update_page.cpp` | updating the program over WiFi |
 | `watchdog.cpp` | restarting the clock when the program is stuck |
+| `tests/` | [tests](#tests) on a computer, not a part of the program |
+
+### Tests
+```
+./tests/run.sh
+```
+These tests run on a Mac (with the Xcode command line tools and Python 3), without the clock, in less than a minute. They compile the real files of the program with stand-ins for the hardware and check GPS sentences, time zones, the CO2 alert, the matrix screens, saved readings with power cuts, the statistics and CSV, the web server, WiFi setup and the update. They cannot check the hardware itself: the matrix, the sensor, the OLED display, real WiFi and GPS, flash memory and the watchdog.
+
+After a power cut exactly while a reading is being saved, about 1 in 256 damaged readings is not recognized, because its checksum has 8 bits. The tests allow for that.
 
 ### How the program works
 ![Modules of the program: from GPS, the SCD30 sensor, buttons, WiFi and the browser, through the main loop, to the matrix, the OLED display and flash memory](docs/img/software_modules.svg)
