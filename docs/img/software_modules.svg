@@ -1,0 +1,120 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 740" width="1240" height="740" font-family="Helvetica,Arial,sans-serif" role="img"><title>Modules of the program and the flow of data</title><defs>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b1c18"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f5fae"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3341f"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b6c64"/></marker>
+</defs><rect width="1240" height="740" fill="#fff"/>
+<text x="100.0" y="32" font-size="14" fill="#6b6c64" text-anchor="middle" font-weight="700">Inputs</text>
+<text x="365.0" y="32" font-size="14" fill="#6b6c64" text-anchor="middle" font-weight="700">Receiving</text>
+<text x="655.0" y="32" font-size="14" fill="#6b6c64" text-anchor="middle" font-weight="700">Control</text>
+<text x="935.0" y="32" font-size="14" fill="#6b6c64" text-anchor="middle" font-weight="700">Processing</text>
+<text x="1155.0" y="32" font-size="14" fill="#6b6c64" text-anchor="middle" font-weight="700">Outputs</text>
+<rect x="20" y="55" width="160" height="70" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="100.0" y="85.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">GPS</text>
+<text x="100.0" y="105.5" font-size="14" fill="#6b6c64" text-anchor="middle">NEO-6M</text>
+<rect x="260" y="55" width="210" height="70" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="365.0" y="85.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">gps_interface.cpp</text>
+<text x="365.0" y="105.5" font-size="14" fill="#6b6c64" text-anchor="middle">ZDA sentence to UTC time</text>
+<rect x="20" y="155" width="160" height="70" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="100.0" y="185.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">SCD30</text>
+<text x="100.0" y="205.5" font-size="14" fill="#6b6c64" text-anchor="middle">CO2 sensor</text>
+<rect x="260" y="155" width="210" height="70" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="365.0" y="185.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">scd30_interface.cpp</text>
+<text x="365.0" y="205.5" font-size="14" fill="#6b6c64" text-anchor="middle">CO2, temp., humidity</text>
+<rect x="20" y="255" width="160" height="70" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="100.0" y="285.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Buttons</text>
+<text x="100.0" y="305.5" font-size="14" fill="#6b6c64" text-anchor="middle">and photodiode</text>
+<rect x="20" y="355" width="160" height="90" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="100.0" y="395.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Home WiFi</text>
+<text x="100.0" y="415.5" font-size="14" fill="#6b6c64" text-anchor="middle">internet, NTP time</text>
+<rect x="260" y="355" width="210" height="90" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="365.0" y="385.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">wifi_manager.cpp</text>
+<text x="365.0" y="405.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">dhcp_filter.cpp</text>
+<text x="365.0" y="425.5" font-size="14" fill="#6b6c64" text-anchor="middle">connecting, router choice</text>
+<rect x="20" y="500" width="160" height="90" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="100.0" y="540.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Browser</text>
+<text x="100.0" y="560.5" font-size="14" fill="#6b6c64" text-anchor="middle">phone or computer</text>
+<rect x="250" y="490" width="230" height="225" fill="#f7f7f3" stroke="#6b6c64" stroke-width="1.2" stroke-dasharray="5 4" rx="5"/>
+<rect x="260" y="500" width="210" height="90" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="365.0" y="531.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">ap_portal.cpp</text>
+<text x="365.0" y="551.0" font-size="14" fill="#6b6c64" text-anchor="middle">web server, its own</text>
+<text x="365.0" y="570.0" font-size="14" fill="#6b6c64" text-anchor="middle">WiFi networks, clock.local</text>
+<rect x="260" y="605" width="210" height="100" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="365.0" y="640.5" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">web_page, setup_page,</text>
+<text x="365.0" y="660.5" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">data_page, update_page</text>
+<text x="365.0" y="680.5" font-size="14" fill="#6b6c64" text-anchor="middle">pages and updates</text>
+<rect x="560" y="55" width="190" height="535" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="655.0" y="232.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">flipdot_clock_esp.ino</text>
+<text x="655.0" y="252.5" font-size="14" fill="#6b6c64" text-anchor="middle"></text>
+<text x="655.0" y="271.5" font-size="14" fill="#6b6c64" text-anchor="middle">main loop</text>
+<text x="655.0" y="290.5" font-size="14" fill="#6b6c64" text-anchor="middle"></text>
+<text x="655.0" y="309.5" font-size="14" fill="#6b6c64" text-anchor="middle">time source:</text>
+<text x="655.0" y="328.5" font-size="14" fill="#6b6c64" text-anchor="middle">NTP, GPS, ESP32 clock</text>
+<text x="655.0" y="347.5" font-size="14" fill="#6b6c64" text-anchor="middle"></text>
+<text x="655.0" y="366.5" font-size="14" fill="#6b6c64" text-anchor="middle">buttons and light</text>
+<text x="655.0" y="385.5" font-size="14" fill="#6b6c64" text-anchor="middle"></text>
+<text x="655.0" y="404.5" font-size="14" fill="#6b6c64" text-anchor="middle">what the matrix shows</text>
+<text x="655.0" y="423.5" font-size="14" fill="#6b6c64" text-anchor="middle">and when</text>
+<rect x="830" y="55" width="210" height="90" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="935.0" y="85.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">clock_display.cpp</text>
+<text x="935.0" y="105.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">animations.cpp</text>
+<text x="935.0" y="125.5" font-size="14" fill="#6b6c64" text-anchor="middle">texts, digits, animations</text>
+<rect x="830" y="175" width="210" height="70" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="935.0" y="205.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">flipdot_interface.cpp</text>
+<text x="935.0" y="225.5" font-size="14" fill="#6b6c64" text-anchor="middle">driver of the matrix</text>
+<rect x="1090" y="175" width="130" height="70" fill="#fbf3bd" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="1155.0" y="205.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Matrix</text>
+<text x="1155.0" y="225.5" font-size="14" fill="#6b6c64" text-anchor="middle">28 × 9</text>
+<rect x="830" y="275" width="210" height="70" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="935.0" y="305.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">oled_display.cpp</text>
+<text x="935.0" y="325.5" font-size="14" fill="#6b6c64" text-anchor="middle">status of the clock</text>
+<rect x="1090" y="275" width="130" height="70" fill="#fbf3bd" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="1155.0" y="305.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">OLED</text>
+<text x="1155.0" y="325.5" font-size="14" fill="#6b6c64" text-anchor="middle">128 × 64</text>
+<rect x="820" y="375" width="230" height="225" fill="#f7f7f3" stroke="#6b6c64" stroke-width="1.2" stroke-dasharray="5 4" rx="5"/>
+<rect x="830" y="385" width="210" height="60" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="935.0" y="410.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">co2_alert.cpp</text>
+<text x="935.0" y="430.5" font-size="14" fill="#6b6c64" text-anchor="middle">CO2 threshold and alert</text>
+<rect x="830" y="457" width="210" height="60" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="935.0" y="482.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">time_zone.cpp</text>
+<text x="935.0" y="502.5" font-size="14" fill="#6b6c64" text-anchor="middle">time zone and DST</text>
+<rect x="830" y="529" width="210" height="60" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="935.0" y="554.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">data_log.cpp</text>
+<text x="935.0" y="574.5" font-size="14" fill="#6b6c64" text-anchor="middle">readings from 30 days</text>
+<rect x="1090" y="385" width="130" height="204" fill="#fbf3bd" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="1155.0" y="454.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Flash</text>
+<text x="1155.0" y="474.0" font-size="14" fill="#6b6c64" text-anchor="middle">settings</text>
+<text x="1155.0" y="493.0" font-size="14" fill="#6b6c64" text-anchor="middle">and readings,</text>
+<text x="1155.0" y="512.0" font-size="14" fill="#6b6c64" text-anchor="middle">kept without</text>
+<text x="1155.0" y="531.0" font-size="14" fill="#6b6c64" text-anchor="middle">power</text>
+<polyline points="180,90 260,90" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="180,190 260,190" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="180,400 260,400" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="180,545 260,545" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#b)" marker-start="url(#b)"/>
+<text x="220" y="535" font-size="13" fill="#1f5fae" text-anchor="middle">HTTP</text>
+<polyline points="470,90 560,90" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<text x="515" y="80" font-size="13" fill="#1b1c18" text-anchor="middle">time</text>
+<polyline points="470,190 560,190" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<text x="515" y="180" font-size="13" fill="#1b1c18" text-anchor="middle">reading</text>
+<polyline points="180,290 560,290" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<text x="365" y="280" font-size="13" fill="#1b1c18" text-anchor="middle">voltages from the ADC</text>
+<polyline points="470,400 560,400" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)" marker-start="url(#k)"/>
+<text x="515" y="390" font-size="13" fill="#1b1c18" text-anchor="middle">network</text>
+<polyline points="480,545 560,545" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#b)" marker-start="url(#b)"/>
+<text x="520" y="535" font-size="13" fill="#1f5fae" text-anchor="middle">commands</text>
+<polyline points="365,590 365,605" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="750,100 830,100" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<text x="790" y="90" font-size="13" fill="#1b1c18" text-anchor="middle">draw</text>
+<polyline points="935,145 935,175" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<text x="945" y="165" font-size="13" fill="#1b1c18" text-anchor="start">252 dots</text>
+<polyline points="1040,210 1090,210" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="1040,310 1090,310" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="750,310 830,310" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<text x="790" y="300" font-size="13" fill="#1b1c18" text-anchor="middle">status</text>
+<polyline points="750,487 820,487" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)" marker-start="url(#k)"/>
+<text x="785" y="477" font-size="13" fill="#1b1c18" text-anchor="middle">readings</text>
+<polyline points="1050,487 1090,487" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)" marker-start="url(#k)"/>
+<polyline points="480,660 935,660 935,600" fill="none" stroke="#1f5fae" stroke-width="2" marker-end="url(#b)" marker-start="url(#b)"/>
+<text x="700" y="650" font-size="13" fill="#1f5fae" text-anchor="middle">pages read the readings and change settings</text>
+<text x="560" y="700" font-size="13" fill="#6b6c64" text-anchor="start">Black: readings, time and picture. Blue: use through the browser.</text>
+</svg>

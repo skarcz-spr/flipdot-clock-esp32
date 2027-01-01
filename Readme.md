@@ -19,7 +19,7 @@ The same with `arduino-cli`, in the folder of the project (it must be named `fli
 arduino-cli compile --fqbn esp32:esp32:lolin32 .
 arduino-cli upload --fqbn esp32:esp32:lolin32 -p PORT .
 ```
-The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 89% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
+The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 90% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
 
 A clock that already has a version with the update page can be updated [without the cable](#updating-over-wifi).
 
@@ -43,6 +43,11 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 | `ap_portal.cpp` | networks for the phone, web server, `clock.local` |
 | `web_page.cpp`, `setup_page.cpp`, `data_page.cpp` | common look, setup page, page with the readings |
 | `update_page.cpp` | updating the program over WiFi |
+
+### How the program works
+![Modules of the program: from GPS, the SCD30 sensor, buttons, WiFi and the browser, through the main loop, to the matrix, the OLED display and flash memory](docs/img/software_modules.svg)
+
+The main loop step by step and more about the modules: [docs/software.md](docs/software.md) ([Polish version](docs/oprogramowanie.md)).
 
 ## Pinout
 The pinout for the peripherals is defined in the `config.hpp` file.

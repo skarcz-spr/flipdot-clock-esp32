@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 765" width="1240" height="765" font-family="Helvetica,Arial,sans-serif" role="img"><title>Pętla główna programu</title><defs>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b1c18"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f5fae"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3341f"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b6c64"/></marker>
+</defs><rect width="1240" height="765" fill="#fff"/>
+<rect x="20" y="25" width="560" height="90" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="300.0" y="56.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Start: setup()</text>
+<text x="300.0" y="76.0" font-size="14" fill="#6b6c64" text-anchor="middle">matryca, zapisane ustawienia, WiFi, serwer WWW, GPS,</text>
+<text x="300.0" y="95.0" font-size="14" fill="#6b6c64" text-anchor="middle">strefa czasowa, NTP, OLED, SCD30, animacja startowa</text>
+<rect x="660" y="25" width="560" height="90" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="940.0" y="65.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Czekanie na czas, najdłużej 15 s</text>
+<text x="940.0" y="85.5" font-size="14" fill="#6b6c64" text-anchor="middle">na matrycy napis AGH, w tle WiFi i GPS</text>
+<polyline points="580,70 660,70" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<rect x="10" y="160" width="1220" height="330" fill="#f7f7f3" stroke="#6b6c64" stroke-width="1.2" stroke-dasharray="5 4" rx="5"/>
+<text x="620" y="184" font-size="14" fill="#6b6c64" text-anchor="middle" font-weight="700">loop(): bez końca</text>
+<rect x="30" y="200" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="210.0" y="234.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">1. Czekanie na następne 5 s</text>
+<text x="210.0" y="254.0" font-size="14" fill="#6b6c64" text-anchor="middle">co 50 ms obsługa tła</text>
+<text x="210.0" y="273.0" font-size="14" fill="#6b6c64" text-anchor="middle">kończy się wcześniej po przycisku,</text>
+<text x="210.0" y="292.0" font-size="14" fill="#6b6c64" text-anchor="middle">nowym komunikacie lub alarmie</text>
+<rect x="440" y="200" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="620.0" y="253.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">2. Animacja, jeśli ją wybrano</text>
+<text x="620.0" y="273.0" font-size="14" fill="#6b6c64" text-anchor="middle">przycisk lub komunikat ją przerywa</text>
+<rect x="850" y="200" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="1030.0" y="243.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">3. Wybór źródła czasu</text>
+<text x="1030.0" y="263.5" font-size="14" fill="#6b6c64" text-anchor="middle">NTP, a gdy go brak: GPS,</text>
+<text x="1030.0" y="282.5" font-size="14" fill="#6b6c64" text-anchor="middle">a gdy i jego brak: zegar ESP32</text>
+<rect x="850" y="355" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="1030.0" y="398.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">4. Odczyt SCD30</text>
+<text x="1030.0" y="418.5" font-size="14" fill="#6b6c64" text-anchor="middle">tylko gdy pomiar jest gotowy</text>
+<text x="1030.0" y="437.5" font-size="14" fill="#6b6c64" text-anchor="middle">po 30 s bez pomiaru: kreski</text>
+<rect x="440" y="355" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="620.0" y="398.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">5. Alarm CO2 i zapis</text>
+<text x="620.0" y="418.5" font-size="14" fill="#6b6c64" text-anchor="middle">mediana z 10 minut a próg,</text>
+<text x="620.0" y="437.5" font-size="14" fill="#6b6c64" text-anchor="middle">raz na minutę pomiar do flash</text>
+<rect x="30" y="355" width="360" height="115" fill="#fbf3bd" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="210.0" y="408.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">6. Obraz na matrycy i OLED</text>
+<text x="210.0" y="428.0" font-size="14" fill="#6b6c64" text-anchor="middle">obracają się tylko zmienione kropki</text>
+<polyline points="390,257 440,257" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="800,257 850,257" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="1030,315 1030,355" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="850,412 800,412" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="440,412 390,412" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="210,355 210,315" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="940,115 940,140 110,140 110,200" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<rect x="20" y="530" width="380" height="215" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="34" y="566.5" font-size="16" fill="#1b1c18" text-anchor="start" font-weight="700">Obsługa tła</text>
+<text x="34" y="586.5" font-size="14" fill="#6b6c64" text-anchor="start">polecenie config z portu szeregowego</text>
+<text x="34" y="605.5" font-size="14" fill="#6b6c64" text-anchor="start">łączenie z WiFi</text>
+<text x="34" y="624.5" font-size="14" fill="#6b6c64" text-anchor="start">zmiana routera, gdy nie daje czasu</text>
+<text x="34" y="643.5" font-size="14" fill="#6b6c64" text-anchor="start">komunikaty na matrycy</text>
+<text x="34" y="662.5" font-size="14" fill="#6b6c64" text-anchor="start">przytrzymanie przycisku przez 5 s</text>
+<text x="34" y="681.5" font-size="14" fill="#6b6c64" text-anchor="start">strony WWW i aktualizacja</text>
+<text x="34" y="700.5" font-size="14" fill="#6b6c64" text-anchor="start"></text>
+<text x="34" y="719.5" font-size="14" fill="#6b6c64" text-anchor="start">Działa w krokach 1, 2 i 3.</text>
+<rect x="430" y="530" width="380" height="215" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="444" y="576.0" font-size="16" fill="#1b1c18" text-anchor="start" font-weight="700">Odbiór z GPS, obok pętli</text>
+<text x="444" y="596.0" font-size="14" fill="#6b6c64" text-anchor="start">przyszła linia tekstu przez UART</text>
+<text x="444" y="615.0" font-size="14" fill="#6b6c64" text-anchor="start">czy to ZDA i czy zgadza się suma?</text>
+<text x="444" y="634.0" font-size="14" fill="#6b6c64" text-anchor="start">czy data jest prawdziwa?</text>
+<text x="444" y="653.0" font-size="14" fill="#6b6c64" text-anchor="start">czy brakuje czasu z NTP?</text>
+<text x="444" y="672.0" font-size="14" fill="#6b6c64" text-anchor="start"></text>
+<text x="444" y="691.0" font-size="14" fill="#6b6c64" text-anchor="start">Wszystko tak: ustaw zegar ESP32.</text>
+<text x="444" y="710.0" font-size="14" fill="#6b6c64" text-anchor="start">Inaczej: czekaj na następną linię.</text>
+<rect x="840" y="530" width="380" height="215" fill="#fbf3bd" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="854" y="576.0" font-size="16" fill="#1b1c18" text-anchor="start" font-weight="700">Co pokazuje matryca</text>
+<text x="854" y="596.0" font-size="14" fill="#6b6c64" text-anchor="start">Pierwsze, co pasuje:</text>
+<text x="854" y="615.0" font-size="14" fill="#6b6c64" text-anchor="start">1. adres IP po połączeniu</text>
+<text x="854" y="634.0" font-size="14" fill="#6b6c64" text-anchor="start">2. komunikat o WiFi lub pobieraniu</text>
+<text x="854" y="653.0" font-size="14" fill="#6b6c64" text-anchor="start">3. księżyc, gdy jest ciemno</text>
+<text x="854" y="672.0" font-size="14" fill="#6b6c64" text-anchor="start">4. temperatura, wilgotność lub CO2,</text>
+<text x="854" y="691.0" font-size="14" fill="#6b6c64" text-anchor="start">    gdy wybrano je przyciskiem</text>
+<text x="854" y="710.0" font-size="14" fill="#6b6c64" text-anchor="start">5. godzina, a przy alarmie też CO2</text>
+</svg>

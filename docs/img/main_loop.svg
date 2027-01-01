@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 765" width="1240" height="765" font-family="Helvetica,Arial,sans-serif" role="img"><title>Main loop of the program</title><defs>
+<marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1b1c18"/></marker>
+<marker id="b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#1f5fae"/></marker>
+<marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#b3341f"/></marker>
+<marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#6b6c64"/></marker>
+</defs><rect width="1240" height="765" fill="#fff"/>
+<rect x="20" y="25" width="560" height="90" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="300.0" y="56.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Start: setup()</text>
+<text x="300.0" y="76.0" font-size="14" fill="#6b6c64" text-anchor="middle">matrix, saved settings, WiFi, web server, GPS,</text>
+<text x="300.0" y="95.0" font-size="14" fill="#6b6c64" text-anchor="middle">time zone, NTP, OLED, SCD30, startup animation</text>
+<rect x="660" y="25" width="560" height="90" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="940.0" y="65.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">Waiting for the time, at most 15 s</text>
+<text x="940.0" y="85.5" font-size="14" fill="#6b6c64" text-anchor="middle">AGH on the matrix, WiFi and GPS in the background</text>
+<polyline points="580,70 660,70" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<rect x="10" y="160" width="1220" height="330" fill="#f7f7f3" stroke="#6b6c64" stroke-width="1.2" stroke-dasharray="5 4" rx="5"/>
+<text x="620" y="184" font-size="14" fill="#6b6c64" text-anchor="middle" font-weight="700">loop(): forever</text>
+<rect x="30" y="200" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="210.0" y="234.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">1. Waiting for the next 5 s</text>
+<text x="210.0" y="254.0" font-size="14" fill="#6b6c64" text-anchor="middle">background work every 50 ms</text>
+<text x="210.0" y="273.0" font-size="14" fill="#6b6c64" text-anchor="middle">ends early after a button,</text>
+<text x="210.0" y="292.0" font-size="14" fill="#6b6c64" text-anchor="middle">a new message or an alert</text>
+<rect x="440" y="200" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="620.0" y="253.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">2. Animation, if one was chosen</text>
+<text x="620.0" y="273.0" font-size="14" fill="#6b6c64" text-anchor="middle">a button or a message stops it</text>
+<rect x="850" y="200" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="1030.0" y="243.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">3. Choosing the time source</text>
+<text x="1030.0" y="263.5" font-size="14" fill="#6b6c64" text-anchor="middle">NTP, or without it: GPS,</text>
+<text x="1030.0" y="282.5" font-size="14" fill="#6b6c64" text-anchor="middle">or without both: the ESP32 clock</text>
+<rect x="850" y="355" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="1030.0" y="398.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">4. Reading the SCD30</text>
+<text x="1030.0" y="418.5" font-size="14" fill="#6b6c64" text-anchor="middle">only when a reading is ready</text>
+<text x="1030.0" y="437.5" font-size="14" fill="#6b6c64" text-anchor="middle">after 30 s without one: dashes</text>
+<rect x="440" y="355" width="360" height="115" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="620.0" y="398.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">5. CO2 alert and saving</text>
+<text x="620.0" y="418.5" font-size="14" fill="#6b6c64" text-anchor="middle">10-minute median against the threshold,</text>
+<text x="620.0" y="437.5" font-size="14" fill="#6b6c64" text-anchor="middle">one reading a minute to flash</text>
+<rect x="30" y="355" width="360" height="115" fill="#fbf3bd" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="210.0" y="408.0" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">6. Picture on the matrix and OLED</text>
+<text x="210.0" y="428.0" font-size="14" fill="#6b6c64" text-anchor="middle">only the changed dots flip</text>
+<polyline points="390,257 440,257" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="800,257 850,257" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="1030,315 1030,355" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="850,412 800,412" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="440,412 390,412" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="210,355 210,315" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<polyline points="940,115 940,140 110,140 110,200" fill="none" stroke="#1b1c18" stroke-width="2" marker-end="url(#k)"/>
+<rect x="20" y="530" width="380" height="215" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="34" y="566.5" font-size="16" fill="#1b1c18" text-anchor="start" font-weight="700">Background work</text>
+<text x="34" y="586.5" font-size="14" fill="#6b6c64" text-anchor="start">the config command from the serial port</text>
+<text x="34" y="605.5" font-size="14" fill="#6b6c64" text-anchor="start">connecting to WiFi</text>
+<text x="34" y="624.5" font-size="14" fill="#6b6c64" text-anchor="start">another router if this one gives no time</text>
+<text x="34" y="643.5" font-size="14" fill="#6b6c64" text-anchor="start">messages on the matrix</text>
+<text x="34" y="662.5" font-size="14" fill="#6b6c64" text-anchor="start">holding a button for 5 s</text>
+<text x="34" y="681.5" font-size="14" fill="#6b6c64" text-anchor="start">web pages and updates</text>
+<text x="34" y="700.5" font-size="14" fill="#6b6c64" text-anchor="start"></text>
+<text x="34" y="719.5" font-size="14" fill="#6b6c64" text-anchor="start">Runs in steps 1, 2 and 3.</text>
+<rect x="430" y="530" width="380" height="215" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="444" y="576.0" font-size="16" fill="#1b1c18" text-anchor="start" font-weight="700">GPS reception, beside the loop</text>
+<text x="444" y="596.0" font-size="14" fill="#6b6c64" text-anchor="start">a line of text comes over UART</text>
+<text x="444" y="615.0" font-size="14" fill="#6b6c64" text-anchor="start">is it ZDA and is the checksum right?</text>
+<text x="444" y="634.0" font-size="14" fill="#6b6c64" text-anchor="start">is the date real?</text>
+<text x="444" y="653.0" font-size="14" fill="#6b6c64" text-anchor="start">is there no time from NTP?</text>
+<text x="444" y="672.0" font-size="14" fill="#6b6c64" text-anchor="start"></text>
+<text x="444" y="691.0" font-size="14" fill="#6b6c64" text-anchor="start">All yes: set the ESP32 clock.</text>
+<text x="444" y="710.0" font-size="14" fill="#6b6c64" text-anchor="start">Otherwise: wait for the next line.</text>
+<rect x="840" y="530" width="380" height="215" fill="#fbf3bd" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
+<text x="854" y="576.0" font-size="16" fill="#1b1c18" text-anchor="start" font-weight="700">What the matrix shows</text>
+<text x="854" y="596.0" font-size="14" fill="#6b6c64" text-anchor="start">The first one that fits:</text>
+<text x="854" y="615.0" font-size="14" fill="#6b6c64" text-anchor="start">1. the IP address after connecting</text>
+<text x="854" y="634.0" font-size="14" fill="#6b6c64" text-anchor="start">2. a message about WiFi or a download</text>
+<text x="854" y="653.0" font-size="14" fill="#6b6c64" text-anchor="start">3. the moon when it is dark</text>
+<text x="854" y="672.0" font-size="14" fill="#6b6c64" text-anchor="start">4. temperature, humidity or CO2,</text>
+<text x="854" y="691.0" font-size="14" fill="#6b6c64" text-anchor="start">    when chosen with a button</text>
+<text x="854" y="710.0" font-size="14" fill="#6b6c64" text-anchor="start">5. the time, with an alert also CO2</text>
+</svg>
