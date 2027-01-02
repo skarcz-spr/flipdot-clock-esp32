@@ -116,5 +116,23 @@ int main() {
     at(SCREEN_TEST_ALERT, 20);
     ok("... 20 s" + n, drawn_test_step == -1 && !alert_picture_on_screen);
   }
+
+  // the columns are counted from 1 here
+  bool two_digits = true, one_digit = true;
+  for (int minute = 0; minute < 24 * 60; minute += 1) {
+    char text[8];
+    snprintf(text, sizeof(text), "%d:%02d", minute / 60, minute % 60);
+    std::string p = txt(text);
+    int first = SCREEN_W, last = 0;
+    for (int i = 0; i < SCREEN_SZ; i += 1) {
+      if (!p[i]) continue;
+      first = std::min(first, i % SCREEN_W + 1);
+      last = std::max(last, i % SCREEN_W + 1);
+    }
+    if (minute >= 600) two_digits &= first == 2 && last < SCREEN_W;
+    else one_digit &= first == (text[0] == '1' ? 6 : 5) && last <= 24;
+  }
+  ok("10:00-23:59 begin in the second column", two_digits);
+  ok("0:00-9:59 stay in the middle", one_digit);
   return done();
 }

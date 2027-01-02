@@ -96,6 +96,9 @@ int put_centered(screen_cursor_t *cur, const char *str) {
       if (fnt != nullptr) width += fnt->advance + (c[1] != 0 ? fnt->gap : 0);
     }
     if (width < SCREEN_W) cur->x = (SCREEN_W - width) / 2;
+    // The left column of the 1 is empty. Without this the hours from 10 to 19
+    // would begin in the third column, and from 20 to 23 in the second one.
+    if (str[0] == '1' && str[1] != ':' && cur->x > 0) cur->x -= 1;
   }
   int ret = put_string(cur, str);
   if (!is_time) center_screen(cur);

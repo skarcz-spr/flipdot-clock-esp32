@@ -100,7 +100,7 @@ Until the time is known, the clock shows the readings one after another, and dur
 
 ![Screens of the matrix when the time is not known: label and value of temperature, humidity and CO2, and during a CO2 alert the warning, CO2, temperature and humidity](docs/img/matrix_no_time.png)
 
-All texts are centered, and the first and the last column of the matrix stay free. The digits of the time keep their places when a narrow 1 comes or goes. The moon has its own place, and the animations use the whole matrix.
+All texts are centered, and the first and the last column of the matrix stay free. The time from 10:00 to 23:59 always begins in the second column, and the minutes keep their places when a narrow 1 comes or goes. The moon has its own place, and the animations use the whole matrix.
 
 In `minifont.h` a few characters stand for pictures: `(` is the moon, `Z` is "zzz", `v` is the check mark, `h` is the thin H of `RH%` and `/` is the percent sign of the download progress.
 
