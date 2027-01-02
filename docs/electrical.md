@@ -101,7 +101,7 @@ The side with 16 pins:
 | 2 | 16 | GPIO16 | flipdot: `~EN` |
 | 3 | 5 | GPIO5 | OLED display: SDA, connected on the board |
 | 4 | 4 | GPIO4 | OLED display: SCL, connected on the board |
-| 5 | 0 | GPIO0 | GPS: RX of the module; used for [GPS setup](#setup-without-unsoldering-the-gps) |
+| 5 | 0 | GPIO0 | GPS: RX of the module, not used by the program |
 | 6 | 2 | GPIO2 | free |
 | 7 | 14 | GPIO14 | SCD30: SCL |
 | 8 | 12 | GPIO12 | SCD30: SDA |
@@ -268,63 +268,7 @@ $GPRMC,174233.00,A,5200.00000,N,01900.00000,E,0.01,,311226,,,A*4B
 | the other fields | position, speed and course, not used |
 | `*4B` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
 
-If the module also sends **ZDA** (`$GPZDA` or `$GNZDA`, for example `$GPZDA,174233.000,31,12,2026,,*51`), the clock reads the time from it instead. It has only the time, the date with a four-digit year and the time zone fields, which the clock does not use, because it has its own setting. When no ZDA comes for 10 seconds, the clock goes back to RMC.
-
 A module without a signal sends empty fields or an old date. The program ignores dates before 2025.
-
-#### How to turn on ZDA
-
-**This is not needed since version 1.3 of the program**, because the clock reads the time from RMC. Turn ZDA on only for an older version, or if you want this sentence for another reason. From the factory the NEO-6M sends only GGA, GLL, GSA, GSV, RMC, VTG and TXT. The clock sends nothing to the module, so do this over UART, before assembly or [in a finished clock](#setup-without-unsoldering-the-gps).
-
-1. Connect the GPS module to a computer through a USB–UART adapter with 3.3 V signals: TX to RX, RX to TX and GND to GND.
-2. Open the port at 9600 baud and check whether `$GPZDA` or `$GNZDA` appears every second. If it does, nothing has to be changed.
-3. If not, turn on ZDA in one of two ways:
-   - **In [u-center](https://www.u-blox.com/en/product/u-center) (Windows):** choose the port and 9600 baud, then click the places 1 to 5 in the picture below.
-   - **From any serial terminal:** send `$PUBX,40,ZDA,0,1,0,0,0,0*45` ending with CR and LF.
-4. Check that ZDA now appears every second.
-5. Save the settings in the module, otherwise they are lost without power: in u-center this is place 6 in the picture.
-6. Disconnect the power for a longer while and check whether ZDA is still sent. A module without non-volatile memory or a working battery forgets the setting.
-
-#### Setup without unsoldering the GPS
-
-The GPS module is connected to the ESP32 board in both directions. So with the ESP32 board taken out, a USB–UART adapter (3.3 V signals) can be connected to its socket:
-
-| Adapter | Hole in the ESP32 socket | What it is |
-|---|---|---|
-| RX | `13` | TX of the GPS module |
-| TX | `0` | RX of the GPS module |
-| GND | `GND` | ground |
-
-1. Disconnect the 12 V supply and USB, then take out the ESP32 board.
-2. **Protect the matrix coils:** disconnect the flipdot panel, or connect hole `16` (`~EN`) to `3V3` in the socket. Without the ESP32 nothing keeps this line idle, so current could flow through a coil all the time and overheat it.
-3. Connect the adapter as in the table. Leave its 3.3 V and 5 V pins unconnected, because the clock powers the GPS module.
-4. Turn on the 12 V supply and turn on ZDA with steps 2–5 above.
-5. Disconnect the power, remove the wires and put the ESP32 board back the same way round as before.
-
-#### Where to click in u-center
-
-1. Open the configuration window with this toolbar button, or with `View` → `Configuration View`.
-2. Choose `MSG (Messages)` on the list.
-3. **Open the `Message` list and choose `F0-08 NMEA GxZDA`**, in older versions of the program `F0-08 NMEA ZDA`.
-4. **At `UART1` tick `On` and enter 1.** The UART port itself is on by default, but every sentence has its own box here. For ZDA it is empty from the factory, and ticking it turns the sentence on.
-5. Press `Send`.
-6. To save, choose `CFG (Configuration)`, `Save current configuration`, all the devices on the list, and press `Send` again.
-
-![u-center: the Configure window with MSG (Messages) and numbers 1 to 6 at the places to click](img/u_center_messages.png)
-
-This is the window with ZDA turned on. Here it was opened with `View` → `Messages View`, `UBX` → `CFG` → `MSG`, but the fields are the same.
-
-![u-center: the message F0-08 NMEA GxZDA chosen, On ticked at UART1 with the value 1](img/u_center_zda.png)
-
-*Source: OzzMaker, [How do I enable the ZDA NMEA sentence?](https://ozzmaker.com/faq/how-do-i-enable-the-zda-nmea-sentence/), unchanged. The rights to the screenshot belong to its author.*
-
-The text console shows the sentences sent by the module. This example has no `ZDA` lines, so here the sentence would still have to be turned on.
-
-![u-center: the Text Console button and a list of NMEA sentences](img/u_center_console.jpg)
-
-*The picture with numbers and the console: Nate, SparkFun Electronics, [Getting Started with U-Center for u-blox](https://learn.sparkfun.com/tutorials/getting-started-with-u-center-for-u-blox/all), license [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The first one is modified, under the same license: the list with the ZDA sentence chosen, the tick at `UART1`, the red frames and the numbers were drawn in. The second one is unchanged. They show a NEO-M8P, a newer module, so the lists of a NEO-6M can look slightly different.*
-
-Other modules need the command from their own documentation.
 
 ## Recommendations
 
@@ -344,7 +288,6 @@ Other modules need the command from their own documentation.
 - The permitted voltage at the `+VZ` terminals.
 - Which register controls the columns. The drawing in `Readme.md` shows X in the register closer to the ESP32, while the sending order in the code means that X ends up in the farther one.
 - The values of the button resistors.
-- Whether GPIO0 is connected to RX of the GPS module. On 2 January 2027 the module in one clock did not answer commands sent from this pin, in two formats (`PUBX` and `UBX`). The reason is not known: it can be the wire or the module. The clock does not need this connection.
 - Whether `~EN` has a pull-up resistor and whether there is an RC circuit.
 
 ## Sources
@@ -355,7 +298,5 @@ Other modules need the command from their own documentation.
 - ESP32 board: [pjpmarques/LOLIN-ESP32-OLED](https://github.com/pjpmarques/LOLIN-ESP32-OLED), the others in [The ESP32 board](#the-esp32-board)
 - Descriptions of similar panels: [Hackaday](https://hackaday.io/project/180058/log/194512-how-i-drive-the-flipdots), [RevSpace](https://revspace.nl/Flipdot)
 - GPS protocol: [u-blox 6](https://microcontroller-course.web.cern.ch/Project_Material/resources/u-blox6_ReceiverDescrProtSpec_GPS.G6-SW-10018_Public.pdf), [u-blox 8/M8](https://cdn.sparkfun.com/assets/0/9/4/3/5/u-blox8-M8_ReceiverDescrProtSpec__UBX-13003221__Public.pdf)
-- u-center screenshots: [SparkFun](https://learn.sparkfun.com/tutorials/getting-started-with-u-center-for-u-blox/all), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
-- Turning on ZDA: [OzzMaker](https://ozzmaker.com/faq/how-do-i-enable-the-zda-nmea-sentence/)
 - GPS module: [NEO-6 datasheet](https://microcontroller-course.web.cern.ch/Project_Material/resources/NEO6MV2_GPS_Module_Datasheet.pdf)
 - [Espressif: Boot Mode Selection](https://docs.espressif.com/projects/esptool/en/latest/esp32/advanced-topics/boot-mode-selection.html)

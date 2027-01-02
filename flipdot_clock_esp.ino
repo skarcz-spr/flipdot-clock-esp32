@@ -969,7 +969,7 @@ void on_gps_uart_rx() {
   if (n == 0) return;
   gps_count_line(gps_cmd_buf);
 
-  GPSTimeUpdateData gps_data = parse_gps_message(gps_cmd_buf, n+1);
+  GPSTimeUpdateData gps_data = parse_gps_message(gps_cmd_buf);
   if (gps_data.is_time == false) return;
 
   gps_got_fix = gps_data.got_fix;

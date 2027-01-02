@@ -25,7 +25,7 @@ A clock that already has a version with the update page can be updated [without 
 
 Tested on a real clock:
 - 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file, the SCD30 sensor.
-- 2 January 2027: [updating over WiFi](#updating-over-wifi), the [watchdog](#watchdog), the [test page](#test-page), the [name of the clock](#name-of-the-clock) and setup from a phone. The GPS module sends about six sentences a second and none was damaged. Version 1.3 reads RMC from it, but the module had no satellite signal yet, so the time from GPS is not confirmed.
+- 2 January 2027: [updating over WiFi](#updating-over-wifi), the [watchdog](#watchdog), the [test page](#test-page), the [name of the clock](#name-of-the-clock) and setup from a phone. The GPS module sends about six sentences a second and none was damaged. The clock reads RMC from it, but the module had no satellite signal yet, so the time from GPS is not confirmed.
 - The same program file and updating over WiFi work on boards with two versions of the chip: ESP32-D0WD-V3 (revision 3.1) and the older ESP32-D0WD (revision 1.0).
 
 Not tested on a real clock yet: the time from GPS, the CO2 alert in bad air, the TIME, TEMP and RH% buttons and the photodiode with the current version, the choice of another time server, `Clock-Data` with two devices, and a run of many days.
@@ -134,11 +134,9 @@ $GPRMC,174233.00,A,5200.00000,N,01900.00000,E,0.01,,311226,,,A*4B
 | the other fields | position, speed and course, not used |
 | `*4B` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
 
-If the module also sends **ZDA** (`$GPZDA` or `$GNZDA`, for example `$GPZDA,174233.000,31,12,2026,,*51`), the clock reads the time from it instead. It has only the time, the date with a four-digit year and the time zone fields, which the clock does not use, because it has its own setting. When no ZDA comes for 10 seconds, the clock goes back to RMC.
-
 If the OLED display keeps showing `FIX: NO`, put the antenna near a window. The first signal can take several minutes or more. The [test page](#test-page) shows if the sentences come: `no signal` means that the module works and waits for the satellites.
 
-Up to version 1.0 the clock read only ZDA, which many modules send only after it is [turned on](docs/electrical.md#how-to-turn-on-zda). Since version 1.3 this is not needed.
+Up to version 1.0 the clock read another sentence, ZDA, which usually has to be turned on in the module. Since version 1.4 only RMC is read.
 #### NTP
 If the clock is connected to a WiFi network, it uses NTP time to get the UTC time. It asks three servers, one after another, until one of them answers:
 
@@ -388,4 +386,4 @@ The code and documentation added in this repository are under the [MIT license](
 
 - **Code from the original firmware** by Jan Mrzygłód, [devBoi76/esp_flipdot_clock](https://github.com/devBoi76/esp_flipdot_clock). It has no license yet, so the rights to it stay with its author. `git blame` shows which lines these are, mainly in `flipdot_interface`, `clock_display`, `gps_interface`, `scd30_interface`, `oled_display`, `minifont.h` and a part of `flipdot_clock_esp.ino`.
 - **The matrix font** in `minifont.h`: based on [9x5 Matrix](https://fontstruct.com/fontstructions/show/514877/9x5_matrix) by Fontman7, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
-- **Screenshots of u-center** in `docs/img`: from SparkFun (`u_center_console.jpg`, `u_center_messages.png`), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), and from OzzMaker (`u_center_zda.png`), whose author keeps the rights. The sources are in the [electrical part](docs/electrical.md#sources).
+- **Screenshots of u-center** in `docs/img`, from the time when a setting in the GPS module was needed: from SparkFun, [Getting Started with U-Center for u-blox](https://learn.sparkfun.com/tutorials/getting-started-with-u-center-for-u-blox/all) by Nate, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/) (`u_center_console.jpg` unchanged, `u_center_messages.png` modified), and from [OzzMaker](https://ozzmaker.com/faq/how-do-i-enable-the-zda-nmea-sentence/) (`u_center_zda.png`), whose author keeps the rights.

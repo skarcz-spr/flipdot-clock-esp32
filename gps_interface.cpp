@@ -14,39 +14,6 @@ bool starts_with(const char* str, const char* prefix) {
     return *prefix == 0;
 }
 
-typedef struct {
-  GPZDA_Status status;
-  int number;
-  size_t advance;
-} DigitReturn;
-
-// parse n digits into an integer. status is 0 (success), ERR_BUFFER_OVERFLOW, or ERR_INVALID_CHAR
-DigitReturn parse_integer(const char *str, size_t num_digits) {
-  DigitReturn ret = {.status = OK_WITH_CHECKSUM, .number = 0, .advance = num_digits};
-
-  if (strlen(str) < num_digits) {
-    ret.status = ERR_BUFFER_OVERFLOW;
-    return ret;
-  }
-
-  bool is_negative = str[0] == '-';
-  int start = is_negative ? 1 : 0;
-  if (is_negative) ret.advance += 1;
-
-  for (int i = start; i < num_digits + start; i += 1) {
-    if ('0' <= str[i] && str[i] <= '9') {
-      ret.number *= 10;
-      ret.number += str[i] - '0';
-    } else {
-      ret.status = ERR_INVALID_CHAR;
-      return ret;
-    }
-  }
-
-  if (is_negative) ret.number = -ret.number;
-  return ret;
-}
-
 // "*XX" at the end is the XOR of all characters between '$' and '*', in hex
 bool checksum_ok(const char *line) {
   uint8_t sum = 0;
@@ -61,208 +28,6 @@ bool checksum_ok(const char *line) {
 static int days_in_month(int month, int year) {
   if (month == 2) return (year % 4 == 0 && year % 100 != 0) || year % 400 == 0 ? 29 : 28;
   return month == 4 || month == 6 || month == 9 || month == 11 ? 30 : 31;
-}
-
-enum GPZDA_Field {
-    none = 0,
-    // time
-    hhmmss_sss = 1,
-    // day 1..31
-    dd = 2,
-    // month 1..12
-    mm = 3,
-    // year
-    yyyy = 4,
-    // Local zone description, 00 to +/- 13 hours
-    tz = 5,
-    // Local zone minutes description (same sign as hours)
-    mz = 6,
-    checksum = 7,
-};
-
-
-GPZDA_Data parse_gps_time_data(const char *line, size_t len) {
-  GPZDA_Data ret = {.status = NOT_GPZDA};
-  GPZDA_Field field = none;
-  DigitReturn parse_ret;
-  // GP: only GPS, GN: several satellite systems at once
-  if (!starts_with(line, "$GPZDA") && !starts_with(line, "$GNZDA")) return ret;
-  // before reading the fields, because a damaged one could give a wrong time
-  if (!checksum_ok(line)) {
-    ret.status = ERR_WRONG_CHECKSUM;
-    return ret;
-  }
-
-  size_t idx = 6;
-
-  while (true) {
-    // field separator
-    if (line[idx] == ',') {
-      switch (field) {
-        case none: field = hhmmss_sss; break;
-        case hhmmss_sss: field = dd; break;
-        case dd: field = mm; break;
-        case mm: field = yyyy; break;
-        case yyyy: field = tz; break;
-        case tz: field = mz; break;
-        case mz:
-          ret.status = ERR_UNEXPECTED_COMMA;
-          return ret;
-        case checksum:
-          // error: there should not be a , after the checksum
-          ret.status = ERR_TRAILING_COMMA;
-          return ret;
-      }
-
-      // advance after comma
-      if (idx + 1 < len) {
-        idx += 1;
-      } else {
-        ret.status = ERR_BUFFER_OVERFLOW;
-        return ret;
-      }
-
-    } else if (line[idx] == '*') {
-      // checsum separator
-      if (field == mz) {
-        field = checksum;
-      } else {
-        ret.status = ERR_UNEXPECTED_STAR;
-        return ret;
-      }
-
-      // advance after *
-      if (idx + 1 < len) {
-        idx += 1;
-      } else {
-        ret.status = ERR_BUFFER_OVERFLOW;
-        return ret;
-      }
-
-    } else {
-      // parse fields
-      switch (field) {
-        case none: {
-          ret.status = ERR_FIRST_COMMA_MISSING;
-          return ret;
-        }
-        case hhmmss_sss: {
-          parse_ret = parse_integer(line+idx, 2);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.hour = parse_ret.number;
-          idx += parse_ret.advance;
-
-          parse_ret = parse_integer(line+idx, 2);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.minute = parse_ret.number;
-          idx += parse_ret.advance;
-
-
-          parse_ret = parse_integer(line+idx, 2);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.second = parse_ret.number;
-          idx += parse_ret.advance;
-
-          // modules give a different number of digits after the dot, or no dot
-          if (line[idx] == '.') {
-            idx += 1;
-            for (int weight = 100; '0' <= line[idx] && line[idx] <= '9'; idx += 1, weight /= 10) {
-              ret.millisecond += (line[idx] - '0') * weight;
-            }
-          }
-          if (line[idx] != ',') {
-            ret.status = ERR_MALFORMED_TIME;
-            return ret;
-          }
-
-          break;
-        }
-        case mm: {
-          parse_ret = parse_integer(line+idx, 2);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.month = parse_ret.number;
-          idx += parse_ret.advance;
-
-          if (ret.month > 12) {
-            ret.status = ERR_INVALID_MONTH;
-            return ret;
-          }
-
-          break;
-        }
-        // day
-        case dd: {
-          parse_ret = parse_integer(line+idx, 2);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.day = parse_ret.number;
-          idx += parse_ret.advance;
-
-          if (ret.day > 31) {
-            ret.status = ERR_INVALID_DAY;
-            return ret;
-          }
-
-          break;
-        }
-        // year
-        case yyyy: {
-          parse_ret = parse_integer(line+idx, 4);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.year = parse_ret.number;
-          idx += parse_ret.advance;
-
-          break;
-        }
-        // time zone hour offset
-        case tz: {
-          parse_ret = parse_integer(line+idx, 2);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.timezone = parse_ret.number;
-          idx += parse_ret.advance;
-
-          if (ret.timezone > 13 || ret.timezone < -13) {
-            ret.status = ERR_INVALID_TZ;
-            return ret;
-          }
-
-          break;
-        }
-        // time zone minute offset
-        case mz: {
-          parse_ret = parse_integer(line+idx, 2);
-          if (parse_ret.status != 0) {ret.status = parse_ret.status; return ret;}
-          ret.timezone_min = parse_ret.number;
-          idx += parse_ret.advance;
-
-          if (ret.timezone_min > 60 || ret.timezone_min < -60) {
-            ret.status = ERR_INVALID_MZ;
-            return ret;
-          }
-
-          break;
-        }
-        // the checksum was already verified at the start
-        case checksum: {
-          // without a signal the fields are empty, or the module counts from an old date
-          if (ret.hour == -1 || ret.day == 0 || ret.month == 0 || ret.year < 2025) {
-            ret.status = ERR_NO_GPS;
-            return ret;
-          }
-          // 60 is a leap second
-          if (ret.hour < 0 || ret.hour > 23 || ret.minute > 59 || ret.second > 60 || ret.year > 2099) {
-            ret.status = ERR_MALFORMED_TIME;
-            return ret;
-          }
-          if (ret.day > days_in_month(ret.month, ret.year)) {
-            ret.status = ERR_INVALID_DAY;
-            return ret;
-          }
-          ret.status = OK_WITH_CHECKSUM;
-          return ret;
-        }
-      }
-    }
-  }
 }
 
 static bool is_type(const char *line, const char *type) {
@@ -286,8 +51,8 @@ static int two_digits(const char *c) {
 
 // $GPRMC,hhmmss.ss,A,latitude,N,longitude,E,speed,course,ddmmyy,...*XX with the time in
 // UTC. A = the module has a signal, V = it does not.
-GPZDA_Data parse_gps_rmc(const char *line) {
-  GPZDA_Data ret = {.status = NOT_GPZDA};
+RMC_Data parse_gps_rmc(const char *line) {
+  RMC_Data ret = {.status = NOT_RMC};
   if (!is_type(line, "RMC,")) return ret;
   if (!checksum_ok(line)) {
     ret.status = ERR_WRONG_CHECKSUM;
@@ -320,7 +85,7 @@ GPZDA_Data parse_gps_rmc(const char *line) {
   ret.month = numbers[4];
   // GPS counts from 6 January 1980, and a module without the date can begin there
   ret.year = numbers[5] + (numbers[5] >= 80 ? 1900 : 2000);
-  // the same rules as for ZDA: an old date means a module that does not know it yet
+  // an old date means a module that does not know it yet
   if (ret.year < 2025) ret.status = ERR_NO_GPS;
   else if (ret.hour > 23 || ret.minute > 59 || ret.second > 60) ret.status = ERR_MALFORMED_TIME;
   else if (ret.month < 1 || ret.month > 12) ret.status = ERR_INVALID_MONTH;
@@ -329,21 +94,15 @@ GPZDA_Data parse_gps_rmc(const char *line) {
   return ret;
 }
 
-static bool zda_comes();
-
-GPSTimeUpdateData parse_gps_message(const char *message, size_t len) {
-
-
+GPSTimeUpdateData parse_gps_message(const char *message) {
   GPSTimeUpdateData ret;
+  RMC_Data time_data = parse_gps_rmc(message);
 
-  GPZDA_Data time_data = parse_gps_time_data(message, len);
-  if (time_data.status == NOT_GPZDA && !zda_comes()) time_data = parse_gps_rmc(message);
-
-  ret.is_time = (time_data.status != NOT_GPZDA);
+  ret.is_time = (time_data.status != NOT_RMC);
   ret.got_fix = (time_data.status != ERR_NO_GPS);
 
   switch(time_data.status) {
-    case NOT_GPZDA: return ret;
+    case NOT_RMC: return ret;
     case ERR_NO_GPS: return ret;
     // damaged on the way: skip it as if it never came, the next one is a second away
     case ERR_WRONG_CHECKSUM:
@@ -379,16 +138,6 @@ struct SentenceType {
   unsigned long seen_ms;
 };
 static SentenceType types[12] = {};
-static bool zda_seen = false;
-static unsigned long zda_ms = 0;
-
-// needs stats_lock
-static bool zda_is_recent() { return zda_seen && millis() - zda_ms < 10000; }
-
-static bool zda_comes() {
-  std::lock_guard<std::mutex> guard(stats_lock);
-  return zda_is_recent();
-}
 
 void gps_count_line(const char *line) {
   std::lock_guard<std::mutex> guard(stats_lock);
@@ -407,11 +156,7 @@ void gps_count_line(const char *line) {
     return;
   }
 
-  if (is_type(line, "ZDA")) {
-    zda_seen = true;
-    zda_ms = stats.last_time_ms = stats.last_ms;
-    snprintf(stats.time_line, sizeof(stats.time_line), "%.*s", (int)strcspn(line, "\r"), line);
-  } else if (is_type(line, "RMC") && !zda_is_recent()) {
+  if (is_type(line, "RMC")) {
     stats.last_time_ms = stats.last_ms;
     // only the name, the time, the status and the date: the position is private
     const char *position = find_field(line, 3), *date = find_field(line, 9);

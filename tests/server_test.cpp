@@ -468,8 +468,8 @@ int main() {
     message("quote \" back \\ line\n");
     std::string from = std::to_string(messages_last());
     ok("only new messages, strange characters escaped", ask("", 3, "", from) == "ok" && has("quote \\u0022 back \\u005c line\\u000a") && !has("[WiFi]"));
-    for (const char *l : {"$GNZDA,204507.00,01,01,2027,00,00*7B\r", "$GNRMC,1*00\r", "xx\x80"}) gps_count_line(l);
-    ok("GPS in the state", ask("", 4, "") == "ok" && has("$GNZDA,204507.00,01,01,2027,00,00*7B\"") && has("\"lines\":2,") && has("\"noise\":1,"));
+    for (const char *l : {"$GPRMC,174233.00,A,5200.00000,N,01900.00000,E,0.01,,311226,,,A*4B\r", "$GNRMC,1*00\r", "xx\x80"}) gps_count_line(l);
+    ok("GPS in the state", ask("", 4, "") == "ok" && has("$GPRMC,174233.00,A,...,311226\"") && !has("5200.0") && has("\"lines\":2,") && has("\"noise\":1,"));
     int r0 = ran.size();
     DOG = false;
     ok("no freezing without the watchdog", ask("freeze", 5, "freeze") == "ok" && val("did") == "0" && val("freeze") == "0");
