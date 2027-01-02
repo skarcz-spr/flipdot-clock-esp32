@@ -1,6 +1,7 @@
 #include "scd30_interface.hpp"
 #include <Arduino.h>
 #include "util.h"
+#include "messages.hpp"
 
 
 void print_scd30_error(int16_t scd30_err, const char* tag) {
@@ -58,11 +59,21 @@ bool poll_scd30_data(float &out_co2, float &out_temp, float &out_humid) {
     return false;
   }
 
-  scd30_err = scd30.readMeasurementData(out_co2, out_temp, out_humid);
+  float new_co2, new_temp, new_humid;
+  scd30_err = scd30.readMeasurementData(new_co2, new_temp, new_humid);
   if (scd30_err != NO_ERROR) {
     print_scd30_error(scd30_err, "readMeasurementData()");
     return false;
   }
 
+  // Sometimes the sensor gives 0 ppm, which cannot be true: the last good reading stays
+  if (!(new_co2 > 0)) {
+    message("[SCD30] Skipped a reading without CO2.");
+    return false;
+  }
+
+  out_co2 = new_co2;
+  out_temp = new_temp;
+  out_humid = new_humid;
   return true;
 }

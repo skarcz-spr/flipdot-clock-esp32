@@ -9,7 +9,7 @@ python3 extract.py ../flipdot_clock_esp.ino > out/screen_part.inc || exit 1
 
 FLAGS="-std=gnu++2b -g -O1 -w -I. -Istubs -I.."
 CHECKS="-fsanitize=address,undefined -fno-sanitize-recover=undefined"
-TESTS="gps_test time_zone_test co2_alert_test dhcp_and_servers_test data_log_test screen_test clock_name_test messages_test"
+TESTS="gps_test time_zone_test co2_alert_test dhcp_and_servers_test data_log_test screen_test clock_name_test messages_test sensor_test"
 for t in $TESTS readings; do clang++ $FLAGS $CHECKS $t.cpp -o out/$t & done
 for t in sector_change_test gps_time_zone_test; do clang++ $FLAGS -O2 $t.cpp -o out/$t & done
 wait

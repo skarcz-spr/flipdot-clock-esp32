@@ -7,6 +7,8 @@
 // away the longest lines would not fit.
 static const int POSITIONS = 36;
 static int position = 0;
+// The line with the IP address is this much higher (pixels)
+static const int IP_GAP = 3;
 
 bool try_init_oled(TwoWire &wire) {
   Serial.println("[OLED] init...");
@@ -67,7 +69,10 @@ void update_oled(bool got_time_at_all, bool gps_got_fix, TimeSource time_source,
   }
 
   begin_screen();
+  // a gap between the small letters and the big ones; line_y is at least 3, so nothing is cut off
+  line_y -= IP_GAP;
   print_line(1, String("IP: ") + ip_addr.toString());
+  line_y += IP_GAP;
   print_line(2, String("Time: ") + source);
   print_line(2, gps_got_fix ? "FIX: YES" : "FIX: NO");
   print_line(2, String("CO2: ") + (isnan(co2_ppm) ? String("--") : String((int) co2_ppm)));
