@@ -19,11 +19,15 @@ The same with `arduino-cli`, in the folder of the project (it must be named `fli
 arduino-cli compile --fqbn esp32:esp32:lolin32 .
 arduino-cli upload --fqbn esp32:esp32:lolin32 -p PORT .
 ```
-The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 90% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
+The current version was compiled with version 3.3.13 of the ESP32 core. The program takes 93% of its 1280 KB partition. The saved readings are in a separate partition, so a bigger program does not take their place.
 
 A clock that already has a version with the update page can be updated [without the cable](#updating-over-wifi).
 
-Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file. Not tested on a real clock yet: the CO2 alert, `Clock-Data` with two devices, the [name of the clock](#name-of-the-clock) and a run of many days.
+Tested on a real clock:
+- 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file, the SCD30 sensor.
+- 2 January 2027: [updating over WiFi](#updating-over-wifi), the [watchdog](#watchdog), the [test page](#test-page), the [name of the clock](#name-of-the-clock) and setup from a phone. The GPS module sent 1848 sentences and none was damaged, but ZDA is not turned on in it, so the time from GPS is not tested yet.
+
+Not tested on a real clock yet: the time from GPS, the CO2 alert in bad air, the TIME, TEMP and RH% buttons and the photodiode with the current version, the choice of another time server, `Clock-Data` with two devices, and a run of many days.
 
 ### Files
 | File | What it does |
@@ -53,7 +57,7 @@ Tested on a real clock with the SCD30 sensor on 31 December 2026: start, WiFi, n
 ```
 ./tests/run.sh
 ```
-These tests run on a Mac (with the Xcode command line tools and Python 3), without the clock, in less than a minute. They compile the real files of the program with stand-ins for the hardware and check GPS sentences, time zones, the CO2 alert, the matrix screens, saved readings with power cuts, the statistics and CSV, the web server, WiFi setup, the update and the test page. They cannot check the hardware itself: the matrix, the sensor, the OLED display, real WiFi and GPS, flash memory and the watchdog.
+These tests run on a Mac (with the Xcode command line tools and Python 3), without the clock, in less than a minute. They compile the real files of the program with stand-ins for the hardware and check GPS sentences, time zones, skipping readings without CO2, the CO2 alert, the matrix screens, saved readings with power cuts, the statistics and CSV, the web server, WiFi setup, the update and the test page. They cannot check the hardware itself: the matrix, the sensor, the OLED display, real WiFi and GPS, flash memory and the watchdog.
 
 After a power cut exactly while a reading is being saved, about 1 in 256 damaged readings is not recognized, because its checksum has 8 bits. The tests allow for that.
 
@@ -241,7 +245,7 @@ The schematic ([PNG](docs/img/matrix_schematic.png)) is made from the tables in 
 > the X and Y coordinate addresses might not be in order on some flipdot displays. Check this if your lines/columns are out of order. The mapping for the flipdot display can be found in `flipdot_interface.cpp` under `x_to_fp_addr()` and `y_to_fp_addr()`.
 
 ### SCD30 CO2 Sensor
-The project uses the Sensirion SCD30 CO2 sensor to take CO2, Temperature and Humidity readings. It communicates over I2C and uses the Sensirion library.
+The project uses the Sensirion SCD30 CO2 sensor to take CO2, Temperature and Humidity readings. It communicates over I2C and uses the Sensirion library. A reading with 0 ppm of CO2 is not a real one, so the clock skips it and notes it in the messages on the [test page](#test-page).
 
 When CO2 is selected with the button, the display shows the label, the value and the time in turns, 5 seconds each. The time is skipped if it is not known.
 
@@ -324,6 +328,8 @@ The saved readings and the settings stay on the clock.
 - The new program goes to the free one of two places in flash. If the sending is broken off or the checksum is wrong, the clock keeps the present program.
 - The new program is accepted when at least a minute has passed since the start and the clock is connected to WiFi (`UPDATE_CONFIRM_MS`). If it restarts before that, the previous one comes back. If it gets stuck before that, the [watchdog](#watchdog) restarts the clock, so the previous one comes back too. If the new program runs but does not connect to WiFi, turn the power off and on to bring back the previous one.
 
+Updating works on a real clock, also to an older version. The return to the previous program after a failure has not been tested there yet.
+
 This is not ArduinoOTA: the clock does not appear as a network port in Arduino IDE.
 
 ### Watchdog
@@ -331,7 +337,7 @@ If the main loop is stuck for 30 seconds (`WATCHDOG_MS`), the clock restarts by 
 
 The loop tells the watchdog that it works during the background work, the animations, and while sending a page or a file and receiving a new program. New code that can keep the loop busy for longer has to call `watchdog_feed()`.
 
-Not tested on a real clock yet.
+Tested on a real clock on 2 January 2027 with the button on the [test page](#test-page) that stops the main loop.
 
 ### Test page
 For finding faults while the clock hangs on the wall, without the USB cable. Open http://clock.local/test (with the clock's own [name](#name-of-the-clock), if it has one) in the home network and enter the password of the home WiFi. No other page leads here, so the address has to be typed.
@@ -346,7 +352,7 @@ For finding faults while the clock hangs on the wall, without the USB cable. Ope
 
 The password is checked like on the [update page](#updating-over-wifi): it is not sent, and after 5 wrong ones both pages are blocked for a minute. Every request is signed with it (HMAC-SHA256) and has a number, so it cannot be changed or repeated by somebody else. The content of the page is not encrypted. If the WiFi has no password, the page is not available. It also needs the `Readings in home WiFi` switch on.
 
-It cannot stop the program at a chosen line or show any variable, and it does not open when the clock has no WiFi. Then the serial port is still needed. Not tested on a real clock yet.
+It cannot stop the program at a chosen line or show any variable, and it does not open when the clock has no WiFi. Then the serial port is still needed.
 
 ### All screens
 The setup page (`Clock-Setup`, hold the CO2 button for 5 seconds):
