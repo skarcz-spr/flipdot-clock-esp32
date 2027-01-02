@@ -57,7 +57,7 @@
 <rect x="430" y="530" width="380" height="215" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
 <text x="444" y="576.0" font-size="16" fill="#1b1c18" text-anchor="start" font-weight="700">GPS reception, beside the loop</text>
 <text x="444" y="596.0" font-size="14" fill="#6b6c64" text-anchor="start">a line of text comes over UART</text>
-<text x="444" y="615.0" font-size="14" fill="#6b6c64" text-anchor="start">is it ZDA and is the checksum right?</text>
+<text x="444" y="615.0" font-size="14" fill="#6b6c64" text-anchor="start">is it RMC and is the checksum right?</text>
 <text x="444" y="634.0" font-size="14" fill="#6b6c64" text-anchor="start">is the date real?</text>
 <text x="444" y="653.0" font-size="14" fill="#6b6c64" text-anchor="start">is there no time from NTP?</text>
 <text x="444" y="672.0" font-size="14" fill="#6b6c64" text-anchor="start"></text>

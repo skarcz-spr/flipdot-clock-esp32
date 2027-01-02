@@ -46,11 +46,11 @@ const head=(id,ok,t)=>{const e=$(id);e.textContent=t;e.parentNode.dataset.ok=ok?
 function table(){const g=d.gps,[sw,co2,te,hu]=d.sensor,[dark,lv]=d.light,[bt,now,lp,ll]=d.button,bad=["crash","stuck","voltage too low"].includes(d.reason);return{
 p:[!bad,bad?d.reason:"OK",[["Uptime",uptime(d.up)],["Last start",d.reason],["Version",d.version],["Free memory",kb(d.heap)],["Lowest since start",kb(d.low)],["Longest pause",(d.pause/1000).toFixed(1)+" s of "+d.limit+" s"]]],
 t:[!!d.time,d.time?"OK":"no time",[["Time",d.time||"not known"],["Comes from",SRC[d.source]||(d.time?"the clock itself":"nowhere")],["From the internet",ago(d.sync)],["Time server",d.server],["Signal",d.rssi+" dBm, "+SIG(d.rssi)],["Connected",d.joins+(d.joins==1?" time":" times")]]],
-g:[g.fix,g.fix?"OK":!g.lines?(g.noise?"wrong data":"no data"):g.zda?"no signal":"no ZDA",[["Sentences",big(g.lines)],["Damaged",big(g.wrong)],["Last ZDA",ago(g.zda_s)],["Others",g.others||"none"]].concat(g.noise?[["Not sentences",big(g.noise)]]:[])],
+g:[g.fix,g.fix?"OK":!g.lines?(g.noise?"wrong data":"no data"):g.line?"no signal":"no time",[["Sentences",big(g.lines)],["Damaged",big(g.wrong)],["Last time",g.line?g.line.slice(3,6)+", "+ago(g.time_s):"never"],["Types",g.types||"none"]].concat(g.noise?[["Not sentences",big(g.noise)]]:[])],
 s:[sw,sw?"OK":"no readings",[["CO2",sw?Math.round(co2)+" ppm":"--"],["Temperature",sw?te.toFixed(1)+" °C":"--"],["Humidity",sw?Math.round(hu)+" %":"--"],["Light",dark?"dark":"bright"],["GPIO39",lv+" of 4095"]]],
 b:[1,"",[["Now",now<0?"no button":NB[now]],["Value",bt+" of 4095"],["Last press",lp<0?"none since the start":NB[lp]+", value "+ll]]],
 r:[d.log[2]&&d.log[0]>0,!d.log[2]?"no place in flash":d.log[0]?"OK":"none yet",[["Stored",big(d.log[0])],["That is about",d.log[0]<1440?span(d.log[0]*60):(d.log[0]/1440).toFixed(1)+" days"],["Waiting to be saved",d.log[1]]]]}}
-function draw(){const t=table();for(const k of"ptgsr")head(k+"e",t[k][0],t[k][1]);for(const k of"ptgsbr")rows(k+"l",t[k][2]);$("gz").textContent=d.gps.zda;$("bv").style.left=Math.min(99,d.button[0]/40.95)+"%";
+function draw(){const t=table();for(const k of"ptgsr")head(k+"e",t[k][0],t[k][1]);for(const k of"ptgsbr")rows(k+"l",t[k][2]);$("gz").textContent=d.gps.line;$("bv").style.left=Math.min(99,d.button[0]/40.95)+"%";
 $("st").textContent=`${d.name}, ${d.ip}, updated every 2 seconds`;$("st").className="";$("ts").querySelector("[data-t=freeze]").disabled=!d.freeze}
 function list(){const e=$("ms"),end=e.scrollHeight-e.scrollTop-e.clientHeight<30;e.replaceChildren(...[...msgs.values()].flatMap(([n,at,x,t])=>{const i=document.createElement("i"),b=document.createElement(/Alert|lost|stuck|crash|rror|fail|Could not|No /.test(t)?"b":"span");i.textContent=clk(at)+" ";b.textContent=t+(x>1?` (${x} times)`:"")+"\n";return[i,b]}));if(end)e.scrollTop=e.scrollHeight}
 function unlocked(r){ses=r.session;num=0;$("s1").hidden=1;$("s3").hidden=0;document.body.classList.add("in");tick()}
@@ -70,7 +70,7 @@ const DID={dots:"Look at the matrix: all dots turn yellow for 3 seconds, then bl
 let arm,armt;const unarm=()=>{if(arm){arm.classList.remove("on");arm.textContent=arm.dataset.n;arm=0}};
 $("ts").onclick=e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.t;clearTimeout(armt);if((t=="restart"||t=="freeze")&&arm!=b){unarm();arm=b;b.dataset.n=b.textContent;b.classList.add("on");b.textContent="Tap again";armt=setTimeout(unarm,4000);return}unarm();want=t;note("Asking the clock...");tick()};
 // http pages have no clipboard of their own
-$("cp").onclick=()=>{const t=table(),a=document.createElement("textarea"),N={p:"Program",t:"Time and WiFi",g:"GPS",s:"Sensors",b:"Buttons",r:"Saved readings"};a.value=Object.keys(N).map(k=>N[k]+(t[k][1]?": "+t[k][1]:"")+"\n"+t[k][2].map(r=>"  "+r.join(": ")).join("\n")).join("\n")+(d.gps.zda?"\n"+d.gps.zda:"")+"\nMessages\n"+$("ms").textContent;a.style="position:fixed;top:0;opacity:0";document.body.append(a);a.select();a.setSelectionRange(0,a.value.length);const ok=document.execCommand("copy");a.remove();$("cp").textContent=ok?"Copied":"Not copied";setTimeout(()=>$("cp").textContent="Copy",2000)};
+$("cp").onclick=()=>{const t=table(),a=document.createElement("textarea"),N={p:"Program",t:"Time and WiFi",g:"GPS",s:"Sensors",b:"Buttons",r:"Saved readings"};a.value=Object.keys(N).map(k=>N[k]+(t[k][1]?": "+t[k][1]:"")+"\n"+t[k][2].map(r=>"  "+r.join(": ")).join("\n")).join("\n")+(d.gps.line?"\n"+d.gps.line:"")+"\nMessages\n"+$("ms").textContent;a.style="position:fixed;top:0;opacity:0";document.body.append(a);a.select();a.setSelectionRange(0,a.value.length);const ok=document.execCommand("copy");a.remove();$("cp").textContent=ok?"Copied":"Not copied";setTimeout(()=>$("cp").textContent="Copy",2000)};
 )html";
 
 static TestState (*clock_state)() = nullptr;
@@ -198,11 +198,11 @@ void test_page_state(WebServer &server) {
     time_text, time_source == NTP ? "ntp" : time_source == GPS ? "gps" : "", state.internet_time_s, TIME_SERVERS[time_server_chosen()].host,
     (int)WiFi.RSSI(), wifi_connections(), clock_name().c_str(), WiFi.localIP().toString().c_str());
   body += text;
-  snprintf(text, sizeof(text), "\"gps\":{\"fix\":%s,\"lines\":%lu,\"wrong\":%lu,\"noise\":%lu,\"zda_s\":%ld,\"others\":\"%s\",\"zda\":",
+  snprintf(text, sizeof(text), "\"gps\":{\"fix\":%s,\"lines\":%lu,\"wrong\":%lu,\"noise\":%lu,\"time_s\":%ld,\"types\":\"%s\",\"line\":",
     fix_ms != 0 && millis() - fix_ms < 5000 ? "true" : "false", (unsigned long)gps.sentences, (unsigned long)gps.damaged,
-    (unsigned long)gps.noise, seconds_since(gps.last_zda_ms), gps.others);
+    (unsigned long)gps.noise, seconds_since(gps.last_time_ms), gps.types);
   body += text;
-  web_add_json_text(body, gps.zda);
+  web_add_json_text(body, gps.time_line);
   snprintf(text, sizeof(text), "},\"sensor\":[%d,%.0f,%.1f,%.0f],\"light\":[%d,%d],\"button\":[%d,%d,%d,%d],\"log\":[%lu,%d,%d],\"last\":%lu,\"messages\":",
     state.sensor_works, state.sensor_works ? state.co2 : 0, state.sensor_works ? state.temperature : 0, state.sensor_works ? state.humidity : 0,
     state.dark, state.light_level, state.button_level, state.pressed, state.last_press, state.last_press_level,

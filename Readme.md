@@ -25,7 +25,7 @@ A clock that already has a version with the update page can be updated [without 
 
 Tested on a real clock:
 - 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file, the SCD30 sensor.
-- 2 January 2027: [updating over WiFi](#updating-over-wifi), the [watchdog](#watchdog), the [test page](#test-page), the [name of the clock](#name-of-the-clock) and setup from a phone. The GPS module sent 1848 sentences and none was damaged, but ZDA is not turned on in it, so the time from GPS is not tested yet.
+- 2 January 2027: [updating over WiFi](#updating-over-wifi), the [watchdog](#watchdog), the [test page](#test-page), the [name of the clock](#name-of-the-clock) and setup from a phone. The GPS module sends about six sentences a second and none was damaged. Version 1.3 reads RMC from it, but the module had no satellite signal yet, so the time from GPS is not confirmed.
 - The same program file and updating over WiFi work on boards with two versions of the chip: ESP32-D0WD-V3 (revision 3.1) and the older ESP32-D0WD (revision 1.0).
 
 Not tested on a real clock yet: the time from GPS, the CO2 alert in bad air, the TIME, TEMP and RH% buttons and the photodiode with the current version, the choice of another time server, `Clock-Data` with two devices, and a run of many days.
@@ -119,22 +119,26 @@ A short press of any button ends it. In the dark it is shown only if the network
 #### GPS
 If a GPS fix is acquired, the clock uses GPS time as the time source.
 
-The clock reads the time from the NMEA sentence **ZDA** (date and time in UTC), at 9600 baud, 8N1. It accepts both versions, **`$GPZDA`** (only GPS) and **`$GNZDA`** (several satellite systems at once, for example GPS and Galileo):
+The clock reads the time from the NMEA sentence **RMC** (time, date and position, in UTC), at 9600 baud, 8N1. GPS modules usually send it by default, so nothing has to be set in the module. Both versions are accepted, **`$GPRMC`** (only GPS) and **`$GNRMC`** (several satellite systems at once, for example GPS and Galileo):
 
 ```
-$GPZDA,174233.000,31,12,2026,,*51
-$GNZDA,174233.00,31,12,2026,00,00*7F
+$GPRMC,174233.00,A,5200.00000,N,01900.00000,E,0.01,,311226,,,A*4B
 ```
 
 | Part | Meaning |
 |---|---|
-| `$GPZDA` or `$GNZDA` | name of the sentence |
-| `174233.000` | UTC time, `hhmmss`, with any number of digits after the dot |
-| `31,12,2026` | day, month, year |
-| two last fields, empty or `00` | time zone, not used: the clock has its own setting |
-| `*51` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
+| `$GPRMC` or `$GNRMC` | name of the sentence |
+| `174233.00` | UTC time, `hhmmss`, with any number of digits after the dot |
+| `A` | the module has a signal; `V` means no signal, and then the time is not used |
+| `311226` | day, month and the last two digits of the year |
+| the other fields | position, speed and course, not used |
+| `*4B` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
 
-**ZDA has to be turned on in the GPS module.** Many modules do not send it by default, only sentences like GGA and RMC, which the clock ignores. Then the OLED display keeps showing `FIX: NO`, even with a good signal. The clock does not send any settings to the module, so do it once: [how to turn on ZDA](docs/electrical.md#how-to-turn-on-zda). In a finished clock you can connect to the GPS through the socket of the ESP32 board: [setup without unsoldering the GPS](docs/electrical.md#setup-without-unsoldering-the-gps).
+If the module also sends **ZDA** (`$GPZDA` or `$GNZDA`, for example `$GPZDA,174233.000,31,12,2026,,*51`), the clock reads the time from it instead. It has only the time, the date with a four-digit year and the time zone fields, which the clock does not use, because it has its own setting. When no ZDA comes for 10 seconds, the clock goes back to RMC.
+
+If the OLED display keeps showing `FIX: NO`, put the antenna near a window. The first signal can take several minutes or more. The [test page](#test-page) shows if the sentences come: `no signal` means that the module works and waits for the satellites.
+
+Up to version 1.0 the clock read only ZDA, which many modules send only after it is [turned on](docs/electrical.md#how-to-turn-on-zda). Since version 1.3 this is not needed.
 #### NTP
 If the clock is connected to a WiFi network, it uses NTP time to get the UTC time. It asks three servers, one after another, until one of them answers:
 
@@ -293,7 +297,7 @@ In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, 
 
 The sun means that it is light and the matrix works, the moon that it is dark and the matrix rests. Neither is shown when the clock is busy with its own network or does not answer.
 
-The small satellite next to them is yellow when GPS has a signal and gray when it has none. It says nothing about the source of the time: in WiFi the clock takes the time from the internet also when the satellite is yellow. If it stays gray near a window, check if the GPS module [sends ZDA](#gps). On a computer, point at the sun, the moon or the satellite to see what it means.
+The small satellite next to them is yellow when GPS has a signal and gray when it has none. It says nothing about the source of the time: in WiFi the clock takes the time from the internet also when the satellite is yellow. If it stays gray near a window, check on the [test page](#test-page) what comes from the [GPS module](#gps). On a computer, point at the sun, the moon or the satellite to see what it means.
 
 ![The panel with the buttons: with the sun and a yellow satellite when it is light and GPS has a signal, with the moon and a gray satellite when it is dark and there is no signal](docs/img/sun_moon.png)
 

@@ -57,7 +57,7 @@
 <rect x="430" y="530" width="380" height="215" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
 <text x="444" y="576.0" font-size="16" fill="#1b1c18" text-anchor="start" font-weight="700">Odbiór z GPS, obok pętli</text>
 <text x="444" y="596.0" font-size="14" fill="#6b6c64" text-anchor="start">przyszła linia tekstu przez UART</text>
-<text x="444" y="615.0" font-size="14" fill="#6b6c64" text-anchor="start">czy to ZDA i czy zgadza się suma?</text>
+<text x="444" y="615.0" font-size="14" fill="#6b6c64" text-anchor="start">czy to RMC i czy zgadza się suma?</text>
 <text x="444" y="634.0" font-size="14" fill="#6b6c64" text-anchor="start">czy data jest prawdziwa?</text>
 <text x="444" y="653.0" font-size="14" fill="#6b6c64" text-anchor="start">czy brakuje czasu z NTP?</text>
 <text x="444" y="672.0" font-size="14" fill="#6b6c64" text-anchor="start"></text>

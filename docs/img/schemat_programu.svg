@@ -14,7 +14,7 @@
 <text x="100.0" y="105.5" font-size="14" fill="#6b6c64" text-anchor="middle">NEO-6M</text>
 <rect x="260" y="55" width="210" height="70" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
 <text x="365.0" y="85.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">gps_interface.cpp</text>
-<text x="365.0" y="105.5" font-size="14" fill="#6b6c64" text-anchor="middle">ramka ZDA na czas UTC</text>
+<text x="365.0" y="105.5" font-size="14" fill="#6b6c64" text-anchor="middle">ramka RMC na czas UTC</text>
 <rect x="20" y="155" width="160" height="70" fill="#eeeee8" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
 <text x="100.0" y="185.5" font-size="16" fill="#1b1c18" text-anchor="middle" font-weight="700">SCD30</text>
 <text x="100.0" y="205.5" font-size="14" fill="#6b6c64" text-anchor="middle">czujnik CO2</text>

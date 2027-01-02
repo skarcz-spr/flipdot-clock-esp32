@@ -42,10 +42,12 @@ GPZDA_Data parse_gps_time_data(const char *line, size_t len);
 struct GPSTimeUpdateData {
   struct tm utc_timeinfo = {};
   bool got_fix = false;
-  bool is_gpzda = false;
+  bool is_time = false; // a sentence with the time: ZDA or RMC
   bool time_data_valid = true;
 };
 
+// Reads the time from ZDA, or from RMC when the module does not send ZDA. Call
+// gps_count_line() with the same line before, because it notes which ones come.
 GPSTimeUpdateData parse_gps_message(const char *message, size_t len);
 
 // What comes from the GPS module, for the test page
@@ -54,9 +56,9 @@ struct GpsStats {
   uint32_t damaged;         // of them with a wrong checksum
   uint32_t noise;           // lines that are not sentences: wrong speed or a bad wire
   unsigned long last_ms;    // when the last sentence came
-  unsigned long last_zda_ms;
-  char zda[84];             // the last ZDA, empty = none
-  char others[64];          // types of other sentences from the last 10 seconds
+  unsigned long last_time_ms;
+  char time_line[84];       // the last ZDA or RMC the time is read from, without the position, empty = none
+  char types[64];           // types of sentences from the last 10 seconds
 };
 // Call with every line from the module
 void gps_count_line(const char *line);

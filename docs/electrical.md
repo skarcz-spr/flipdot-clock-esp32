@@ -253,26 +253,28 @@ The U7 comparator compares the signal from the OPT101 sensor with the threshold 
 
 ### GPS
 
-The program reads the time from the NMEA **ZDA** sentence (UTC date and time), 9600 baud, 8N1. It accepts both versions: **`$GPZDA`** (GPS alone) and **`$GNZDA`** (several satellite systems at once, e.g. GPS and Galileo). Other sentences, such as GGA and RMC, are ignored.
+The clock reads the time from the NMEA sentence **RMC** (time, date and position, in UTC), at 9600 baud, 8N1. GPS modules usually send it by default, so nothing has to be set in the module. Both versions are accepted, **`$GPRMC`** (only GPS) and **`$GNRMC`** (several satellite systems at once, for example GPS and Galileo):
 
 ```
-$GPZDA,174233.000,31,12,2026,,*51
-$GNZDA,174233.00,31,12,2026,00,00*7F
+$GPRMC,174233.00,A,5200.00000,N,01900.00000,E,0.01,,311226,,,A*4B
 ```
 
 | Part | Meaning |
 |---|---|
-| `$GPZDA` or `$GNZDA` | name of the sentence |
-| `174233.000` | UTC time, `hhmmss`, with any number of digits after the dot |
-| `31,12,2026` | day, month, year |
-| two last fields, empty or `00` | time zone, not used: the clock has its own setting |
-| `*51` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
+| `$GPRMC` or `$GNRMC` | name of the sentence |
+| `174233.00` | UTC time, `hhmmss`, with any number of digits after the dot |
+| `A` | the module has a signal; `V` means no signal, and then the time is not used |
+| `311226` | day, month and the last two digits of the year |
+| the other fields | position, speed and course, not used |
+| `*4B` | checksum, different in every sentence; a sentence with a wrong or missing one is skipped |
+
+If the module also sends **ZDA** (`$GPZDA` or `$GNZDA`, for example `$GPZDA,174233.000,31,12,2026,,*51`), the clock reads the time from it instead. It has only the time, the date with a four-digit year and the time zone fields, which the clock does not use, because it has its own setting. When no ZDA comes for 10 seconds, the clock goes back to RMC.
 
 A module without a signal sends empty fields or an old date. The program ignores dates before 2025.
 
 #### How to turn on ZDA
 
-**The ZDA sentence has to be turned on in the GPS module.** From the factory the NEO-6M sends only GGA, GLL, GSA, GSV, RMC, VTG and TXT. Without ZDA the OLED keeps showing `FIX: NO`, even with a good signal. The clock sends nothing to the module, so do this once over UART, before assembly or [in a finished clock](#setup-without-unsoldering-the-gps). In the finished clock it is already turned on.
+**This is not needed since version 1.3 of the program**, because the clock reads the time from RMC. Turn ZDA on only for an older version, or if you want this sentence for another reason. From the factory the NEO-6M sends only GGA, GLL, GSA, GSV, RMC, VTG and TXT. The clock sends nothing to the module, so do this over UART, before assembly or [in a finished clock](#setup-without-unsoldering-the-gps).
 
 1. Connect the GPS module to a computer through a USB–UART adapter with 3.3 V signals: TX to RX, RX to TX and GND to GND.
 2. Open the port at 9600 baud and check whether `$GPZDA` or `$GNZDA` appears every second. If it does, nothing has to be changed.
@@ -342,7 +344,7 @@ Other modules need the command from their own documentation.
 - The permitted voltage at the `+VZ` terminals.
 - Which register controls the columns. The drawing in `Readme.md` shows X in the register closer to the ESP32, while the sending order in the code means that X ends up in the farther one.
 - The values of the button resistors.
-- Whether the GPS module keeps the ZDA setting after a longer time without power.
+- Whether GPIO0 is connected to RX of the GPS module. On 2 January 2027 the module in one clock did not answer commands sent from this pin, in two formats (`PUBX` and `UBX`). The reason is not known: it can be the wire or the module. The clock does not need this connection.
 - Whether `~EN` has a pull-up resistor and whether there is an RC circuit.
 
 ## Sources

@@ -12,7 +12,7 @@
 <rect x="40" y="40" width="200" height="100" fill="#fff" stroke="#1b1c18" stroke-width="1.5" rx="3"/>
 <text x="140.0" y="77.0" font-size="15" fill="#1b1c18" text-anchor="middle" font-weight="700">GPS</text>
 <text x="140.0" y="95.0" font-size="13" fill="#6b6c64" text-anchor="middle">UART 9600 8N1</text>
-<text x="140.0" y="113.0" font-size="13" fill="#6b6c64" text-anchor="middle">zdania $GPZDA</text>
+<text x="140.0" y="113.0" font-size="13" fill="#6b6c64" text-anchor="middle">ramki $GPRMC</text>
 <polyline points="240,70 400,70" fill="none" stroke="#1b1c18" stroke-width="1.8" marker-end="url(#k)"/>
 <text x="320" y="63" font-size="13" fill="#1b1c18" text-anchor="middle">TX → RX2</text>
 <text x="408" y="75" font-size="13" fill="#1f5fae" text-anchor="start" font-weight="700">GPIO13</text>

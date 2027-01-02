@@ -253,24 +253,28 @@ Komparator U7 porównuje sygnał z czujnika OPT101 z progiem ustawionym niebiesk
 
 ### GPS
 
-Program czyta czas z ramki NMEA **ZDA** (data i czas UTC), 9600 bodów, 8N1. Przyjmuje obie jej wersje: **`$GPZDA`** (sam GPS) i **`$GNZDA`** (kilka systemów satelitarnych naraz, np. GPS i Galileo). Pozostałe ramki, np. GGA i RMC, pomija.
+Program czyta czas z ramki NMEA **RMC** (godzina, data i położenie, w UTC), 9600 bodów, 8N1. Moduły GPS zwykle wysyłają ją domyślnie, więc w module nie trzeba niczego ustawiać. Program przyjmuje obie wersje: **`$GPRMC`** (sam GPS) i **`$GNRMC`** (kilka systemów satelitarnych naraz, np. GPS i Galileo):
 
 ```
-$GPZDA,174233.000,31,12,2026,,*51
-$GNZDA,174233.00,31,12,2026,00,00*7F
+$GPRMC,174233.00,A,5200.00000,N,01900.00000,E,0.01,,311226,,,A*4B
 ```
 
 | Część | Znaczenie |
 |---|---|
-| `$GPZDA` lub `$GNZDA` | nazwa ramki |
-| `174233.000` | czas UTC, `hhmmss`, po kropce dowolna liczba cyfr |
-| `31,12,2026` | dzień, miesiąc, rok |
-| dwa ostatnie pola, puste lub `00` | strefa czasowa, nieużywana: zegar ma własne ustawienie |
-| `*51` | suma kontrolna, inna w każdej ramce; ramka z błędną sumą lub bez niej jest pomijana |
+| `$GPRMC` lub `$GNRMC` | nazwa ramki |
+| `174233.00` | czas UTC, `hhmmss`, po kropce dowolna liczba cyfr |
+| `A` | moduł ma sygnał; `V` oznacza brak sygnału i wtedy czas nie jest używany |
+| `311226` | dzień, miesiąc i dwie ostatnie cyfry roku |
+| pozostałe pola | położenie, prędkość i kurs, nieużywane |
+| `*4B` | suma kontrolna, inna w każdej ramce; ramka z błędną sumą lub bez niej jest pomijana |
+
+Jeśli moduł wysyła też **ZDA** (`$GPZDA` lub `$GNZDA`, np. `$GPZDA,174233.000,31,12,2026,,*51`), program czyta czas z niej. Ma ona tylko godzinę, datę z rokiem z czterech cyfr i pola strefy, których zegar nie używa, bo ma własne ustawienie. Gdy ZDA nie przychodzi przez 10 sekund, program wraca do RMC.
+
+Moduł bez sygnału wysyła puste pola albo starą datę. Program pomija daty sprzed 2025 roku.
 
 #### Jak włączyć ZDA
 
-**Ramkę ZDA trzeba włączyć w module GPS.** Fabrycznie NEO-6M wysyła tylko GGA, GLL, GSA, GSV, RMC, VTG i TXT. Bez ZDA OLED stale pokazuje `FIX: NO`, nawet przy dobrym sygnale. Zegar niczego do modułu nie wysyła, więc trzeba to zrobić raz przez UART, przed montażem albo [w gotowym zegarze](#konfiguracja-bez-wylutowywania-gps). W gotowym zegarze jest już włączona.
+**Od wersji programu 1.3 nie jest to potrzebne**, bo zegar czyta czas z ramki RMC. ZDA włącz tylko dla starszej wersji albo gdy potrzebujesz tej ramki z innego powodu. Fabrycznie NEO-6M wysyła tylko GGA, GLL, GSA, GSV, RMC, VTG i TXT. Zegar niczego do modułu nie wysyła, więc robi się to przez UART, przed montażem albo [w gotowym zegarze](#konfiguracja-bez-wylutowywania-gps).
 
 1. Podłącz moduł GPS do komputera przez przejściówkę USB–UART z sygnałami 3,3 V: TX do RX, RX do TX i GND do GND.
 2. Otwórz port z prędkością 9600 i sprawdź, czy co sekundę pojawia się `$GPZDA` lub `$GNZDA`. Jeśli tak, nic nie trzeba zmieniać.
@@ -322,8 +326,6 @@ Konsola tekstowa pokazuje ramki wysyłane przez moduł. W tym przykładzie nie m
 
 Inne moduły wymagają polecenia z własnej dokumentacji.
 
-Moduł bez sygnału wysyła puste pola albo starą datę. Program pomija daty sprzed 2025 roku.
-
 ## Zalecenia
 
 | Ryzyko | Co zrobić |
@@ -342,7 +344,7 @@ Moduł bez sygnału wysyła puste pola albo starą datę. Program pomija daty sp
 - Dopuszczalne napięcie na zaciskach `+VZ`.
 - Który rejestr steruje kolumnami. Rysunek w `Readme.md` pokazuje X w rejestrze bliższym ESP32, a z kolejności wysyłania w kodzie wynika, że X trafia do dalszego.
 - Wartości rezystorów przycisków.
-- Czy moduł GPS pamięta ustawienie ZDA po dłuższym czasie bez zasilania.
+- Czy GPIO0 ma połączenie z RX modułu GPS. 2 stycznia 2027 moduł w jednym zegarze nie odpowiedział na polecenia wysłane z tego pinu, w dwóch formatach (`PUBX` i `UBX`). Przyczyna nie jest znana: może to być przewód albo moduł. Zegar nie potrzebuje tego połączenia.
 - Czy `~EN` ma rezystor podciągający i czy jest układ RC.
 
 ## Źródła

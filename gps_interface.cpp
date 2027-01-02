@@ -1,5 +1,6 @@
 
 #include "gps_interface.hpp"
+#include <algorithm>
 #include <cctype>
 #include <cstdlib>
 #include <cstring>
@@ -264,14 +265,81 @@ GPZDA_Data parse_gps_time_data(const char *line, size_t len) {
   }
 }
 
+static bool is_type(const char *line, const char *type) {
+  return (starts_with(line, "$GP") || starts_with(line, "$GN")) && starts_with(line + 3, type);
+}
+
+// Position of a field in the sentence, 0 is its name. nullptr = there is no such field.
+static const char *find_field(const char *line, int number) {
+  while (number > 0) {
+    if (*line == 0 || *line == '*') return nullptr;
+    if (*line == ',') number -= 1;
+    line += 1;
+  }
+  return line;
+}
+
+// Two digits at the place, or -1
+static int two_digits(const char *c) {
+  return isdigit((unsigned char)c[0]) && isdigit((unsigned char)c[1]) ? (c[0] - '0') * 10 + c[1] - '0' : -1;
+}
+
+// $GPRMC,hhmmss.ss,A,latitude,N,longitude,E,speed,course,ddmmyy,...*XX with the time in
+// UTC. A = the module has a signal, V = it does not.
+GPZDA_Data parse_gps_rmc(const char *line) {
+  GPZDA_Data ret = {.status = NOT_GPZDA};
+  if (!is_type(line, "RMC,")) return ret;
+  if (!checksum_ok(line)) {
+    ret.status = ERR_WRONG_CHECKSUM;
+    return ret;
+  }
+
+  const char *time = find_field(line, 1), *status = find_field(line, 2), *date = find_field(line, 9);
+  ret.status = ERR_MALFORMED_TIME;
+  if (date == nullptr) return ret;
+  if (status[0] == 'V' || time[0] == ',' || date[0] == ',') {
+    ret.status = ERR_NO_GPS;
+    return ret;
+  }
+  if (status[0] != 'A' || status[1] != ',') return ret;
+
+  // a field that is too short stops at the comma, so nothing is read behind the sentence
+  int numbers[6];
+  for (int i = 0; i < 6; i += 1) {
+    numbers[i] = two_digits(i < 3 ? time + 2 * i : date + 2 * (i - 3));
+    if (numbers[i] < 0) return ret;
+  }
+  const char *end = time + 6;
+  if (*end == '.') end += 1 + strspn(end + 1, "0123456789");
+  if (*end != ',' || (date[6] != ',' && date[6] != '*')) return ret;
+
+  ret.hour = numbers[0];
+  ret.minute = numbers[1];
+  ret.second = numbers[2];
+  ret.day = numbers[3];
+  ret.month = numbers[4];
+  // GPS counts from 6 January 1980, and a module without the date can begin there
+  ret.year = numbers[5] + (numbers[5] >= 80 ? 1900 : 2000);
+  // the same rules as for ZDA: an old date means a module that does not know it yet
+  if (ret.year < 2025) ret.status = ERR_NO_GPS;
+  else if (ret.hour > 23 || ret.minute > 59 || ret.second > 60) ret.status = ERR_MALFORMED_TIME;
+  else if (ret.month < 1 || ret.month > 12) ret.status = ERR_INVALID_MONTH;
+  else if (ret.day < 1 || ret.day > days_in_month(ret.month, ret.year)) ret.status = ERR_INVALID_DAY;
+  else ret.status = OK_WITH_CHECKSUM;
+  return ret;
+}
+
+static bool zda_comes();
+
 GPSTimeUpdateData parse_gps_message(const char *message, size_t len) {
 
 
   GPSTimeUpdateData ret;
 
   GPZDA_Data time_data = parse_gps_time_data(message, len);
+  if (time_data.status == NOT_GPZDA && !zda_comes()) time_data = parse_gps_rmc(message);
 
-  ret.is_gpzda = (time_data.status != NOT_GPZDA);
+  ret.is_time = (time_data.status != NOT_GPZDA);
   ret.got_fix = (time_data.status != ERR_NO_GPS);
 
   switch(time_data.status) {
@@ -280,12 +348,12 @@ GPSTimeUpdateData parse_gps_message(const char *message, size_t len) {
     // damaged on the way: skip it as if it never came, the next one is a second away
     case ERR_WRONG_CHECKSUM:
       slogln("[GPS] Wrong checksum, sentence skipped");
-      ret.is_gpzda = false;
+      ret.is_time = false;
       return ret;
     case OK_WITH_CHECKSUM: break;
     // after any error some fields may be missing, so the time is not used
     default:
-      slog("GPZDA parse error: ");
+      slog("[GPS] Time not read, error: ");
       slogln(time_data.status);
       ret.time_data_valid = false;
       return ret;
@@ -311,6 +379,16 @@ struct SentenceType {
   unsigned long seen_ms;
 };
 static SentenceType types[12] = {};
+static bool zda_seen = false;
+static unsigned long zda_ms = 0;
+
+// needs stats_lock
+static bool zda_is_recent() { return zda_seen && millis() - zda_ms < 10000; }
+
+static bool zda_comes() {
+  std::lock_guard<std::mutex> guard(stats_lock);
+  return zda_is_recent();
+}
 
 void gps_count_line(const char *line) {
   std::lock_guard<std::mutex> guard(stats_lock);
@@ -324,14 +402,24 @@ void gps_count_line(const char *line) {
   stats.sentences += 1;
   stats.last_ms = millis();
   bool good = checksum_ok(line);
-  if (!good) stats.damaged += 1;
-
-  if (strncmp(line + 3, "ZDA", 3) == 0) {
-    stats.last_zda_ms = stats.last_ms;
-    snprintf(stats.zda, sizeof(stats.zda), "%.*s", (int)strcspn(line, "\r"), line);
+  if (!good) {
+    stats.damaged += 1;
     return;
   }
-  if (!good) return;
+
+  if (is_type(line, "ZDA")) {
+    zda_seen = true;
+    zda_ms = stats.last_time_ms = stats.last_ms;
+    snprintf(stats.time_line, sizeof(stats.time_line), "%.*s", (int)strcspn(line, "\r"), line);
+  } else if (is_type(line, "RMC") && !zda_is_recent()) {
+    stats.last_time_ms = stats.last_ms;
+    // only the name, the time, the status and the date: the position is private
+    const char *position = find_field(line, 3), *date = find_field(line, 9);
+    if (date != nullptr) {
+      snprintf(stats.time_line, sizeof(stats.time_line), "%.*s...,%.*s", (int)std::min<size_t>(position - line, 30), line,
+               (int)std::min<size_t>(strcspn(date, ",*"), 10), date);
+    }
+  }
   for (SentenceType &type : types) {
     if (type.name[0] != 0 && strncmp(type.name, line + 3, 3) != 0) continue;
     memcpy(type.name, line + 3, 3);
@@ -343,11 +431,11 @@ void gps_count_line(const char *line) {
 GpsStats gps_stats() {
   std::lock_guard<std::mutex> guard(stats_lock);
   GpsStats copy = stats;
-  copy.others[0] = 0;
+  copy.types[0] = 0;
   for (const SentenceType &type : types) {
     if (type.name[0] == 0 || millis() - type.seen_ms >= 10000) continue;
-    size_t used = strlen(copy.others);
-    snprintf(copy.others + used, sizeof(copy.others) - used, "%s%s", used > 0 ? ", " : "", type.name);
+    size_t used = strlen(copy.types);
+    snprintf(copy.types + used, sizeof(copy.types) - used, "%s%s", used > 0 ? ", " : "", type.name);
   }
   return copy;
 }
