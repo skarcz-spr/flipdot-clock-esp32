@@ -46,7 +46,7 @@ const head=(id,ok,t)=>{const e=$(id);e.textContent=t;e.parentNode.dataset.ok=ok?
 function table(){const g=d.gps,[sw,co2,te,hu]=d.sensor,[dark,lv]=d.light,[bt,now,lp,ll]=d.button,bad=["crash","stuck","voltage too low"].includes(d.reason);return{
 p:[!bad,bad?d.reason:"OK",[["Uptime",uptime(d.up)],["Last start",d.reason],["Version",d.version],["Free memory",kb(d.heap)],["Lowest since start",kb(d.low)],["Longest pause",(d.pause/1000).toFixed(1)+" s of "+d.limit+" s"]]],
 t:[!!d.time,d.time?"OK":"no time",[["Time",d.time||"not known"],["Comes from",SRC[d.source]||(d.time?"the clock itself":"nowhere")],["From the internet",ago(d.sync)],["Time server",d.server],["Signal",d.rssi+" dBm, "+SIG(d.rssi)],["Connected",d.joins+(d.joins==1?" time":" times")]]],
-g:[g.fix,g.fix?"OK":!g.lines?(g.noise?"wrong data":"no data"):g.line?"no signal":"no time",[["Sentences",big(g.lines)],["Damaged",big(g.wrong)],["Last time",g.line?g.line.slice(3,6)+", "+ago(g.time_s):"never"],["Types",g.types||"none"]].concat(g.noise?[["Not sentences",big(g.noise)]]:[])],
+g:[g.fix,g.fix?"OK":!g.lines?(g.noise?"wrong data":"no data"):g.line?"no signal":"no time",[["Sentences",big(g.lines)],["Damaged",big(g.wrong)],["GPS time",g.time||"not known"],["Last RMC",ago(g.time_s)],["Types",g.types||"none"]]],
 s:[sw,sw?"OK":"no readings",[["CO2",sw?Math.round(co2)+" ppm":"--"],["Temperature",sw?te.toFixed(1)+" °C":"--"],["Humidity",sw?Math.round(hu)+" %":"--"],["Light",dark?"dark":"bright"],["GPIO39",lv+" of 4095"]]],
 b:[1,"",[["Now",now<0?"no button":NB[now]],["Value",bt+" of 4095"],["Last press",lp<0?"none since the start":NB[lp]+", value "+ll]]],
 r:[d.log[2]&&d.log[0]>0,!d.log[2]?"no place in flash":d.log[0]?"OK":"none yet",[["Stored",big(d.log[0])],["That is about",d.log[0]<1440?span(d.log[0]*60):(d.log[0]/1440).toFixed(1)+" days"],["Waiting to be saved",d.log[1]]]]}}
@@ -198,8 +198,17 @@ void test_page_state(WebServer &server) {
     time_text, time_source == NTP ? "ntp" : time_source == GPS ? "gps" : "", state.internet_time_s, TIME_SERVERS[time_server_chosen()].host,
     (int)WiFi.RSSI(), wifi_connections(), clock_name().c_str(), WiFi.localIP().toString().c_str());
   body += text;
-  snprintf(text, sizeof(text), "\"gps\":{\"fix\":%s,\"lines\":%lu,\"wrong\":%lu,\"noise\":%lu,\"time_s\":%ld,\"types\":\"%s\",\"line\":",
-    fix_ms != 0 && millis() - fix_ms < 5000 ? "true" : "false", (unsigned long)gps.sentences, (unsigned long)gps.damaged,
+  // the time from GPS as local time, also when the clock uses the internet
+  bool fix = fix_ms != 0 && millis() - fix_ms < 5000;
+  char gps_text[32] = "";
+  if (fix) {
+    struct tm now;
+    time_t seconds = gps_time_s + (millis() - fix_ms) / 1000;
+    localtime_r(&seconds, &now);
+    strftime(gps_text, sizeof(gps_text), now.tm_mday < 10 ? "%H:%M:%S,%e %b %Y" : "%H:%M:%S, %e %b %Y", &now);
+  }
+  snprintf(text, sizeof(text), "\"gps\":{\"fix\":%s,\"time\":\"%s\",\"lines\":%lu,\"wrong\":%lu,\"noise\":%lu,\"time_s\":%ld,\"types\":\"%s\",\"line\":",
+    fix ? "true" : "false", gps_text, (unsigned long)gps.sentences, (unsigned long)gps.damaged,
     (unsigned long)gps.noise, seconds_since(gps.last_time_ms), gps.types);
   body += text;
   web_add_json_text(body, gps.time_line);

@@ -25,10 +25,10 @@ A clock that already has a version with the update page can be updated [without 
 
 Tested on a real clock:
 - 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file, the SCD30 sensor.
-- 2 January 2027: [updating over WiFi](#updating-over-wifi), the [watchdog](#watchdog), the [test page](#test-page), the [name of the clock](#name-of-the-clock) and setup from a phone. The GPS module sends about six sentences a second and none was damaged. The clock reads RMC from it, but the module had no satellite signal yet, so the time from GPS is not confirmed.
+- 2 January 2027: [updating over WiFi](#updating-over-wifi), the [watchdog](#watchdog), the [test page](#test-page), the [name of the clock](#name-of-the-clock) and setup from a phone. The GPS module sends about six sentences a second and none was damaged. The clock reads RMC from it, and with a satellite signal it received the time.
 - The same program file and updating over WiFi work on boards with two versions of the chip: ESP32-D0WD-V3 (revision 3.1) and the older ESP32-D0WD (revision 1.0).
 
-Not tested on a real clock yet: the time from GPS, the CO2 alert in bad air, the TIME, TEMP and RH% buttons and the photodiode with the current version, the choice of another time server, `Clock-Data` with two devices, and a run of many days.
+Not tested on a real clock yet: setting the clock from GPS alone, without WiFi, the CO2 alert in bad air, the TIME, TEMP and RH% buttons and the photodiode with the current version, the choice of another time server, `Clock-Data` with two devices, and a run of many days.
 
 ### Files
 | File | What it does |
@@ -347,7 +347,7 @@ For finding faults while the clock hangs on the wall, without the USB cable. Ope
 
 ![The test page on a computer: program, time and WiFi, GPS, sensors, buttons, tests, messages and saved readings](docs/img/test_page.png)
 
-- **State**, updated every 2 seconds: uptime (time since the last start), reason of that start, version, free memory, source of the time, WiFi signal, what comes from the GPS module, the sensors, the levels on GPIO36 and GPIO39, saved readings. A red dot means a fault. `Longest pause` is the longest time the main loop was busy, and after 30 seconds the [watchdog](#watchdog) would restart the clock.
+- **State**, updated every 2 seconds: uptime (time since the last start), reason of that start, version, free memory, source of the time, WiFi signal, the time from GPS and what comes from the module, the sensors, the levels on GPIO36 and GPIO39, saved readings. A red dot means a fault. `Longest pause` is the longest time the main loop was busy, and after 30 seconds the [watchdog](#watchdog) would restart the clock.
 - **Buttons**: the marks on the bar are the ranges from `button_of_level()`, and the yellow line is the level now.
 - **Tests**: all dots, the CO2 alert for 20 seconds, all pixels of the OLED display, a restart, and stopping the main loop to check the watchdog. The tests of the matrix work in the dark too.
 - **Messages**: the last 100 (`MESSAGES_KEPT`). They stay in RAM when the clock restarts, so after a fault they show what happened before it. Without power they are lost. New code adds one with `message()` from `messages.hpp`, which also prints it on the serial port.

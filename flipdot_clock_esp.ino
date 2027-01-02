@@ -973,7 +973,9 @@ void on_gps_uart_rx() {
   if (gps_data.is_time == false) return;
 
   gps_got_fix = gps_data.got_fix;
-  gps_time_ms = gps_data.got_fix && gps_data.time_data_valid ? millis() : 0;
+  bool has_time = gps_data.got_fix && gps_data.time_data_valid;
+  if (has_time) gps_time_s = my_timegm(&gps_data.utc_timeinfo);
+  gps_time_ms = has_time ? millis() : 0;
 
   // ignore - wifi is better
   if (time_source == NTP) return;
@@ -989,7 +991,7 @@ void on_gps_uart_rx() {
   // update local time
   // TODO: Handle error?
   struct timeval tv;
-  tv.tv_sec = my_timegm(&gps_data.utc_timeinfo);
+  tv.tv_sec = gps_time_s;
   tv.tv_usec = 0;
   settimeofday(&tv, NULL);
 }
