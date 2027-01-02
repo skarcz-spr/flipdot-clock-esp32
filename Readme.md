@@ -26,6 +26,7 @@ A clock that already has a version with the update page can be updated [without 
 Tested on a real clock:
 - 31 December 2026: start, WiFi, network time, the matrix texts and animations, the page with the readings and its buttons, saved readings and the CSV file, the SCD30 sensor.
 - 2 January 2027: [updating over WiFi](#updating-over-wifi), the [watchdog](#watchdog), the [test page](#test-page), the [name of the clock](#name-of-the-clock) and setup from a phone. The GPS module sent 1848 sentences and none was damaged, but ZDA is not turned on in it, so the time from GPS is not tested yet.
+- The same program file and updating over WiFi work on boards with two versions of the chip: ESP32-D0WD-V3 (revision 3.1) and the older ESP32-D0WD (revision 1.0).
 
 Not tested on a real clock yet: the time from GPS, the CO2 alert in bad air, the TIME, TEMP and RH% buttons and the photodiode with the current version, the choice of another time server, `Clock-Data` with two devices, and a run of many days.
 
@@ -194,7 +195,7 @@ For a clock called `kitchen`:
 - its own networks are `Clock-Setup-kitchen` and `Clock-Data-kitchen`, from the next time they open. The password stays the same,
 - the name is on the browser tab, and in a wide window also above the matrix.
 
-If two clocks keep the same name, the mDNS library should rename one of them, for example to `clock-2`, so it is better to give them names. Not tested with two real clocks yet.
+If two clocks keep the same name, the mDNS library should rename one of them, for example to `clock-2`, so it is better to give them names. Two real clocks with different names work in one network. Two with the same name have not been tested yet.
 
 ### Flipdot Matrix
 Each flipdot pixel is connected to two flipdot controllers. The contorollers pass current through a coil, which puts the pixel into the correct orientation. Because of this, the X and Y controllers have to specify opposite voltage levels, so that current can flow through the coil.
