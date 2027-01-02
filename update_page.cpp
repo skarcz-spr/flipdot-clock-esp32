@@ -16,22 +16,25 @@
 static const char VERSION[] = "flipdot-clock-version:" FIRMWARE_VERSION ";";
 static const size_t VERSION_START = sizeof("flipdot-clock-version:") - 1;
 
-static const char STYLES[] = R"html(.v{display:flex;justify-content:space-between;align-items:center;background:#242421;border-radius:16px;padding:12px 18px;margin-bottom:14px}.v span,small{color:#b4b5aa;font-size:14px}
+static const char STYLES[] = R"html(main .v{flex:none;flex-direction:row;justify-content:space-between;align-items:center;background:#242421;border-radius:16px;padding:12px 18px;margin-bottom:14px}.v span,small{color:#b4b5aa;font-size:14px}
 .z{display:flex;flex-direction:column;align-items:center;gap:5px;border:1.5px dashed #77786c;border-radius:16px;padding:22px;cursor:pointer;text-align:center}.z.on{border-color:#f2e01e}.z:focus-within{outline:2px solid #f1f1ea;outline-offset:2px}.z svg{width:30px;flex:none}.z b{font-size:17px;overflow-wrap:anywhere}.z small{display:block;white-space:pre-line}.z u{display:none;color:#d3d4c9}.z input{position:absolute;opacity:0;width:1px;height:1px}
 .z.ok{flex-direction:row;gap:14px;text-align:left;border-color:#31312a;background:#31312a;padding:15px 17px}.z.ok u{display:block;margin-left:auto;font-size:14px}.z.ok b{font-size:15px}.z.ok{gap:11px}
 .c{margin:auto 0;text-align:center;flex:none!important}.c svg{width:84px;margin:0 auto}.c h2{margin:14px 0 0}#pc{font-size:58px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums}#br{height:14px;border-radius:9px;background:#33332f;overflow:hidden;margin-top:12px}#br i{display:block;height:100%;width:0;background:#f2e01e}
 @media(pointer:coarse){.dr{display:none!important}}@media(min-width:1000px){body{min-height:540px;margin-top:9vh}}</style><title>Clock update</title>
 )html";
 
-static const char BODY[] = R"html(<div id=s2 hidden><div class=v><span>Installed now</span><b id=iv></b></div><label class=z id=dz><svg viewBox="0 0 24 24" fill=none stroke=#f2e01e stroke-width=1.8 stroke-linejoin=round stroke-linecap=round aria-hidden=true><path d="M6 3h8l5 5v13H6zM14 3v5h5M12.500 18v-6M10 14.500l2.500-2.500 2.500 2.500"/></svg><div><b id=fn>Choose the .bin file</b><small id=fi></small><small class=dr id=dr>or drop it here</small></div><u>Change</u><input type=file id=fl></label><p id=tx role=status></p><button class=d id=up disabled>Update</button></div>
+static const char BODY[] = R"html(<div id=s2 hidden><label class=z id=dz><svg viewBox="0 0 24 24" fill=none stroke=#f2e01e stroke-width=1.8 stroke-linejoin=round stroke-linecap=round aria-hidden=true><path d="M6 3h8l5 5v13H6zM14 3v5h5M12.500 18v-6M10 14.500l2.500-2.500 2.500 2.500"/></svg><div><b id=fn>Choose the .bin file</b><small id=fi></small><small class=dr id=dr>or drop it here</small></div><u>Change</u><input type=file id=fl></label><p id=tx role=status></p><button class=d id=up disabled>Update</button></div>
 <div id=s3 class=c hidden><div id=pc>0%</div><div id=br><i></i></div><p>Sending the program<br>Keep this page open and the power on.</p></div>
 <div id=s4 hidden><div class=c role=status><svg viewBox="0 0 58 58" fill=none stroke-linecap=round stroke-linejoin=round aria-hidden=true><circle cx=29 cy=29 r=26 /><path stroke=#1b1b19 stroke-width=5 /></svg><h2 id=rt></h2><p id=rp></p></div><button class=d id=ag>Try again</button></div></main>
 )html";
 
 static const char SCRIPT[] = R"html(const UNLOCK=["/update/unlock","unlock:"],NOPASS="Your WiFi has no password, so anybody could change the program of the clock. Use the USB cable.";
-function unlocked(r){$("iv").textContent=r.version;show(2)}
+// the version is above the password too, it is not a secret
+$("m").insertAdjacentHTML("afterbegin","<div class=v id=vb><span>Installed now</span><b id=iv></b></div>");
+function installed(r){$("iv").textContent="Version "+r.version}
+function unlocked(r){installed(r);show(2)}
 let data;
-const OLD="The clock still runs the previous version.",wait=ms=>new Promise(r=>setTimeout(r,ms)),show=n=>{for(let i=1;i<5;i++)$("s"+i).hidden=i!=n;$("bk").hidden=n==3};
+const OLD="The clock still runs the previous version.",wait=ms=>new Promise(r=>setTimeout(r,ms)),show=n=>{for(let i=1;i<5;i++)$("s"+i).hidden=i!=n;$("bk").hidden=n==3;$("vb").hidden=n>2};
 function end(ok,title,text,more){show(4);const s=$("s4").querySelector("svg");s.firstChild.setAttribute("fill",ok?"#4cc26a":"#f59a23");s.lastChild.setAttribute("d",ok?"M18 30l8 9 15-19":"M29 16v16M29 42v.1");$("rt").textContent=title;$("rp").replaceChildren(text,document.createElement("br"),more);$("ag").hidden=ok}
 const fail=(t,m=OLD)=>end(0,"Not updated",t,m);
 async function choose(f){if(!f)return;data=0;$("up").disabled=true;$("dz").classList.add("ok");$("fn").textContent=f.name;$("fi").textContent=(f.size/1e6).toFixed(2)+" MB";$("dr").hidden=true;$("tx").textContent="";

@@ -293,7 +293,7 @@ In the home network the page also has the buttons of the clock: `TIME`, `TEMP`, 
 
 The sun means that it is light and the matrix works, the moon that it is dark and the matrix rests. Neither is shown when the clock is busy with its own network or does not answer.
 
-The small satellite next to them is yellow when GPS has a signal and gray when it has none. It says nothing about the source of the time: in WiFi the clock takes the time from the internet also when the satellite is yellow. If it stays gray near a window, check if the GPS module [sends ZDA](#gps).
+The small satellite next to them is yellow when GPS has a signal and gray when it has none. It says nothing about the source of the time: in WiFi the clock takes the time from the internet also when the satellite is yellow. If it stays gray near a window, check if the GPS module [sends ZDA](#gps). On a computer, point at the sun, the moon or the satellite to see what it means.
 
 ![The panel with the buttons: with the sun and a yellow satellite when it is light and GPS has a signal, with the moon and a gray satellite when it is dark and there is no signal](docs/img/sun_moon.png)
 
@@ -310,7 +310,7 @@ The log (`data_log.cpp`) uses the `spiffs` partition directly, without a file sy
 ### Updating over WiFi
 A new program can be sent from a browser in the home network, without the USB cable. The first version with this page has to be uploaded with the cable.
 
-1. Change `FIRMWARE_VERSION` in `config.hpp`, so that the page shows which version is installed and which one is in the file.
+1. Change `FIRMWARE_VERSION` in `config.hpp`, for example from 1.0 to 1.1. The page shows the installed version at the top, also before the password, and the version in the chosen file.
 2. Compile the program to a file, in Arduino IDE with `Sketch` → `Export Compiled Binary`, or:
    ```
    arduino-cli compile --fqbn esp32:esp32:lolin32 --export-binaries .

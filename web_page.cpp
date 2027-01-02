@@ -71,7 +71,7 @@ $("ey").onclick=()=>{const on=$("pw").type=="password";$("pw").type=on?"text":"p
 async function prove(p){let r;for(let i=0;i<2;i++){if(!info||i)await ask("/update/info");r=await ask(UNLOCK[0],{nonce:info.nonce,code:hmac(p,UNLOCK[1]+info.nonce)});if(r.result!="old")break}return r}
 $("s1").onsubmit=async e=>{e.preventDefault();const p=$("pw").value;$("go").disabled=true;wrong("");try{const r=await prove(p);
 if(r.result=="ok"){pass=p;unlocked(r)}else wrong(r.result=="wait"?later(r.wait):r.result=="wrong"?"Wrong password. Enter the password of the WiFi the clock is connected to.":LOST)}catch(e){wrong(LOST)}$("go").disabled=false};
-ask("/update/info").then(q=>{if(!q.pass){$("s1").innerHTML="<h2>Not available</h2><p>"+NOPASS+"</p>"}else{if(q.wait)wrong(later(q.wait));$("pw").focus()}}).catch(()=>wrong(LOST));
+ask("/update/info").then(q=>{if(window.installed)installed(q);if(!q.pass){$("s1").innerHTML="<h2>Not available</h2><p>"+NOPASS+"</p>"}else{if(q.wait)wrong(later(q.wait));$("pw").focus()}}).catch(()=>wrong(LOST));
 )html";
 
 static const char END[] = "</script></html>";

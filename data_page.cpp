@@ -139,8 +139,8 @@ const SKY=p=>`<svg viewBox="0 0 24 24" fill="${Y1}" stroke="${Y1}" stroke-width=
 SUN=SKY('<circle cx=12 cy=12 r=4 /><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M4.900 19.100l1.400-1.400M17.700 6.300l1.400-1.400"/>'),MOON=SKY('<path d="M20 14.500A8.500 8.500 0 1 1 9.500 4a7 7 0 0 0 10.500 10.500z"/>'),
 // yellow: GPS has a signal, gray: it has none
 SAT=on=>SKY('<path stroke=none transform="rotate(-45 9.500 9.500)" d="M7 5.500h5v8H7zM.500 7H5.800v5H.500zM13.200 7h5.300v5h-5.300z"/><path fill=none stroke-width=2 d="M17 13.500a4 4 0 0 1-3.500 3.500M21.500 13.500a8 8 0 0 1-8 8"/>').replace("<svg",`<svg class="${on?"gp":"gp no"}"`),
-// an icon with its meaning for screen readers
-SAY=(t,p)=>`<i role=img aria-label="${t}">${p}</i>`;
+// an icon with its meaning for the mouse and screen readers
+SAY=(t,p)=>`<i role=img aria-label="${t}" title="${t}">${p}</i>`;
 // s: what the clock answered, or 0
 let was;const paint=()=>{const p=s&&s.play,moon=s&&s.dark&&!s.busy&&!p,t=s===0?["No answer from the clock.","No answer"]:p?["The clock is playing an animation.","On the clock"]:moon?["It is dark, so the clock is asleep.","Clock asleep"]:s&&s.busy?["The clock is busy with its network.","Clock is busy"]:["Press to change what the clock shows.","On the clock"];const h=(moon?SAY("Dark: the matrix rests",MOON):s&&!s.dark&&!s.busy?SAY("Light: the matrix works",SUN):"")+(s?SAY(s.gps?"GPS has a signal":"GPS has no signal",SAT(s.gps)):"")+`<span>${t[0]}</span><span>${t[1]}</span>`;if(h!=was)$("yt").innerHTML=was=h;
 Y.querySelectorAll("[data-on]").forEach(e=>e.setAttribute("aria-pressed",!!s&&e.dataset.on==s.on));
